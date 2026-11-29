@@ -1,6 +1,11 @@
-
+import 'dart:io';
+import 'package:dio/dio.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:movixapp/core/constants/app_colors.dart';
+import 'package:movixapp/core/network/dio_client.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -17,6 +22,14 @@ class NotificationService {
 
   bool _isInitialized = false;
 
+  final Dio dio = DioClient.instance.dio;
+  final _imageDio = Dio(
+    BaseOptions(
+      connectTimeout: const Duration(seconds: 10),
+      receiveTimeout: const Duration(seconds: 15),
+    ),
+  );
+
   Future<void> initialize() async {
     if (_isInitialized) return;
 
@@ -27,17 +40,16 @@ class NotificationService {
     final timezoneInfo = await FlutterTimezone.getLocalTimezone();
     tz.setLocalLocation(tz.getLocation(timezoneInfo.identifier));
 
-    const androidSettings =
-        AndroidInitializationSettings('@mipmap/ic_launcher');
+    const androidSettings = AndroidInitializationSettings(
+      '@mipmap/ic_launcher',
+    );
 
     const initializationSettings = InitializationSettings(
       android: androidSettings,
       iOS: DarwinInitializationSettings(),
     );
 
-    await _notifications.initialize(
-      settings: initializationSettings,
-    );
+    await _notifications.initialize(settings: initializationSettings);
 
     _isInitialized = true;
   }
@@ -47,11 +59,60 @@ class NotificationService {
 
     final androidPlugin = _notifications
         .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>();
+          AndroidFlutterLocalNotificationsPlugin
+        >();
 
     if (androidPlugin == null) return false;
 
     return await androidPlugin.requestNotificationsPermission() ?? false;
+  }
+
+  Future<String?> _downloadPoster({
+    required String id,
+    required String posterUrl,
+  }) async {
+    final url = posterUrl.trim();
+
+    if (url.isEmpty) return null;
+
+    final uri = Uri.tryParse(url);
+
+    if (uri == null ||
+        (uri.scheme != 'https' && uri.scheme != 'http') ||
+        uri.host.isEmpty) {
+      return null;
+    }
+
+    try {
+      final directory = await getApplicationSupportDirectory();
+
+      final postersDirectory = Directory(
+        p.join(directory.path, 'notification_posters'),
+      );
+
+      await postersDirectory.create(recursive: true);
+
+      final cacheId = _generateNotificationId('$id|$url');
+
+      final posterFile = File(p.join(postersDirectory.path, '$cacheId.img'));
+
+      if (await posterFile.exists() && await posterFile.length() > 0) {
+        return posterFile.path;
+      }
+
+      await _imageDio.download(
+        url,
+        posterFile.path,
+        deleteOnError: true,
+        options: Options(receiveTimeout: const Duration(seconds: 15)),
+      );
+
+      if (await posterFile.exists() && await posterFile.length() > 0) {
+        return posterFile.path;
+      }
+    } catch (_) {}
+
+    return null;
   }
 
   Future<void> scheduleReminder({
@@ -60,6 +121,7 @@ class NotificationService {
     required String body,
     required DateTime date,
     String repeat = 'none',
+    String posterUrl = '',
   }) async {
     await initialize();
 
@@ -80,8 +142,7 @@ class NotificationService {
         break;
 
       case 'weekly':
-        matchDateTimeComponents =
-            DateTimeComponents.dayOfWeekAndTime;
+        matchDateTimeComponents = DateTimeComponents.dayOfWeekAndTime;
         break;
 
       case 'none':
@@ -89,15 +150,29 @@ class NotificationService {
         matchDateTimeComponents = null;
     }
 
-    const androidDetails = AndroidNotificationDetails(
+    final posterPath = await _downloadPoster(id: id, posterUrl: posterUrl);
+
+    final bigPictureStyle = posterPath == null
+        ? null
+        : BigPictureStyleInformation(
+            FilePathAndroidBitmap(posterPath),
+            contentTitle: title,
+            summaryText: body,
+            hideExpandedLargeIcon: true,
+          );
+
+    final androidDetails = AndroidNotificationDetails(
       _channelId,
       _channelName,
       channelDescription: 'Notifications for your movie reminders',
       importance: Importance.max,
       priority: Priority.high,
+      color: AppColors.background,
+      largeIcon: posterPath == null ? null : FilePathAndroidBitmap(posterPath),
+      styleInformation: bigPictureStyle,
     );
 
-    const notificationDetails = NotificationDetails(
+    final notificationDetails = NotificationDetails(
       android: androidDetails,
       iOS: DarwinNotificationDetails(),
     );
@@ -108,17 +183,13 @@ class NotificationService {
       body: body,
       scheduledDate: scheduledDate,
       notificationDetails: notificationDetails,
-      androidScheduleMode:
-          AndroidScheduleMode.inexactAllowWhileIdle,
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       matchDateTimeComponents: matchDateTimeComponents,
       payload: id,
     );
   }
 
-  tz.TZDateTime? _getScheduledDate(
-    DateTime date,
-    String repeat,
-  ) {
+  tz.TZDateTime? _getScheduledDate(DateTime date, String repeat) {
     final now = tz.TZDateTime.now(tz.local);
 
     var scheduledDate = tz.TZDateTime(
@@ -148,8 +219,7 @@ class NotificationService {
     }
 
     if (repeat == 'weekly') {
-      final daysUntilTarget =
-          (date.weekday - now.weekday + 7) % 7;
+      final daysUntilTarget = (date.weekday - now.weekday + 7) % 7;
 
       scheduledDate = tz.TZDateTime(
         tz.local,
@@ -177,9 +247,7 @@ class NotificationService {
   Future<void> cancelNotification(String id) async {
     await initialize();
 
-    await _notifications.cancel(
-      id: _generateNotificationId(id),
-    );
+    await _notifications.cancel(id: _generateNotificationId(id));
   }
 
   Future<void> cancelAllNotifications() async {

@@ -133,6 +133,7 @@ class CalendarCubit extends Cubit<CalendarState> {
       body: reminder.subtitle,
       date: reminder.date,
       repeat: reminder.repeat,
+      posterUrl: reminder.posterUrl,
     );
   }
 
