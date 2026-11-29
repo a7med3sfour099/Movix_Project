@@ -20,7 +20,6 @@ class EditProfileView extends StatelessWidget {
   Widget build(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
     final nameController = TextEditingController(text: user?.displayName ?? '');
-
     return BlocProvider(
       create: (_) => EditProfileCubit(),
       child: Scaffold(
@@ -45,7 +44,9 @@ class EditProfileView extends StatelessWidget {
                         builder: (context, state) {
                           return InkWell(
                             onTap: () async {
-                              await context.read<EditProfileCubit>().changeImage();
+                              await context
+                                  .read<EditProfileCubit>()
+                                  .changeImage();
                               if (context.mounted) {
                                 context.read<ProfileCubit>().loadImage();
                               }
@@ -59,8 +60,9 @@ class EditProfileView extends StatelessWidget {
                                   height: 124,
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
-                                    color: AppColors.primary
-                                        .withValues(alpha: 0.09),
+                                    color: AppColors.primary.withValues(
+                                      alpha: 0.09,
+                                    ),
                                   ),
                                 ),
                                 Container(
@@ -84,7 +86,8 @@ class EditProfileView extends StatelessWidget {
                                   height: 106,
                                   padding: const EdgeInsets.all(3),
                                   decoration: const BoxDecoration(
-                                      shape: BoxShape.circle),
+                                    shape: BoxShape.circle,
+                                  ),
                                   child: ClipOval(
                                     child: state.imagePath.isEmpty
                                         ? const Icon(
@@ -134,7 +137,6 @@ class EditProfileView extends StatelessWidget {
                       icon: Icons.person_outline_rounded,
                     ),
                     const Gap(20),
-                    // Email Address Card (Read-only with verified badge)
                     Container(
                       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
                       decoration: BoxDecoration(
@@ -174,7 +176,9 @@ class EditProfileView extends StatelessWidget {
                           ),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 5),
+                              horizontal: 10,
+                              vertical: 5,
+                            ),
                             decoration: BoxDecoration(
                               color: const Color(0xFF0D231A),
                               borderRadius: BorderRadius.circular(20),
@@ -185,19 +189,25 @@ class EditProfileView extends StatelessWidget {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(
-                                  Symbols.verified,
-                                  size: 14,
-                                  fill: 1,
-                                  color: AppColors.primary,
-                                ),
-                                const Gap(4),
-                                const CustomText(
-                                  text: 'Verified',
-                                  size: 11,
-                                  weight: FontWeight.w600,
-                                  color: AppColors.primary,
-                                ),
+                                if (user?.emailVerified ?? false)
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(
+                                        Symbols.verified,
+                                        size: 14,
+                                        fill: 1,
+                                        color: AppColors.primary,
+                                      ),
+                                      const Gap(4),
+                                      const CustomText(
+                                        text: 'Verified',
+                                        size: 11,
+                                        weight: FontWeight.w600,
+                                        color: AppColors.primary,
+                                      ),
+                                    ],
+                                  ),
                               ],
                             ),
                           ),
@@ -215,27 +225,28 @@ class EditProfileView extends StatelessWidget {
                               ? null
                               : () {
                                   context.read<EditProfileCubit>().saveProfile(
-                                        nameController.text,
-                                        onSuccess: () {
-                                          context
-                                              .read<ProfileCubit>()
-                                              .loadImage();
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            const SnackBar(
-                                              content: Text(
-                                                  'Profile updated successfully'),
-                                            ),
-                                          );
-                                          Navigator.maybePop(context);
-                                        },
-                                        onError: (err) {
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            SnackBar(content: Text(err)),
-                                          );
-                                        },
+                                    nameController.text,
+                                    onSuccess: () {
+                                      context.read<ProfileCubit>().loadImage();
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        const SnackBar(
+                                          content: Text(
+                                            'Profile updated successfully',
+                                          ),
+                                        ),
                                       );
+                                      Navigator.maybePop(context);
+                                    },
+                                    onError: (err) {
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        SnackBar(content: Text(err)),
+                                      );
+                                    },
+                                  );
                                 },
                           child: state.isLoading
                               ? const SizedBox(

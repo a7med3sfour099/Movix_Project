@@ -8,6 +8,7 @@ import 'package:movixapp/features/settings/widgets/logout_button.dart';
 import 'package:movixapp/features/settings/widgets/logout_dialog.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:movixapp/features/settings/cubit/settings_cubit.dart';
+import 'package:movixapp/core/services/auth_service.dart';
 
 class SettingsView extends StatelessWidget {
   const SettingsView({super.key});
@@ -39,11 +40,24 @@ class SettingsView extends StatelessWidget {
                     Navigator.pushNamed(context, '/edit-profile');
                   },
                 ),
-                _tileGap,
-                SettingsTile(
-                  title: "Change Password",
-                  onTap: () {
-                    Navigator.pushNamed(context, '/change-password');
+                FutureBuilder<bool>(
+                  future: authService.value.signedInWithPassword,
+                  builder: (context, snapshot) {
+                    if (snapshot.data != true) {
+                      return const SizedBox.shrink();
+                    }
+
+                    return Column(
+                      children: [
+                        _tileGap,
+                        SettingsTile(
+                          title: "Change Password",
+                          onTap: () {
+                            Navigator.pushNamed(context, '/change-password');
+                          },
+                        ),
+                      ],
+                    );
                   },
                 ),
                 SizedBox(height: 20),

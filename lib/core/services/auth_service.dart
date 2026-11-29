@@ -10,6 +10,26 @@ class AuthService {
 
   User? get currentUser => firebaseAuth.currentUser;
   bool get isGuest => currentUser?.isAnonymous ?? false;
+  bool get hasPasswordProvider {
+    return currentUser?.providerData.any(
+          (info) => info.providerId == 'password',
+        ) ??
+        false;
+  }
+
+  Future<bool> get signedInWithPassword async {
+    final user = currentUser;
+
+    if (user == null) return false;
+
+    final tokenResult = await user.getIdTokenResult();
+
+    final firebaseInfo = tokenResult.claims?['firebase'];
+
+    if (firebaseInfo is! Map) return false;
+
+    return firebaseInfo['sign_in_provider'] == 'password';
+  }
 
   Stream<User?> get authStateChanges => firebaseAuth.authStateChanges();
 
@@ -150,7 +170,7 @@ class AuthService {
     throw Exception(result.message ?? 'Facebook login failed');
   }
 
-  /// Sign in with Twitter / X
+  /// Sign in with X
   Future<UserCredential> signInWithTwitter() async {
     final twitterProvider = TwitterAuthProvider();
 
