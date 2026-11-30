@@ -2,12 +2,59 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
 class LoggingInterceptor extends Interceptor {
+  static const _sensitiveHeaders = {
+    'authorization',
+    'cookie',
+    'set-cookie',
+    'x-api-key',
+  };
+
+  static const _sensitiveFields = {
+    'password',
+    'token',
+    'access_token',
+    'refresh_token',
+    'session_id',
+    'api_key',
+    'email',
+  };
+
+  dynamic _sanitize(dynamic data) {
+    if (data is Map) {
+      return data.map((key, value) {
+        final normalizedKey = key.toString().toLowerCase();
+
+        if (_sensitiveFields.contains(normalizedKey)) {
+          return MapEntry(key, '***');
+        }
+
+        return MapEntry(key, _sanitize(value));
+      });
+    }
+
+    if (data is List) {
+      return data.map(_sanitize).toList();
+    }
+
+    return data;
+  }
+
+  Map<String, dynamic> _sanitizeHeaders(Map<String, dynamic> headers) {
+    return headers.map((key, value) {
+      if (_sensitiveHeaders.contains(key.toLowerCase())) {
+        return MapEntry(key, '***');
+      }
+
+      return MapEntry(key, value);
+    });
+  }
 
   /// Print request options and data object
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     if (kDebugMode) {
       debugPrint('→ ${options.method} ${options.uri}');
+      debugPrint('  headers: ${_sanitizeHeaders(options.headers)}');
       if (options.data != null) {
         debugPrint('  body: ${options.data}');
       }
@@ -19,9 +66,7 @@ class LoggingInterceptor extends Interceptor {
   @override
   void onResponse(Response response, ResponseInterceptorHandler handler) {
     if (kDebugMode) {
-      debugPrint(
-        '← ${response.statusCode} ${response.requestOptions.uri}',
-      );
+      debugPrint('← ${response.statusCode} ${response.requestOptions.uri}');
     }
     handler.next(response);
   }
@@ -34,7 +79,7 @@ class LoggingInterceptor extends Interceptor {
         '✖ ${err.response?.statusCode ?? err.type} ${err.requestOptions.uri}',
       );
       if (err.response?.data != null) {
-        debugPrint('  error: ${err.response!.data}');
+        debugPrint('  error: ${_sanitize(err.response!.data)}');
       }
     }
     handler.next(err);

@@ -17,8 +17,16 @@ class NetworkException extends AppException {
   });
 }
 
-class TimeoutException_ extends AppException {
-  const TimeoutException_({
+class RequestCancelledException extends AppException {
+  const RequestCancelledException({
+    super.userMessage = 'Request was cancelled.',
+    super.debugMessage,
+    super.cause,
+  });
+}
+
+class RequestTimeoutException extends AppException {
+  const RequestTimeoutException({
     super.userMessage = 'The request took too long. Please try again.',
     super.debugMessage,
     super.cause,

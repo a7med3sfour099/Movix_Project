@@ -41,12 +41,21 @@ class DioClient {
     dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) {
-          options.headers['Authorization'] =
-              'Bearer ${EnvConfig.tmdbAccessToken}';
-          options.queryParameters.putIfAbsent(
-            'language',
-            () => TmdbConfig.language,
-          );
+          final tmdbUri = Uri.parse(TmdbConfig.baseUrl);
+          final requestUri = options.uri;
+
+          final isTmdbRequest =
+              requestUri.scheme == tmdbUri.scheme &&
+              requestUri.host == tmdbUri.host &&
+              requestUri.port == tmdbUri.port;
+          if (isTmdbRequest) {
+            options.headers['Authorization'] =
+                'Bearer ${EnvConfig.tmdbAccessToken}';
+            options.queryParameters.putIfAbsent(
+              'language',
+              () => TmdbConfig.language,
+            );
+          }
           handler.next(options);
         },
       ),

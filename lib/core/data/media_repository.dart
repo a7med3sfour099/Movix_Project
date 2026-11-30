@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:movixapp/core/constants/api_endpoints.dart';
 import 'package:movixapp/core/network/api_service.dart';
 import 'package:movixapp/core/network/result.dart';
@@ -17,11 +18,13 @@ class MediaRepository {
     String type, {
     Map<String, dynamic>? params,
     int pages = 1,
+    CancelToken? cancelToken,
   }) async {
     if (pages <= 1) {
       return _api.get<List<MediaItem>>(
         path,
         query: {...?params, 'page': 1, 'include_adult': false},
+        cancelToken: cancelToken,
         parser: (json) => _parseList(json, type),
       );
     }
@@ -37,6 +40,7 @@ class MediaRepository {
           _api.get<List<MediaItem>>(
             path,
             query: {...?params, 'page': p, 'include_adult': false},
+            cancelToken: cancelToken,
             parser: (json) => _parseList(json, type),
           ),
       ]);
@@ -61,30 +65,39 @@ class MediaRepository {
     String type, {
     int page = 1,
     Map<String, dynamic>? params,
+    CancelToken? cancelToken,
   }) async {
     final result = await _api.get<PageResult>(
       path,
       query: {...?params, 'page': page, 'include_adult': false},
+      cancelToken: cancelToken,
       parser: (json) {
         final map = json as Map<String, dynamic>;
         final items = _parseList(json, type);
-        final totalPages = (map['total_pages'] as int?) ?? 1;
+        final totalPages = (map['total_pages'] as num?)?.toInt() ?? 1;
         return (items: items, hasMore: page < totalPages && page < 500);
       },
     );
     return result;
   }
 
-  Future<Result<Movie>> getMovie(int id) => _api.get(
-    ApiEndpoints.movieDetails(id),
-    query: {'append_to_response': 'videos'},
-    parser: (json) => Movie.fromJson(json as Map<String, dynamic>),
-  );
+  Future<Result<Movie>> getMovie(int id, {CancelToken? cancelToken}) =>
+      _api.get(
+        ApiEndpoints.movieDetails(id),
+        query: {'append_to_response': 'videos'},
+        cancelToken: cancelToken,
+        parser: (json) => Movie.fromJson(json as Map<String, dynamic>),
+      );
 
-  Future<Result<Movie>> findMovie(String name, String year) async {
+  Future<Result<Movie>> findMovie(
+    String name,
+    String year, {
+    CancelToken? cancelToken,
+  }) async {
     final idResult = await _api.get<int>(
       ApiEndpoints.searchMovies,
-      query: {'query': name, 'year': year},
+      query: {'query': name, if (year.isNotEmpty) 'year': year},
+      cancelToken: cancelToken,
       parser: (json) {
         final results = (json as Map<String, dynamic>)['results'] as List;
         if (results.isEmpty) throw StateError('Movie not found');
@@ -92,17 +105,20 @@ class MediaRepository {
       },
     );
     return switch (idResult) {
-      Success(:final data) => getMovie(data),
+      Success(:final data) => getMovie(data, cancelToken: cancelToken),
       Failure(:final exception) => Failure(exception),
     };
   }
 
-  Future<Result<List<MediaItem>>> getUpcoming() async {
+  Future<Result<List<MediaItem>>> getUpcoming({
+    CancelToken? cancelToken,
+  }) async {
     final result = await getList(
       ApiEndpoints.discoverMovies,
       'movie',
       params: upcomingParams(),
       pages: 1,
+      cancelToken: cancelToken,
     );
     return switch (result) {
       Success(:final data) => Success(
@@ -115,12 +131,16 @@ class MediaRepository {
   /// One page of the full Upcoming list ("See More").
   /// Uses the same discover query as the home section, never movie/upcoming,
   /// because that endpoint also returns movies that are already out.
-  Future<Result<PageResult>> getUpcomingPage(int page) async {
+  Future<Result<PageResult>> getUpcomingPage(
+    int page, {
+    CancelToken? cancelToken,
+  }) async {
     final result = await getPage(
       ApiEndpoints.discoverMovies,
       'movie',
       page: page,
       params: upcomingParams(),
+      cancelToken: cancelToken,
     );
     return switch (result) {
       Success(:final data) => Success((
@@ -140,15 +160,19 @@ class MediaRepository {
         .toList();
   }
 
-  Future<Result<int>> getCount(String path, {Map<String, dynamic>? query}) =>
-      _api.get<int>(
-        path,
-        query: query,
-        parser: (json) {
-          final map = json as Map<String, dynamic>;
-          return (map['total_results'] as int?) ?? 0;
-        },
-      );
+  Future<Result<int>> getCount(
+    String path, {
+    Map<String, dynamic>? query,
+    CancelToken? cancelToken,
+  }) => _api.get<int>(
+    path,
+    query: query,
+    cancelToken: cancelToken,
+    parser: (json) {
+      final map = json as Map<String, dynamic>;
+      return (map['total_results'] as num?)?.toInt() ?? 0;
+    },
+  );
 
   static Map<String, dynamic> upcomingParams() {
     final now = DateTime.now();

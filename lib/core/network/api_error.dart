@@ -11,11 +11,11 @@ class ApiError {
     final fromStatus = _fromStatus(statusCode, serverMessage);
     if (fromStatus != null) return fromStatus;
 
-  /// Handle other errors
+    /// Handle other errors
     return switch (error.type) {
       DioExceptionType.connectionTimeout ||
       DioExceptionType.sendTimeout ||
-      DioExceptionType.receiveTimeout => TimeoutException_(
+      DioExceptionType.receiveTimeout => RequestTimeoutException(
         debugMessage: error.message,
         cause: error.error,
       ),
@@ -23,8 +23,7 @@ class ApiError {
         debugMessage: error.message,
         cause: error.error,
       ),
-      DioExceptionType.cancel => UnknownException(
-        userMessage: 'Request was cancelled.',
+      DioExceptionType.cancel => RequestCancelledException(
         debugMessage: error.message,
         cause: error.error,
       ),
@@ -51,8 +50,9 @@ class ApiError {
         debugMessage: serverMessage ?? '429 Too Many Requests',
       ),
       500 => ServerException(
-        userMessage: serverMessage ?? 'Server error. Please try again later.',
-        debugMessage: 'Status $status',
+        userMessage:
+            'Something went wrong on the server. Please try again later.',
+        debugMessage: serverMessage ?? 'Status $status',
       ),
       _ => null,
     };

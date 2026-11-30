@@ -17,45 +17,63 @@ class ApiService {
   Future<Result<T>> get<T>(
     String path, {
     Map<String, dynamic>? query,
+    CancelToken? cancelToken,
     required T Function(dynamic json) parser,
-  }) =>
-      _run(() => _dio.get(path, queryParameters: query), parser);
+  }) => _run(
+    () => _dio.get(path, queryParameters: query, cancelToken: cancelToken),
+    parser,
+  );
 
   /// post
   Future<Result<T>> post<T>(
     String path, {
     dynamic body,
     Map<String, dynamic>? query,
+    CancelToken? cancelToken,
     required T Function(dynamic json) parser,
-  }) =>
-      _run(
-        () => _dio.post(path, data: body, queryParameters: query),
-        parser,
-      );
+  }) => _run(
+    () => _dio.post(
+      path,
+      data: body,
+      queryParameters: query,
+      cancelToken: cancelToken,
+    ),
+    parser,
+  );
 
   /// put or update
   Future<Result<T>> put<T>(
     String path, {
     dynamic body,
     Map<String, dynamic>? query,
+    CancelToken? cancelToken,
     required T Function(dynamic json) parser,
-  }) =>
-      _run(
-        () => _dio.put(path, data: body, queryParameters: query),
-        parser,
-      );
+  }) => _run(
+    () => _dio.put(
+      path,
+      data: body,
+      queryParameters: query,
+      cancelToken: cancelToken,
+    ),
+    parser,
+  );
 
   /// delete
   Future<Result<T>> delete<T>(
     String path, {
     dynamic body,
     Map<String, dynamic>? query,
+    CancelToken? cancelToken,
     required T Function(dynamic json) parser,
-  }) =>
-      _run(
-        () => _dio.delete(path, data: body, queryParameters: query),
-        parser,
-      );
+  }) => _run(
+    () => _dio.delete(
+      path,
+      data: body,
+      queryParameters: query,
+      cancelToken: cancelToken,
+    ),
+    parser,
+  );
 
   /// run request
   Future<Result<T>> _run<T>(
@@ -78,9 +96,7 @@ class ApiService {
     } on DioException catch (e) {
       return Failure(ApiError.map(e));
     } catch (e, st) {
-      return Failure(
-        UnknownException(debugMessage: e.toString(), cause: st),
-      );
+      return Failure(UnknownException(debugMessage: e.toString(), cause: st));
     }
   }
 }
