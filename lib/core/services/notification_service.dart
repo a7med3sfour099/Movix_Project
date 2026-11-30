@@ -3,9 +3,9 @@ import 'package:dio/dio.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
-import 'package:movixapp/core/network/dio_client.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -19,10 +19,10 @@ class NotificationService {
 
   static const String _channelId = 'movie_reminders';
   static const String _channelName = 'Movie Reminders';
+  static const String _notificationsEnabledKey = 'notifications_enabled';
 
   bool _isInitialized = false;
 
-  final Dio dio = DioClient.instance.dio;
   final _imageDio = Dio(
     BaseOptions(
       connectTimeout: const Duration(seconds: 10),
@@ -52,6 +52,32 @@ class NotificationService {
     await _notifications.initialize(settings: initializationSettings);
 
     _isInitialized = true;
+  }
+
+  Future<bool> areNotificationsEnabled() async {
+    final preferences = await SharedPreferences.getInstance();
+
+    final value = preferences.getBool(_notificationsEnabledKey) ?? true;
+
+    print('NOTIFICATION SETTING LOADED: $value');
+
+    return value;
+  }
+
+  Future<void> setNotificationsEnabled(bool enabled) async {
+    final preferences = await SharedPreferences.getInstance();
+
+    final saved = await preferences.setBool(_notificationsEnabledKey, enabled);
+
+    print('NOTIFICATION SETTING SAVED: $enabled | SUCCESS: $saved');
+
+    if (!saved) {
+      throw Exception('Failed to save notification preference.');
+    }
+
+    if (!enabled) {
+      await cancelAllNotifications();
+    }
   }
 
   Future<bool> requestNotificationPermission() async {
@@ -123,6 +149,7 @@ class NotificationService {
     String repeat = 'none',
     String posterUrl = '',
   }) async {
+    if (!await areNotificationsEnabled()) return;
     await initialize();
 
     final notificationId = _generateNotificationId(id);
@@ -177,6 +204,8 @@ class NotificationService {
       iOS: DarwinNotificationDetails(),
     );
 
+    if (!await areNotificationsEnabled()) return;
+
     await _notifications.zonedSchedule(
       id: notificationId,
       title: title,
@@ -201,47 +230,69 @@ class NotificationService {
       date.minute,
     );
 
-    if (repeat == 'daily') {
-      scheduledDate = tz.TZDateTime(
-        tz.local,
-        now.year,
-        now.month,
-        now.day,
-        date.hour,
-        date.minute,
-      );
+    switch (repeat) {
+      case 'none':
+        return scheduledDate.isAfter(now) ? scheduledDate : null;
 
-      if (!scheduledDate.isAfter(now)) {
-        scheduledDate = scheduledDate.add(const Duration(days: 1));
-      }
+      case 'daily':
+        if (scheduledDate.isAfter(now)) {
+          return scheduledDate;
+        }
 
-      return scheduledDate;
+        scheduledDate = tz.TZDateTime(
+          tz.local,
+          now.year,
+          now.month,
+          now.day,
+          date.hour,
+          date.minute,
+        );
+
+        if (!scheduledDate.isAfter(now)) {
+          scheduledDate = tz.TZDateTime(
+            tz.local,
+            now.year,
+            now.month,
+            now.day + 1,
+            date.hour,
+            date.minute,
+          );
+        }
+
+        return scheduledDate;
+
+      case 'weekly':
+        if (scheduledDate.isAfter(now)) {
+          return scheduledDate;
+        }
+
+        final daysUntilTarget = (date.weekday - now.weekday + 7) % 7;
+
+        scheduledDate = tz.TZDateTime(
+          tz.local,
+          now.year,
+          now.month,
+          now.day + daysUntilTarget,
+          date.hour,
+          date.minute,
+        );
+
+        if (!scheduledDate.isAfter(now)) {
+          scheduledDate = tz.TZDateTime(
+            tz.local,
+            now.year,
+            now.month,
+            now.day + daysUntilTarget + 7,
+            date.hour,
+            date.minute,
+          );
+        }
+
+        return scheduledDate;
+
+      default:
+        return null;
     }
-
-    if (repeat == 'weekly') {
-      final daysUntilTarget = (date.weekday - now.weekday + 7) % 7;
-
-      scheduledDate = tz.TZDateTime(
-        tz.local,
-        now.year,
-        now.month,
-        now.day,
-        date.hour,
-        date.minute,
-      ).add(Duration(days: daysUntilTarget));
-
-      if (!scheduledDate.isAfter(now)) {
-        scheduledDate = scheduledDate.add(const Duration(days: 7));
-      }
-
-      return scheduledDate;
-    }
-
-    if (!scheduledDate.isAfter(now)) {
-      return null;
-    }
-
-    return scheduledDate;
   }
 
   Future<void> cancelNotification(String id) async {

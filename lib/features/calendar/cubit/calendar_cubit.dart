@@ -1,29 +1,21 @@
-
 import 'dart:async';
-
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:movixapp/core/services/notification_service.dart';
 import 'package:movixapp/features/calendar/data/reminder_item.dart';
 import 'package:movixapp/features/profile/data/profile_database.dart';
-
 import 'calendar_state.dart';
 
 class CalendarCubit extends Cubit<CalendarState> {
   CalendarCubit()
-      : super(
-          CalendarState(
-            selectedDate: DateTime.now(),
-            currentMonth: DateTime(
-              DateTime.now().year,
-              DateTime.now().month,
-              1,
-            ),
-            reminders: const [],
-          ),
-        ) {
-    _authSubscription =
-        FirebaseAuth.instance.authStateChanges().listen((user) {
+    : super(
+        CalendarState(
+          selectedDate: DateTime.now(),
+          currentMonth: DateTime(DateTime.now().year, DateTime.now().month, 1),
+          reminders: const [],
+        ),
+      ) {
+    _authSubscription = FirebaseAuth.instance.authStateChanges().listen((user) {
       unawaited(_handleAuthChange(user));
     });
   }
@@ -48,12 +40,17 @@ class CalendarCubit extends Cubit<CalendarState> {
       try {
         await _notifications.cancelAllNotifications();
       } catch (_) {}
-
       return;
     }
 
     try {
-      await _notifications.cancelAllNotifications();
+      var notificationSyncFailed = false;
+
+      try {
+        await _notifications.cancelAllNotifications();
+      } catch (_) {
+        notificationSyncFailed = true;
+      }
 
       if (!_isCurrentUser(user.uid, generation)) return;
 
@@ -69,9 +66,18 @@ class CalendarCubit extends Cubit<CalendarState> {
       for (final reminder in reminders) {
         if (!_isCurrentUser(user.uid, generation)) return;
 
-        if (reminder.isEnabled) {
+        if (!reminder.isEnabled) continue;
+
+        try {
           await _scheduleReminder(reminder);
+        } catch (_) {
+          notificationSyncFailed = true;
         }
+      }
+      if (notificationSyncFailed && _isCurrentUser(user.uid, generation)) {
+        _setError(
+          'Reminders loaded, but some notifications could not be scheduled.',
+        );
       }
     } catch (_) {
       if (_isCurrentUser(user.uid, generation)) {
@@ -112,17 +118,23 @@ class CalendarCubit extends Cubit<CalendarState> {
         if (!changedReminder.isEnabled) {
           await _notifications.cancelNotification(changedReminder.id);
         } else {
+          var permissionGranted = true;
           if (requestPermission) {
-            await _notifications.requestNotificationPermission();
+            permissionGranted = await _notifications
+                .requestNotificationPermission();
           }
 
           await _scheduleReminder(changedReminder);
+
+          if (!permissionGranted) {
+            _setError(
+              'Reminder saved, but notification permission was not granted.',
+            );
+          }
         }
       }
     } catch (_) {
-      _setError(
-        'Reminder saved, but its notification could not be updated.',
-      );
+      _setError('Reminder saved, but its notification could not be updated.');
     }
   }
 
@@ -137,9 +149,7 @@ class CalendarCubit extends Cubit<CalendarState> {
     );
   }
 
-  Future<bool> _enqueue(
-    Future<void> Function(String userId) action,
-  ) {
+  Future<bool> _enqueue(Future<void> Function(String userId) action) {
     final userId = FirebaseAuth.instance.currentUser?.uid;
 
     if (userId == null) {
@@ -182,19 +192,32 @@ class CalendarCubit extends Cubit<CalendarState> {
   }
 
   void nextMonth() {
-    final next =
-        DateTime(state.currentMonth.year, state.currentMonth.month + 1, 1);
+    final next = DateTime(
+      state.currentMonth.year,
+      state.currentMonth.month + 1,
+      1,
+    );
     emit(state.copyWith(currentMonth: next));
   }
 
   void previousMonth() {
-    final previous =
-        DateTime(state.currentMonth.year, state.currentMonth.month - 1, 1);
+    final previous = DateTime(
+      state.currentMonth.year,
+      state.currentMonth.month - 1,
+      1,
+    );
     emit(state.copyWith(currentMonth: previous));
   }
 
   Future<bool> addReminder(ReminderItem item) {
     return _enqueue((userId) async {
+      final alreadyExists = state.reminders.any(
+        (reminder) => reminder.id == item.id,
+      );
+      if (alreadyExists) {
+        throw StateError('Reminder already exists.');
+      }
+
       final updated = [...state.reminders, item];
 
       await _persistAndSync(
@@ -208,9 +231,19 @@ class CalendarCubit extends Cubit<CalendarState> {
 
   Future<bool> updateReminder(ReminderItem item) {
     return _enqueue((userId) async {
-      final updated = state.reminders.map((reminder) {
-        return reminder.id == item.id ? item : reminder;
-      }).toList();
+      final index = state.reminders.indexWhere(
+        (reminder) => reminder.id == item.id,
+      );
+
+      if (index == -1) {
+        throw StateError('Reminder not found.');
+      }
+
+      final updated = [...state.reminders];
+      updated[index] = item;
+      // final updated = state.reminders.map((reminder) {
+      //   return reminder.id == item.id ? item : reminder;
+      // }).toList();
 
       await _persistAndSync(
         userId,
@@ -224,10 +257,11 @@ class CalendarCubit extends Cubit<CalendarState> {
   Future<bool> setReminderEnabled(String id, bool enabled) {
     return _enqueue((userId) async {
       final index = state.reminders.indexWhere((item) => item.id == id);
-      if (index == -1) return;
+      if (index == -1) throw StateError('Reminder not found.');
 
-      final changedReminder =
-          state.reminders[index].copyWith(isEnabled: enabled);
+      final changedReminder = state.reminders[index].copyWith(
+        isEnabled: enabled,
+      );
 
       final updated = [...state.reminders];
       updated[index] = changedReminder;
@@ -243,14 +277,15 @@ class CalendarCubit extends Cubit<CalendarState> {
 
   Future<bool> removeReminder(String id) {
     return _enqueue((userId) async {
-      final updated =
-          state.reminders.where((item) => item.id != id).toList();
+      final exists = state.reminders.any((reminder) => reminder.id == id);
 
-      await _persistAndSync(
-        userId,
-        updated,
-        removedReminderId: id,
-      );
+      if (!exists) {
+        throw StateError('Reminder not found.');
+      }
+
+      final updated = state.reminders.where((item) => item.id != id).toList();
+
+      await _persistAndSync(userId, updated, removedReminderId: id);
     });
   }
 
