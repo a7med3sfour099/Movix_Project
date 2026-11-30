@@ -251,7 +251,7 @@ class _LibraryViewState extends State<LibraryView> {
         onTap: () => _openDetails(item),
         onDelete: () => cubit.removeFromHistory(item),
         onFavorite: () {
-          if (cubit.isFavorite(item.id)) {
+          if (cubit.isFavorite(item.id, item.type)) {
             _snack('Already in your favorites');
           } else {
             cubit.addToFavorites(item);
@@ -265,7 +265,7 @@ class _LibraryViewState extends State<LibraryView> {
       item: item,
       isFavoriteTab: tab == LibraryTab.favorites,
       isWatched: cubit.isWatched(item.id, item.type),
-      isInWatchlist: cubit.isInWatchlist(item.id),
+      isInWatchlist: cubit.isInWatchlist(item.id, item.type),
       onTap: () => _openDetails(item),
       onDelete: () => _remove(item, tab),
       // add to History, or remove it if it is already there
@@ -282,7 +282,7 @@ class _LibraryViewState extends State<LibraryView> {
       onToggleWatchlist: () {
         if (cubit.isWatched(item.id, item.type)) {
           _snack('Already watched, so it can\'t go to the watchlist');
-        } else if (cubit.isInWatchlist(item.id)) {
+        } else if (cubit.isInWatchlist(item.id, item.type)) {
           cubit.removeFromWatchlist(item);
           _snack('Removed from watchlist');
         } else {

@@ -34,8 +34,8 @@ class MediaActionBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final libraryCubit = context.watch<LibraryCubit>();
-    final isFavorite = libraryCubit.isFavorite(details.id);
-    final isInWatchlist = libraryCubit.isInWatchlist(details.id);
+    final isFavorite = libraryCubit.isFavorite(details.id, details.type);
+    final isInWatchlist = libraryCubit.isInWatchlist(details.id, details.type);
     final isWatched = libraryCubit.isWatched(details.id, details.type);
 
     return Container(

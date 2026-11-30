@@ -74,7 +74,7 @@ class _SaveButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.watch<LibraryCubit>();
-    final saved = cubit.isInWatchlist(movie.id);
+    final saved = cubit.isInWatchlist(movie.id, 'movie');
 
     return InkWell(
       onTap: () {
