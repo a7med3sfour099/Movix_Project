@@ -26,15 +26,21 @@ class CastGrid extends StatelessWidget {
         ),
       );
     }
+
+    final scaler = MediaQuery.textScalerOf(context);
+    final nameHeight = scaler.scale(15) * 1.2 * 2;
+    final subtitleHeight = scaler.scale(12) * 1.2;
+    final cardHeight = 92 + 8 + nameHeight + 2 + subtitleHeight + 4;
+
     final shown = cast.take(maxItems).toList();
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 3,
         crossAxisSpacing: 8,
         mainAxisSpacing: 16,
-        mainAxisExtent: 160,
+        mainAxisExtent: cardHeight,
       ),
       itemCount: shown.length,
       itemBuilder: (context, i) {
