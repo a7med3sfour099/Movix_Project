@@ -4,9 +4,11 @@ import 'package:movixapp/Widgets/details_scaffold.dart';
 import 'package:movixapp/Widgets/underline_tabs.dart';
 import 'package:movixapp/core/utils/date_utils.dart';
 import 'package:movixapp/features/actors/cubit/person_cubit.dart';
+import 'package:movixapp/features/actors/cubit/profile_tab_cubit.dart';
 import 'package:movixapp/features/actors/data/person_details.dart';
 import 'package:movixapp/features/actors/widgets/actor_about_tab.dart';
 import 'package:movixapp/features/actors/widgets/actor_hero.dart';
+import 'package:movixapp/features/actors/widgets/actor_profile_skeleton.dart';
 import 'package:movixapp/features/actors/widgets/stat_boxes.dart';
 import 'package:movixapp/features/movies/widgets/media_card_grid.dart';
 
@@ -17,14 +19,18 @@ class ActorProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => PersonCubit(id)..load(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => PersonCubit(id)..load()),
+        BlocProvider(create: (_) => ProfileTabCubit()),
+      ],
       child: BlocBuilder<PersonCubit, PersonState>(
         builder: (context, state) {
           final person = state.person;
           return DetailsScaffold(
             title: 'Actor Profile',
             loading: state.loading,
+            loadingBody: const ActorProfileSkeleton(),
             error: state.error,
             onRetry: () => context.read<PersonCubit>().load(),
             body: person == null ? null : _ProfileBody(person: person),
@@ -35,60 +41,59 @@ class ActorProfileScreen extends StatelessWidget {
   }
 }
 
-class _ProfileBody extends StatefulWidget {
+class _ProfileBody extends StatelessWidget {
   final PersonDetails person;
   const _ProfileBody({required this.person});
 
   @override
-  State<_ProfileBody> createState() => _ProfileBodyState();
-}
-
-class _ProfileBodyState extends State<_ProfileBody> {
-  int _tab = 0; // 0 About, 1 Movies, 2 TV Shows
-
-  @override
   Widget build(BuildContext context) {
-    final p = widget.person;
-    final age = ageFrom(p.birthday, deathday: p.deathday);
+    final age = ageFrom(person.birthday, deathday: person.deathday);
 
-    return ListView(
-      padding: const EdgeInsets.only(bottom: 24),
-      children: [
-        ActorHero(person: p),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-          child: StatBoxes(
-            stats: [
-              (p.deathday == null ? 'Age' : 'Age at death', age == null ? '' : '$age Years'),
-              ('Born', formatDate(p.birthday)),
-              ('Birthplace', p.birthplace),
-            ],
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: UnderlineTabs(
-            tabs: const ['About', 'Movies', 'TV Shows'],
-            counts: [null, p.movies.length, p.tvShows.length],
-            selectedIndex: _tab,
-            onTap: (i) => setState(() => _tab = i),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
-          child: switch (_tab) {
-            1 => MediaCardGrid(
-                items: p.movies,
-                emptyMessage: 'No movies found',
+    return BlocBuilder<ProfileTabCubit, int>(
+      builder: (context, tab) {
+        return ListView(
+          padding: const EdgeInsets.only(bottom: 24),
+          children: [
+            ActorHero(person: person),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+              child: StatBoxes(
+                stats: [
+                  (
+                    person.deathday == null ? 'Age' : 'Age at death',
+                    age == null ? '' : '$age Years',
+                  ),
+                  ('Born', formatDate(person.birthday)),
+                  ('Birthplace', person.birthplace),
+                ],
               ),
-            2 => MediaCardGrid(
-                items: p.tvShows,
-                emptyMessage: 'No TV shows found',
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: UnderlineTabs(
+                tabs: const ['About', 'Movies', 'TV Shows'],
+                counts: [null, person.movies.length, person.tvShows.length],
+                selectedIndex: tab,
+                onTap: (i) => context.read<ProfileTabCubit>().select(i),
               ),
-            _ => ActorAboutTab(person: p),
-          },
-        ),
-      ],
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
+              child: switch (tab) {
+                1 => MediaCardGrid(
+                  items: person.movies,
+                  emptyMessage: 'No movies found',
+                ),
+                2 => MediaCardGrid(
+                  items: person.tvShows,
+                  emptyMessage: 'No TV shows found',
+                ),
+                _ => ActorAboutTab(person: person),
+              },
+            ),
+          ],
+        );
+      },
     );
   }
 }
