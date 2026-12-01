@@ -46,7 +46,7 @@ class HomeTabs extends StatelessWidget {
           style: TextStyle(
             color: isSelected
                 ? AppColors.background
-                : AppColors.secondary.withOpacity(0.6),
+                : AppColors.secondary.withValues(alpha: 0.6),
             fontSize: 14,
             fontWeight: FontWeight.w600,
           ),

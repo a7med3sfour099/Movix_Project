@@ -86,8 +86,8 @@ class _SaveButton extends StatelessWidget {
               description:
                   'Are you sure you want to remove this movie from your watchlist? It will no longer appear in your saved library.',
               icon: Symbols.bookmark,
-              iconColor: const Color(0xFFE53935),
-              iconBackgroundColor: const Color(0xFF331718),
+              iconColor: AppColors.danger,
+              iconBackgroundColor: AppColors.dangerBackground,
               confirmText: 'Remove',
               confirmIcon: Symbols.delete,
               confirmColor: const Color(0xFF990000),

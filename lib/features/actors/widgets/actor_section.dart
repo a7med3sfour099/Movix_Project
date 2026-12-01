@@ -3,7 +3,7 @@ import 'package:movixapp/Widgets/custom_text.dart';
 import 'package:movixapp/features/actors/data/actor.dart';
 import 'package:movixapp/features/actors/data/actors_api.dart';
 import 'package:movixapp/features/actors/widgets/actor_card.dart';
-import 'package:movixapp/features/home/widgets/home_header.dart';
+import 'package:movixapp/core/constants/app_colors.dart';
 
 class ActorSection extends StatefulWidget {
   final String title;
@@ -44,7 +44,7 @@ class _ActorSectionState extends State<ActorSection> {
               onTap: widget.onSeeMore,
               child: const CustomText(
                 text: 'See More',
-                color: HomeHeader.greenColor,
+                color: AppColors.primary,
                 size: 13,
                 weight: FontWeight.w600,
               ),
@@ -57,7 +57,7 @@ class _ActorSectionState extends State<ActorSection> {
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
               return _box(
-                const CircularProgressIndicator(color: HomeHeader.greenColor),
+                const CircularProgressIndicator(color: AppColors.primary),
               );
             }
             if (snapshot.hasError) {

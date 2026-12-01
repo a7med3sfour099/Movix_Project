@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:movixapp/Widgets/media_poster.dart';
 import 'package:movixapp/Widgets/section_title.dart';
 import 'package:movixapp/features/details/data/media_details.dart';
-import 'package:movixapp/features/home/widgets/home_header.dart';
+import 'package:movixapp/core/constants/app_colors.dart';
 
 /// Watch button for movies and series. Watching is not available yet,
 /// Watch button Always grayscale with a WATCHING SOON banner
@@ -10,7 +10,7 @@ class WatchSection extends StatelessWidget {
   final MediaDetails details;
 
   const WatchSection({super.key, required this.details});
-  static const _accent = HomeHeader.greenColor;
+  static const _accent = AppColors.primary;
 
   @override
   Widget build(BuildContext context) {

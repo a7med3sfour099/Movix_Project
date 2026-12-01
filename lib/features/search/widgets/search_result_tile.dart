@@ -3,9 +3,9 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:movixapp/Widgets/media_poster.dart';
 import 'package:movixapp/features/actors/screens/actor_profile_screen.dart';
 import 'package:movixapp/features/details/views/media_details_view.dart';
-import 'package:movixapp/features/home/widgets/home_header.dart';
 import 'package:movixapp/features/movies/data/movies_api.dart';
 import 'package:movixapp/features/search/data/search_result.dart';
+import 'package:movixapp/core/constants/app_colors.dart';
 
 /// One row of the search results (poster, type badge, title, details, arrow).
 class SearchResultTile extends StatelessWidget {
@@ -49,7 +49,7 @@ class SearchResultTile extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: HomeHeader.darkColor,
+          color: AppColors.quaternary,
           borderRadius: BorderRadius.circular(16),
         ),
         child: Row(
@@ -64,13 +64,13 @@ class SearchResultTile extends StatelessWidget {
                     padding:
                     const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                     decoration: BoxDecoration(
-                      color: HomeHeader.greenColor.withValues(alpha: 0.15),
+                      color: AppColors.primary.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
                       _badge,
                       style: const TextStyle(
-                        color: HomeHeader.greenColor,
+                        color: AppColors.primary,
                         fontSize: 10,
                         fontWeight: FontWeight.w700,
                       ),
@@ -94,7 +94,7 @@ class SearchResultTile extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        color: Color(0xFF9AA8A2),
+                        color: AppColors.disabledText,
                         fontSize: 12,
                       ),
                     ),
@@ -106,7 +106,7 @@ class SearchResultTile extends StatelessWidget {
             ),
             const Icon(
               Symbols.chevron_right,
-              color: Color(0xFF9AA8A2),
+              color: AppColors.disabledText,
             ),
           ],
         ),
@@ -118,7 +118,7 @@ class SearchResultTile extends StatelessWidget {
     if (result.isPerson) {
       return Text(
         result.department,
-        style: const TextStyle(color: Color(0xFF7C8B85), fontSize: 11),
+        style: const TextStyle(color: AppColors.tertiary, fontSize: 11),
       );
     }
     return Row(
@@ -126,20 +126,20 @@ class SearchResultTile extends StatelessWidget {
         if (result.year != null)
           Text(
             '${result.year}',
-            style: const TextStyle(color: Color(0xFF7C8B85), fontSize: 11),
+            style: const TextStyle(color: AppColors.tertiary, fontSize: 11),
           ),
         if (result.year != null && result.rating > 0)
           const Text(
             '  \u2022  ',
-            style: TextStyle(color: Color(0xFF7C8B85), fontSize: 11),
+            style: TextStyle(color: AppColors.tertiary, fontSize: 11),
           ),
         if (result.rating > 0) ...[
-          const Icon(Symbols.star, size: 13, color: HomeHeader.greenColor),
+          const Icon(Symbols.star, size: 13, color: AppColors.primary),
           const SizedBox(width: 3),
           Text(
             result.rating.toStringAsFixed(1),
             style: const TextStyle(
-              color: HomeHeader.greenColor,
+              color: AppColors.primary,
               fontSize: 11,
               fontWeight: FontWeight.w700,
             ),
@@ -155,7 +155,7 @@ class SearchResultTile extends StatelessWidget {
     final placeholder = Container(
       width: width,
       height: height,
-      color: const Color(0xFF1B2823),
+      color: AppColors.cardSurface,
       child: Icon(
         result.isPerson ? Symbols.person : Symbols.movie,
         color: const Color(0xFF5C6B65),
@@ -187,7 +187,7 @@ class SearchResultTile extends StatelessWidget {
         width: width,
         height: height,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => placeholder,
+        errorBuilder: (_, _, _) => placeholder,
       ),
     );
   }

@@ -72,7 +72,7 @@ class ReminderCardWidget extends StatelessWidget {
                           child: const Icon(
                             Symbols.edit,
                             size: 18,
-                            color: Color(0xFFB4C2BC),
+                            color: AppColors.mutedText,
                           ),
                         ),
                         const Gap(12),
@@ -85,8 +85,8 @@ class ReminderCardWidget extends StatelessWidget {
                                 description:
                                     'Are you sure you want to remove this reminder for "${item.title}"?',
                                 icon: Symbols.notifications_off,
-                                iconColor: const Color(0xFFE53935),
-                                iconBackgroundColor: const Color(0xFF331718),
+                                iconColor: AppColors.danger,
+                                iconBackgroundColor: AppColors.dangerBackground,
                                 confirmText: 'Remove',
                                 confirmIcon: Symbols.delete,
                                 confirmColor: const Color(0xFF990000),
@@ -100,7 +100,7 @@ class ReminderCardWidget extends StatelessWidget {
                           child: const Icon(
                             Symbols.delete,
                             size: 18,
-                            color: Color(0xFFB4C2BC),
+                            color: AppColors.mutedText,
                           ),
                         ),
                       ],
@@ -121,7 +121,7 @@ class ReminderCardWidget extends StatelessWidget {
                   text: item.subtitle,
                   size: 12,
                   weight: FontWeight.w400,
-                  color: const Color(0xFF8B9B95),
+                  color: AppColors.subtleText,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -167,10 +167,10 @@ class ReminderCardWidget extends StatelessWidget {
                       child: Switch(
                         value: item.isEnabled,
                         onChanged: onToggle,
-                        activeThumbColor: const Color(0xFF0B1512),
+                        activeThumbColor: AppColors.darkSurface,
                         activeTrackColor: AppColors.primary,
-                        inactiveTrackColor: const Color(0xFF1E2E29),
-                        inactiveThumbColor: const Color(0xFF8B9B95),
+                        inactiveTrackColor: AppColors.border,
+                        inactiveThumbColor: AppColors.subtleText,
                       ),
                     ),
                   ],
@@ -189,7 +189,7 @@ class ReminderCardWidget extends StatelessWidget {
       child: const Center(
         child: Icon(
           Symbols.movie,
-          color: Color(0xFF4FE4A6),
+          color: AppColors.primary,
           size: 32,
         ),
       ),

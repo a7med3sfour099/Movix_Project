@@ -5,8 +5,8 @@ import 'package:movixapp/core/utils/count_format.dart';
 import 'package:movixapp/features/home/cubit/count_cubit.dart';
 import 'package:movixapp/features/home/cubit/count_state.dart';
 import 'package:movixapp/features/home/screens/catalog_view.dart';
-import 'package:movixapp/features/home/widgets/home_header.dart';
 import 'package:movixapp/features/actors/screens/actors_catalog_screen.dart';
+import 'package:movixapp/core/constants/app_colors.dart';
 
 class ExploreVaults extends StatelessWidget {
   const ExploreVaults({super.key});
@@ -107,9 +107,9 @@ class ExploreVaults extends StatelessWidget {
         width: 160,
         padding: const EdgeInsets.symmetric(vertical: 20),
         decoration: BoxDecoration(
-          color: HomeHeader.darkColor,
+          color: AppColors.quaternary,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: const Color(0xFF26322D)),
+          border: Border.all(color: AppColors.subtleBorder),
         ),
         child: Column(
           children: [
@@ -117,10 +117,10 @@ class ExploreVaults extends StatelessWidget {
               width: 52,
               height: 52,
               decoration: BoxDecoration(
-                color: const Color(0xFF1B2823),
+                color: AppColors.cardSurface,
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: Icon(icon, color: HomeHeader.greenColor, size: 26),
+              child: Icon(icon, color: AppColors.primary, size: 26),
             ),
             const SizedBox(height: 12),
             Text(
@@ -134,7 +134,7 @@ class ExploreVaults extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               items,
-              style: const TextStyle(color: Color(0xFF7C8B85), fontSize: 12),
+              style: const TextStyle(color: AppColors.tertiary, fontSize: 12),
             ),
           ],
         ),

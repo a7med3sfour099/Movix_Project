@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/Widgets/custom_elevated_button.dart';
 import 'package:movixapp/Widgets/custom_outlined_button.dart';
 import 'package:movixapp/Widgets/custom_text.dart';
@@ -9,8 +10,8 @@ class AreYouSureDialog extends StatelessWidget {
     required this.title,
     required this.description,
     required this.icon,
-    this.iconColor = const Color(0xFFE53935),
-    this.iconBackgroundColor = const Color(0xFF331718),
+    this.iconColor = AppColors.danger,
+    this.iconBackgroundColor = AppColors.dangerBackground,
     this.confirmText = 'Log out',
     this.confirmIcon = Icons.logout_rounded,
     this.confirmColor = const Color(0xFF990000),

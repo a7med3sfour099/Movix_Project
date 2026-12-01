@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 class PersonAvatar extends StatelessWidget {
@@ -18,8 +19,8 @@ class PersonAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const placeholder = ColoredBox(
-      color: Color(0xFF0F1F1A),
-      child: Icon(Symbols.person, color: Color(0xFF26322D), size: 36),
+      color: AppColors.quaternary,
+      child: Icon(Symbols.person, color: AppColors.subtleBorder, size: 36),
     );
     final link = image;
     return GestureDetector(
@@ -32,7 +33,7 @@ class PersonAvatar extends StatelessWidget {
             padding: const EdgeInsets.all(2),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: const Color(0xFF1E2E29), width: 2),
+              border: Border.all(color: AppColors.border, width: 2),
             ),
             child: ClipOval(
               child: link == null
@@ -64,7 +65,7 @@ class PersonAvatar extends StatelessWidget {
               maxLines: 1,
               textAlign: TextAlign.center,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Color(0xFF7C8B85), fontSize: 12),
+              style: const TextStyle(color: AppColors.tertiary, fontSize: 12),
             ),
           ],
         ],

@@ -4,7 +4,7 @@ import 'package:movixapp/Widgets/info_chip.dart';
 import 'package:movixapp/Widgets/media_poster.dart';
 import 'package:movixapp/core/utils/date_utils.dart';
 import 'package:movixapp/features/details/data/media_details.dart';
-import 'package:movixapp/features/home/widgets/home_header.dart';
+import 'package:movixapp/core/constants/app_colors.dart';
 // Shows the title, backdrop, poster, and key details for movies and TV shows
 class MediaHeader extends StatelessWidget {
   final MediaDetails details;
@@ -80,7 +80,7 @@ class MediaHeader extends StatelessWidget {
         Text(
           greenLine,
           style: const TextStyle(
-            color: HomeHeader.greenColor,
+            color: AppColors.primary,
             fontSize: 14,
             fontWeight: FontWeight.w700,
             letterSpacing: 1.5,
@@ -145,7 +145,7 @@ class MediaHeader extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0x330B1512), Color(0xFF0B1512)],
+                colors: [Color(0x330B1512), AppColors.darkSurface],
               ),
             ),
           ),

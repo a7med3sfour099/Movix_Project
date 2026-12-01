@@ -35,7 +35,7 @@ class OnboardingScene4 extends StatelessWidget {
           gradient: RadialGradient(
             center: Alignment(0.0, -0.4),
             radius: 1.0,
-            colors: [Color(0xFF16352E), Color(0xFF0C1514)],
+            colors: [AppColors.onboardingGradientStart, AppColors.background],
           ),
         ),
         child: LayoutBuilder(

@@ -162,10 +162,10 @@
 //       child: Container(
 //         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
 //         decoration: BoxDecoration(
-//           color: selected ? HomeHeader.greenColor : HomeHeader.darkColor,
+//           color: selected ? AppColors.primary : AppColors.quaternary,
 //           borderRadius: BorderRadius.circular(20),
 //           border: Border.all(
-//             color: highlighted ? HomeHeader.greenColor : const Color(0xFF26322D),
+//             color: highlighted ? AppColors.primary : const Color(0xFF26322D),
 //           ),
 //         ),
 //         child: Row(
@@ -192,7 +192,7 @@
 //   void _openGenreSheet() {
 //     showModalBottomSheet<void>(
 //       context: context,
-//       backgroundColor: HomeHeader.darkColor,
+//       backgroundColor: AppColors.quaternary,
 //       isScrollControlled: true,
 //       shape: const RoundedRectangleBorder(
 //         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -243,7 +243,7 @@
 //       child: Container(
 //         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
 //         decoration: BoxDecoration(
-//           color: selected ? HomeHeader.greenColor : const Color(0xFF1B2823),
+//           color: selected ? AppColors.primary : const Color(0xFF1B2823),
 //           borderRadius: BorderRadius.circular(20),
 //         ),
 //         child: Text(
@@ -266,7 +266,7 @@
 //     };
 //     showModalBottomSheet<void>(
 //       context: context,
-//       backgroundColor: HomeHeader.darkColor,
+//       backgroundColor: AppColors.quaternary,
 //       shape: const RoundedRectangleBorder(
 //         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
 //       ),
@@ -288,7 +288,7 @@
 //                       style: const TextStyle(color: Colors.white),
 //                     ),
 //                     trailing: _sort == entry.key
-//                         ? const Icon(Symbols.check, color: HomeHeader.greenColor)
+//                         ? const Icon(Symbols.check, color: AppColors.primary)
 //                         : null,
 //                     onTap: () {
 //                       Navigator.pop(sheetContext);

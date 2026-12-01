@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:movixapp/Widgets/custom_back_button.dart';
 import 'package:movixapp/core/bottom_bar.dart';
-import 'package:movixapp/features/home/widgets/home_header.dart';
+import 'package:movixapp/core/constants/app_colors.dart';
 
 /// Shared layout for detail screens, including loading and error states
 class DetailsScaffold extends StatelessWidget {
@@ -23,7 +23,7 @@ class DetailsScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0B1512),
+      backgroundColor: AppColors.darkSurface,
       bottomNavigationBar: const BottomBar(),
       body: SafeArea(
         child: Column(
@@ -58,7 +58,7 @@ class DetailsScaffold extends StatelessWidget {
   Widget _content() {
     if (loading) {
       return const Center(
-        child: CircularProgressIndicator(color: HomeHeader.greenColor),
+        child: CircularProgressIndicator(color: AppColors.primary),
       );
     }
     if (error != null) {

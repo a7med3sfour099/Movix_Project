@@ -46,7 +46,7 @@ class ReminderTypeCard extends StatelessWidget {
               ),
               child: Icon(
                 icon,
-                color: isSelected ? AppColors.primary : const Color(0xFF8B9B95),
+                color: isSelected ? AppColors.primary : AppColors.subtleText,
                 size: 16,
               ),
             ),

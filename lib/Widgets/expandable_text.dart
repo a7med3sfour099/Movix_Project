@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:movixapp/features/home/widgets/home_header.dart';
+import 'package:movixapp/core/constants/app_colors.dart';
 
 // Shows a shortened text with a Read More option when needed.
 class ExpandableText extends StatefulWidget {
@@ -16,7 +16,7 @@ class _ExpandableTextState extends State<ExpandableText> {
   bool _expanded = false;
 
   static const _style = TextStyle(
-    color: Color(0xFFB4C2BC),
+    color: AppColors.mutedText,
     fontSize: 16,
     height: 1.7,
   );
@@ -53,9 +53,9 @@ class _ExpandableTextState extends State<ExpandableText> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
                   decoration: BoxDecoration(
-                    color: HomeHeader.darkColor,
+                    color: AppColors.quaternary,
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: const Color(0xFF1E2E29)),
+                    border: Border.all(color: AppColors.border),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -63,14 +63,14 @@ class _ExpandableTextState extends State<ExpandableText> {
                       Text(
                         _expanded ? 'Show Less' : 'Read More',
                         style: const TextStyle(
-                          color: HomeHeader.greenColor,
+                          color: AppColors.primary,
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                       Icon(
                         _expanded ? Icons.expand_less : Icons.expand_more,
-                        color: HomeHeader.greenColor,
+                        color: AppColors.primary,
                         size: 20,
                       ),
                     ],

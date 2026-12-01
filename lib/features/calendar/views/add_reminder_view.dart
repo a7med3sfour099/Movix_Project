@@ -50,7 +50,7 @@ class _AddReminderViewState extends State<AddReminderView> {
       value: _cubit,
       child: Container(
         decoration: const BoxDecoration(
-          color: Color(0xFF0F1F1A),
+          color: AppColors.quaternary,
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
         padding: EdgeInsets.only(
@@ -122,7 +122,7 @@ class _ReminderForm extends StatelessWidget {
                     const CustomText(
                       text: 'Schedule alerts for upcoming premiers',
                       size: 13,
-                      color: Color(0xFF8B9B95),
+                      color: AppColors.subtleText,
                     ),
                   ],
                 ),
@@ -137,7 +137,7 @@ class _ReminderForm extends StatelessWidget {
                     ),
                     child: const Icon(
                       Symbols.close,
-                      color: Color(0xFFB4C2BC),
+                      color: AppColors.mutedText,
                       size: 20,
                     ),
                   ),
@@ -145,7 +145,7 @@ class _ReminderForm extends StatelessWidget {
               ],
             ),
             const Gap(20),
-            const Divider(color: Color(0xFF1E2E29)),
+            const Divider(color: AppColors.border),
             const Gap(16),
 
             // Reminder Type
@@ -244,7 +244,7 @@ class _ReminderForm extends StatelessWidget {
                             data: ThemeData.dark().copyWith(
                               colorScheme: const ColorScheme.dark(
                                 primary: AppColors.primary,
-                                onPrimary: Color(0xFF0B1512),
+                                onPrimary: AppColors.darkSurface,
                                 surface: Color(0xFF13221C),
                                 onSurface: Colors.white,
                               ),
@@ -275,7 +275,7 @@ class _ReminderForm extends StatelessWidget {
                             data: ThemeData.dark().copyWith(
                               colorScheme: const ColorScheme.dark(
                                 primary: AppColors.primary,
-                                onPrimary: Color(0xFF0B1512),
+                                onPrimary: AppColors.darkSurface,
                                 surface: Color(0xFF13221C),
                                 onSurface: Colors.white,
                               ),
@@ -356,14 +356,14 @@ class _ReminderForm extends StatelessWidget {
                   const Icon(
                     Symbols.notification_add,
                     size: 20,
-                    color: Color(0xFF0B1512),
+                    color: AppColors.darkSurface,
                   ),
                   const Gap(8),
                   CustomText(
                     text: state.isEditing ? 'Save changes' : 'Save reminder',
                     size: 16,
                     weight: FontWeight.bold,
-                    color: const Color(0xFF0B1512),
+                    color: AppColors.darkSurface,
                   ),
                 ],
               ),
@@ -421,7 +421,7 @@ class _SearchSectionState extends State<_SearchSection> {
                 children: [
                   const Icon(
                     Symbols.search,
-                    color: Color(0xFF8B9B95),
+                    color: AppColors.subtleText,
                     size: 20,
                   ),
                   const Gap(10),
@@ -472,7 +472,7 @@ class _SearchSectionState extends State<_SearchSection> {
                   shrinkWrap: true,
                   itemCount: state.searchResults.length,
                   separatorBuilder: (context, index) =>
-                      const Divider(color: Color(0xFF1E2E29), height: 1),
+                      const Divider(color: AppColors.border, height: 1),
                   itemBuilder: (context, index) {
                     final item = state.searchResults[index];
                     return Material(
@@ -521,7 +521,7 @@ class _SearchSectionState extends State<_SearchSection> {
                         subtitle: Text(
                           item.year != null ? '${item.year}' : item.type,
                           style: const TextStyle(
-                            color: Color(0xFF8B9B95),
+                            color: AppColors.subtleText,
                             fontSize: 11,
                           ),
                         ),

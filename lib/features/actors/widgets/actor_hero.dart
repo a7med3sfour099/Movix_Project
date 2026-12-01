@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:movixapp/Widgets/info_chip.dart';
 import 'package:movixapp/features/actors/data/person_details.dart';
@@ -10,7 +11,7 @@ class ActorHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const dark = ColoredBox(color: Color(0xFF0F1F1A));
+    const dark = ColoredBox(color: AppColors.quaternary);
     final url = person.image;
     return SizedBox(
       height: 440,
@@ -31,7 +32,7 @@ class ActorHero extends StatelessWidget {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 stops: [0.4, 1],
-                colors: [Colors.transparent, Color(0xFF0B1512)],
+                colors: [Colors.transparent, AppColors.darkSurface],
               ),
             ),
           ),

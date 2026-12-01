@@ -4,7 +4,6 @@ import 'package:movixapp/Widgets/are_you_sure_dialog.dart';
 import 'package:movixapp/Widgets/media_poster.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/features/home/data/media_item.dart';
-import 'package:movixapp/features/home/widgets/home_header.dart';
 
 class LibraryCard extends StatelessWidget {
   final MediaItem item;
@@ -108,18 +107,18 @@ class LibraryCard extends StatelessWidget {
                           height: 34,
                           decoration: BoxDecoration(
                             color: isInWatchlist
-                                ? HomeHeader.greenColor
+                                ? AppColors.primary
                                 : const Color(0xCC131D1B),
                             shape: BoxShape.circle,
-                            border: Border.all(color: HomeHeader.greenColor),
+                            border: Border.all(color: AppColors.primary),
                           ),
                           child: Icon(
                             Symbols.bookmark,
                             size: 18,
                             fill: isInWatchlist ? 1 : 0,
                             color: isInWatchlist
-                                ? const Color(0xFF0B1512)
-                                : HomeHeader.greenColor,
+                                ? AppColors.darkSurface
+                                : AppColors.primary,
                           ),
                         ),
                       ),
@@ -143,8 +142,8 @@ class LibraryCard extends StatelessWidget {
                         icon: isFavoriteTab
                             ? Symbols.favorite
                             : Symbols.bookmark,
-                        iconColor: const Color(0xFFE53935),
-                        iconBackgroundColor: const Color(0xFF331718),
+                        iconColor: AppColors.danger,
+                        iconBackgroundColor: AppColors.dangerBackground,
                         confirmText: 'Remove',
                         confirmIcon: Symbols.delete,
                         confirmColor: const Color(0xFF990000),
@@ -166,7 +165,7 @@ class LibraryCard extends StatelessWidget {
                     child: const Icon(
                       Symbols.delete,
                       size: 18,
-                      color: Color(0xFFE53935),
+                      color: AppColors.danger,
                     ),
                   ),
                 ),
@@ -190,7 +189,7 @@ class LibraryCard extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              color: Color(0xFF7C8B85),
+              color: AppColors.tertiary,
               fontSize: 12,
               fontWeight: FontWeight.w400,
             ),
@@ -203,10 +202,10 @@ class LibraryCard extends StatelessWidget {
               onPressed: onToggleHistory,
               style: ElevatedButton.styleFrom(
                 backgroundColor:
-                    isWatched ? const Color(0xFF1E2E29) : HomeHeader.greenColor,
+                    isWatched ? AppColors.border : AppColors.primary,
                 foregroundColor: isWatched
-                    ? const Color(0xFF7C8B85)
-                    : const Color(0xFF0B1512),
+                    ? AppColors.tertiary
+                    : AppColors.darkSurface,
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),

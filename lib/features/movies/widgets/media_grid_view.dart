@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:movixapp/features/home/cubit/media_grid_cubit.dart';
 import 'package:movixapp/features/home/cubit/media_grid_state.dart';
-import 'package:movixapp/features/home/widgets/home_header.dart';
 import 'package:movixapp/features/home/widgets/media_card.dart';
+import 'package:movixapp/core/constants/app_colors.dart';
 
 /// Two-column grid of media cards. Needs a [MediaGridCubit] above it.
 class MediaGridView extends StatelessWidget {
@@ -22,7 +22,7 @@ class MediaGridView extends StatelessWidget {
       builder: (context, state) {
         return switch (state) {
           MediaGridInitial() || MediaGridLoading() => const Center(
-            child: CircularProgressIndicator(color: HomeHeader.greenColor),
+            child: CircularProgressIndicator(color: AppColors.primary),
           ),
           MediaGridFailure(:final message) => Center(
             child: Column(
@@ -46,13 +46,13 @@ class MediaGridView extends StatelessWidget {
     final items = state.visible;
     if (state.searching) {
       return const Center(
-        child: CircularProgressIndicator(color: HomeHeader.greenColor),
+        child: CircularProgressIndicator(color: AppColors.primary),
       );
     }
     if (items.isEmpty) {
       if (state.query.isNotEmpty && (state.hasMore || state.loadingMore)) {
         return const Center(
-          child: CircularProgressIndicator(color: HomeHeader.greenColor),
+          child: CircularProgressIndicator(color: AppColors.primary),
         );
       }
       return Center(
@@ -60,7 +60,7 @@ class MediaGridView extends StatelessWidget {
           state.query.isNotEmpty
               ? 'No results for "${state.query}"'
               : emptyMessage,
-          style: const TextStyle(color: Color(0xFF7C8B85)),
+          style: const TextStyle(color: AppColors.tertiary),
         ),
       );
     }
@@ -115,7 +115,7 @@ class MediaGridView extends StatelessWidget {
                     height: 24,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: HomeHeader.greenColor,
+                      color: AppColors.primary,
                     ),
                   ),
                 ),

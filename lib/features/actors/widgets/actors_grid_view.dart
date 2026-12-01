@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:movixapp/features/actors/cubit/actors_cubit.dart';
 import 'package:movixapp/features/actors/widgets/actor_card.dart';
-import 'package:movixapp/features/home/widgets/home_header.dart';
+import 'package:movixapp/core/constants/app_colors.dart';
 
 class ActorsGridView extends StatelessWidget {
   final void Function(int actorId)? onActorTap;
@@ -15,7 +15,7 @@ class ActorsGridView extends StatelessWidget {
       builder: (context, state) {
         if (state.loading) {
           return const Center(
-            child: CircularProgressIndicator(color: HomeHeader.greenColor),
+            child: CircularProgressIndicator(color: AppColors.primary),
           );
         }
         if (state.error != null) {
@@ -36,7 +36,7 @@ class ActorsGridView extends StatelessWidget {
           return const Center(
             child: Text(
               'No actors found',
-              style: TextStyle(color: Color(0xFF7C8B85)),
+              style: TextStyle(color: AppColors.tertiary),
             ),
           );
         }
@@ -89,7 +89,7 @@ class ActorsGridView extends StatelessWidget {
                         height: 24,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: HomeHeader.greenColor,
+                          color: AppColors.primary,
                         ),
                       ),
                     ),

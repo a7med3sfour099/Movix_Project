@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/features/home/widgets/media_card.dart';
 import 'package:movixapp/features/home/data/media_item.dart';
 
@@ -22,7 +23,7 @@ class MediaCardGrid extends StatelessWidget {
         child: Center(
           child: Text(
             emptyMessage,
-            style: const TextStyle(color: Color(0xFF7C8B85)),
+            style: const TextStyle(color: AppColors.tertiary),
           ),
         ),
       );

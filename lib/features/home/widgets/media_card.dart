@@ -88,7 +88,7 @@ class MediaCard extends StatelessWidget {
                 const Icon(
                   Symbols.chevron_right,
                   size: 16,
-                  color: Color(0xFFB4C2BC),
+                  color: AppColors.mutedText,
                 ),
               ],
             ),

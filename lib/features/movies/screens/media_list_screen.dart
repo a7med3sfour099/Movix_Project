@@ -8,9 +8,9 @@ import 'package:movixapp/Widgets/custom_back_button.dart';
 import 'package:movixapp/core/data/media_repository.dart';
 import 'package:movixapp/features/home/cubit/media_grid_cubit.dart';
 import 'package:movixapp/features/home/cubit/media_grid_state.dart';
-import 'package:movixapp/features/home/widgets/home_header.dart';
 import 'package:movixapp/features/home/widgets/search_bar_field.dart';
 import 'package:movixapp/features/movies/widgets/media_grid_view.dart';
+import 'package:movixapp/core/constants/app_colors.dart';
 
 /// Used for: Popular Movies, Popular TV Shows, Top Movies, Top TV Shows,
 /// Trending, Discover, Now Playing ("See More" from the home sections).
@@ -84,7 +84,7 @@ class _MediaListScreenState extends State<MediaListScreen> {
   void _openSort() {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: HomeHeader.darkColor,
+      backgroundColor: AppColors.quaternary,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -113,7 +113,7 @@ class _MediaListScreenState extends State<MediaListScreen> {
                       style: const TextStyle(color: Colors.white),
                     ),
                     trailing: _cubit.sort == option
-                        ? const Icon(Symbols.check, color: HomeHeader.greenColor)
+                        ? const Icon(Symbols.check, color: AppColors.primary)
                         : null,
                     onTap: () {
                       Navigator.pop(sheetContext);
@@ -133,7 +133,7 @@ class _MediaListScreenState extends State<MediaListScreen> {
     return BlocProvider.value(
       value: _cubit,
       child: Scaffold(
-        backgroundColor: const Color(0xFF0B1512),
+        backgroundColor: AppColors.darkSurface,
         bottomNavigationBar: const BottomBar(),
         body: SafeArea(
           child: Column(
@@ -195,13 +195,13 @@ class _MediaListScreenState extends State<MediaListScreen> {
         width: 48,
         height: 48,
         decoration: BoxDecoration(
-          color: HomeHeader.darkColor,
+          color: AppColors.quaternary,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: highlighted ? HomeHeader.greenColor : const Color(0xFF26322D),
+            color: highlighted ? AppColors.primary : AppColors.subtleBorder,
           ),
         ),
-        child: const Icon(Symbols.swap_vert, color: HomeHeader.greenColor),
+        child: const Icon(Symbols.swap_vert, color: AppColors.primary),
       ),
     );
   }

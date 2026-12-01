@@ -8,7 +8,6 @@ import 'package:movixapp/core/services/genres_service.dart';
 import 'package:movixapp/features/home/cubit/catalog_filter_cubit.dart';
 import 'package:movixapp/features/home/cubit/catalog_filter_state.dart';
 import 'package:movixapp/features/home/cubit/media_grid_cubit.dart';
-import 'package:movixapp/features/home/widgets/home_header.dart';
 import 'package:movixapp/Widgets/custom_back_button.dart';
 import 'package:movixapp/features/movies/widgets/media_grid_view.dart';
 
@@ -55,7 +54,7 @@ class _CatalogView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0B1512),
+      backgroundColor: AppColors.darkSurface,
       bottomNavigationBar: const BottomBar(),
       body: SafeArea(
         child: Column(
@@ -158,7 +157,7 @@ class _CatalogView extends StatelessWidget {
     bool highlighted = false,
   }) {
     final textColor =
-        selected ? const Color(0xFF0B1512) : const Color(0xFF9AA8A2);
+        selected ? AppColors.darkSurface : AppColors.disabledText;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(20),
@@ -168,7 +167,7 @@ class _CatalogView extends StatelessWidget {
           color: selected ? AppColors.primary : AppColors.background,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: highlighted ? AppColors.primary : const Color(0xFF26322D),
+            color: highlighted ? AppColors.primary : AppColors.subtleBorder,
           ),
         ),
         child: Row(
@@ -199,7 +198,7 @@ class _CatalogView extends StatelessWidget {
 
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: HomeHeader.darkColor,
+      backgroundColor: AppColors.quaternary,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -283,13 +282,13 @@ class _CatalogView extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: selected ? HomeHeader.greenColor : const Color(0xFF1B2823),
+          color: selected ? AppColors.primary : AppColors.cardSurface,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Text(
           name,
           style: TextStyle(
-            color: selected ? const Color(0xFF0B1512) : Colors.white,
+            color: selected ? AppColors.darkSurface : Colors.white,
             fontSize: 13,
             fontWeight: FontWeight.w600,
           ),
@@ -307,7 +306,7 @@ class _CatalogView extends StatelessWidget {
     final filterCubit = context.read<CatalogFilterCubit>();
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: HomeHeader.darkColor,
+      backgroundColor: AppColors.quaternary,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -329,7 +328,7 @@ class _CatalogView extends StatelessWidget {
                       style: const TextStyle(color: Colors.white),
                     ),
                     trailing: current == entry.key
-                        ? const Icon(Symbols.check, color: HomeHeader.greenColor)
+                        ? const Icon(Symbols.check, color: AppColors.primary)
                         : null,
                     onTap: () {
                       Navigator.pop(sheetContext);

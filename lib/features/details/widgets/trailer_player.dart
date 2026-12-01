@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
-import 'package:movixapp/features/home/widgets/home_header.dart';
+import 'package:movixapp/core/constants/app_colors.dart';
 
 // Plays YouTube videos in the app with fullscreen support
 class TrailerPlayer extends StatefulWidget {
@@ -57,13 +57,13 @@ class _TrailerPlayerState extends State<TrailerPlayer> {
         Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFF1E2E29)),
+            border: Border.all(color: AppColors.border),
           ),
           clipBehavior: Clip.antiAlias,
             child: YoutubePlayerScaffold(
               controller: _controller,
               aspectRatio: 16 / 9,
-              backgroundColor: HomeHeader.darkColor,
+              backgroundColor: AppColors.quaternary,
               // Keep the app portrait-only, even inside and after fullscreen
               defaultOrientations: const [
                 DeviceOrientation.portraitUp,
@@ -81,7 +81,7 @@ class _TrailerPlayerState extends State<TrailerPlayer> {
         const SizedBox(height: 8),
         Text(
           _debug,
-          style: const TextStyle(color: Color(0xFF7C8B85), fontSize: 11),
+          style: const TextStyle(color: AppColors.tertiary, fontSize: 11),
         ),
       ],
     );

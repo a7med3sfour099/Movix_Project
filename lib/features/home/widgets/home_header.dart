@@ -18,8 +18,8 @@ class HomeHeader extends StatelessWidget {
     this.onCalendarTap,
   });
 
-  static const Color greenColor = Color(0xFF4FE4A6);
-  static const Color darkColor = Color(0xFF0F1F1A);
+  static const Color greenColor = AppColors.primary;
+  static const Color darkColor = AppColors.quaternary;
 
   @override
   Widget build(BuildContext context) {

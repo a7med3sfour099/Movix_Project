@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 class InternetState {
@@ -57,20 +56,20 @@ class InternetCubit extends Cubit<InternetState> with WidgetsBindingObserver {
     });
   }
   @override
-  void didChangeAppLifecycleState(AppLifecycleState lifecycleState) {
-    debugPrint('APP LIFECYCLE: $lifecycleState');
-    if (lifecycleState == AppLifecycleState.paused ||
-        lifecycleState == AppLifecycleState.inactive ||
-        lifecycleState == AppLifecycleState.hidden) {
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    debugPrint('APP LIFECYCLE: $state');
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.hidden) {
       _isAppResumed = false;
       _offlineTimer?.cancel();
       _checkId++;
-    } else if (lifecycleState == AppLifecycleState.resumed) {
+    } else if (state == AppLifecycleState.resumed) {
       _isAppResumed = true;
       _offlineTimer?.cancel();
       _checkId++;
 
-      emit(state.copyWith(showOfflineScreen: false, isLoading: false));
+      emit(this.state.copyWith(showOfflineScreen: false, isLoading: false));
 
       _scheduleOfflineCheck();
     }

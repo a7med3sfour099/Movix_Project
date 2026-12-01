@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:movixapp/features/home/widgets/home_header.dart';
+import 'package:movixapp/core/constants/app_colors.dart';
 
 /// Displays actor info like age, birth date, and birthplace.
 class StatBoxes extends StatelessWidget {
@@ -26,16 +26,16 @@ class StatBoxes extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
       decoration: BoxDecoration(
-        color: HomeHeader.darkColor,
+        color: AppColors.quaternary,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFF1E2E29)),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(
             label,
-            style: const TextStyle(color: Color(0xFFB4C2BC), fontSize: 15),
+            style: const TextStyle(color: AppColors.mutedText, fontSize: 15),
           ),
           const SizedBox(height: 4),
           Text(

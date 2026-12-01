@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:movixapp/features/home/widgets/home_header.dart';
+import 'package:movixapp/core/constants/app_colors.dart';
 
 
 class MediaPoster extends StatelessWidget {
@@ -20,7 +20,7 @@ class MediaPoster extends StatelessWidget {
     this.aspectRatio = 2 / 3,
     this.radius = 14,
     this.placeholderIcon,
-    this.accentColor = HomeHeader.greenColor,
+    this.accentColor = AppColors.primary,
     this.overlays = const [],
     this.compact = false,
   });
@@ -81,11 +81,11 @@ class MediaPoster extends StatelessWidget {
 
   Widget _image() {
     final placeholder = ColoredBox(
-      color: const Color(0xFF0F1F1A),
+      color: AppColors.quaternary,
       child: placeholderIcon == null
           ? null
           : Center(
-        child: Icon(placeholderIcon, color: const Color(0xFF26322D), size: 48),
+        child: Icon(placeholderIcon, color: AppColors.subtleBorder, size: 48),
       ),
     );
     final link = url;

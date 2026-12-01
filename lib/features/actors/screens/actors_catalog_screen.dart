@@ -7,8 +7,8 @@ import 'package:movixapp/features/actors/cubit/actors_cubit.dart';
 import 'package:movixapp/features/actors/data/actor.dart';
 import 'package:movixapp/features/actors/data/actors_api.dart';
 import 'package:movixapp/features/actors/widgets/actors_grid_view.dart';
-import 'package:movixapp/features/home/widgets/home_header.dart';
 import 'package:movixapp/Widgets/custom_back_button.dart';
+import 'package:movixapp/core/constants/app_colors.dart';
 
 enum ActorSort {
   popular('Most popular', ActorsApi.popularPath),
@@ -75,7 +75,7 @@ class _ActorsCatalogScreenState extends State<ActorsCatalogScreen> {
     return BlocProvider.value(
       value: _cubit,
       child: Scaffold(
-        backgroundColor: const Color(0xFF0B1512),
+        backgroundColor: AppColors.darkSurface,
         bottomNavigationBar: const BottomBar(),
         body: SafeArea(
           child: Column(
@@ -138,17 +138,17 @@ class _ActorsCatalogScreenState extends State<ActorsCatalogScreen> {
         bool highlighted = false,
       }) {
     final textColor =
-    selected ? const Color(0xFF0B1512) : const Color(0xFF9AA8A2);
+    selected ? AppColors.darkSurface : AppColors.disabledText;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(20),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: selected ? HomeHeader.greenColor : HomeHeader.darkColor,
+          color: selected ? AppColors.primary : AppColors.quaternary,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: highlighted ? HomeHeader.greenColor : const Color(0xFF26322D),
+            color: highlighted ? AppColors.primary : AppColors.subtleBorder,
           ),
         ),
         child: Row(
@@ -196,7 +196,7 @@ class _ActorsCatalogScreenState extends State<ActorsCatalogScreen> {
   }) {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: HomeHeader.darkColor,
+      backgroundColor: AppColors.quaternary,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -223,7 +223,7 @@ class _ActorsCatalogScreenState extends State<ActorsCatalogScreen> {
                       textAlign: TextAlign.start,
                     ),
                     trailing: entry.key == selected
-                        ? const Icon(Symbols.check, color: HomeHeader.greenColor)
+                        ? const Icon(Symbols.check, color: AppColors.primary)
                         : null,
                     onTap: () {
                       Navigator.pop(sheetContext);

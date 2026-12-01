@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/Widgets/section_title.dart';
 import 'package:movixapp/features/actors/screens/photos_screen.dart';
 
@@ -49,7 +50,7 @@ class PhotoGallery extends StatelessWidget {
                     preview[i],
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stack) =>
-                        const ColoredBox(color: Color(0xFF0F1F1A)),
+                        const ColoredBox(color: AppColors.quaternary),
                   ),
                 ),
               ),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:movixapp/Widgets/info_chip.dart';
-import 'package:movixapp/features/home/widgets/home_header.dart';
+import 'package:movixapp/core/constants/app_colors.dart';
 
 // Shows the Known Aliases card when there are aliases to display.
 class AliasesCard extends StatelessWidget {
@@ -19,14 +19,14 @@ class AliasesCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFF0C1A16),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFF1E2E29)),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Row(
             children: [
-              Icon(Symbols.badge, color: HomeHeader.greenColor),
+              Icon(Symbols.badge, color: AppColors.primary),
               SizedBox(width: 10),
               Text(
                 'Known Aliases',

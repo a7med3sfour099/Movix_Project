@@ -15,7 +15,7 @@ class CustomCircularIcon extends StatelessWidget {
           width: 176,
           height: 176,
           decoration: BoxDecoration(
-            color: AppColors.StackBackground1,
+            color: AppColors.stackBackground1,
             shape: BoxShape.circle,
           ),
         ),
@@ -23,7 +23,7 @@ class CustomCircularIcon extends StatelessWidget {
           width: 128,
           height: 128,
           decoration: BoxDecoration(
-            color: AppColors.StackBackground2,
+            color: AppColors.stackBackground2,
             shape: BoxShape.circle,
           ),
         ),
@@ -31,7 +31,7 @@ class CustomCircularIcon extends StatelessWidget {
           width: 80,
           height: 80,
           decoration: BoxDecoration(
-            color: AppColors.StackBackground3,
+            color: AppColors.stackBackground3,
             shape: BoxShape.circle,
           ),
         ),

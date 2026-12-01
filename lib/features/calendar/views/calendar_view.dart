@@ -169,7 +169,7 @@ class CalendarView extends StatelessWidget {
                               text: 'SCHEDULED QUEUE',
                               size: 12,
                               weight: FontWeight.bold,
-                              color: Color(0xFF8B9B95),
+                              color: AppColors.subtleText,
                             ),
                             Container(
                               padding: const EdgeInsets.symmetric(
@@ -212,7 +212,7 @@ class CalendarView extends StatelessWidget {
                               child: CustomText(
                                 text: 'No reminders scheduled yet',
                                 size: 14,
-                                color: Color(0xFF8B9B95),
+                                color: AppColors.subtleText,
                               ),
                             ),
                           )
@@ -291,14 +291,14 @@ class CalendarView extends StatelessWidget {
                           Icon(
                             Symbols.notification_add,
                             size: 22,
-                            color: Color(0xFF0B1512),
+                            color: AppColors.darkSurface,
                           ),
                           Gap(8),
                           CustomText(
                             text: 'Add Reminder',
                             size: 16,
                             weight: FontWeight.bold,
-                            color: Color(0xFF0B1512),
+                            color: AppColors.darkSurface,
                           ),
                         ],
                       ),

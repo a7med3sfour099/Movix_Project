@@ -31,7 +31,7 @@ class OnboardingScene2 extends StatelessWidget {
                 end: Alignment.bottomCenter,
                 colors: [
                   Colors.black.withValues(alpha: 0.1),
-                  const Color(0xFF0C1514).withValues(alpha: 0.96),
+                  AppColors.background.withValues(alpha: 0.96),
                 ],
                 stops: const [0.0, 0.8],
               ),

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:movixapp/features/home/widgets/home_header.dart';
+import 'package:movixapp/core/constants/app_colors.dart';
 
 class SectionTitle extends StatelessWidget {
   final String title;
@@ -32,7 +32,7 @@ class SectionTitle extends StatelessWidget {
             child: Text(
               '$actionText  \u2192',
               style: const TextStyle(
-                color: HomeHeader.greenColor,
+                color: AppColors.primary,
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
               ),

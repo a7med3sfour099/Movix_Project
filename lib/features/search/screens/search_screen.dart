@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:movixapp/Widgets/custom_back_button.dart';
 import 'package:movixapp/core/bottom_bar.dart';
-import 'package:movixapp/features/home/widgets/home_header.dart';
 import 'package:movixapp/features/home/widgets/search_bar_field.dart';
 import 'package:movixapp/features/search/cubit/history_cubit.dart';
 import 'package:movixapp/features/search/cubit/search_cubit.dart';
@@ -14,6 +13,7 @@ import 'package:movixapp/features/search/data/search_filters.dart';
 import 'package:movixapp/features/search/data/search_result.dart';
 import 'package:movixapp/features/search/widgets/search_result_tile.dart';
 import 'package:movixapp/features/search/widgets/search_sheets.dart';
+import 'package:movixapp/core/constants/app_colors.dart';
 
 class SearchScreen extends StatefulWidget {
   /// Opens the page with this text already searched (used by the Home search bar).
@@ -108,7 +108,7 @@ class _SearchScreenState extends State<SearchScreen> {
     return BlocProvider.value(
       value: _cubit,
       child: Scaffold(
-        backgroundColor: const Color(0xFF0B1512),
+        backgroundColor: AppColors.darkSurface,
         bottomNavigationBar: const BottomBar(),
         body: SafeArea(
           child: Column(
@@ -205,16 +205,16 @@ class _SearchScreenState extends State<SearchScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: HomeHeader.darkColor,
+          color: AppColors.quaternary,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: highlighted ? HomeHeader.greenColor : const Color(0xFF26322D),
+            color: highlighted ? AppColors.primary : AppColors.subtleBorder,
           ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 16, color: HomeHeader.greenColor),
+            Icon(icon, size: 16, color: AppColors.primary),
             const SizedBox(width: 6),
             Flexible(
               child: Text(
@@ -244,7 +244,7 @@ class _SearchScreenState extends State<SearchScreen> {
           Text(
             text,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Color(0xFF7C8B85), fontSize: 14),
+            style: const TextStyle(color: AppColors.tertiary, fontSize: 14),
           ),
         ],
       ),
@@ -316,7 +316,7 @@ class _SearchScreenState extends State<SearchScreen> {
           customBorder: const CircleBorder(),
           child: const Padding(
             padding: EdgeInsets.all(6),
-            child: Icon(Symbols.delete, color: Color(0xFF9AA8A2), size: 22),
+            child: Icon(Symbols.delete, color: AppColors.disabledText, size: 22),
           ),
         ),
       ],
@@ -331,7 +331,7 @@ class _SearchScreenState extends State<SearchScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 16),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: const Color(0xFF1B2823),
+          color: AppColors.cardSurface,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Text(
@@ -350,7 +350,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
     if (state.loading) {
       return const Center(
-        child: CircularProgressIndicator(color: HomeHeader.greenColor),
+        child: CircularProgressIndicator(color: AppColors.primary),
       );
     }
 

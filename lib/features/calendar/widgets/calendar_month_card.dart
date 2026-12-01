@@ -214,7 +214,7 @@ class CalendarMonthCard extends StatelessWidget {
         ),
         child: Icon(
           icon,
-          color: const Color(0xFFB4C2BC),
+          color: AppColors.mutedText,
           size: 20,
         ),
       ),

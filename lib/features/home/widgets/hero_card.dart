@@ -65,7 +65,7 @@ class HeroCard extends StatelessWidget {
           movie.story,
           maxLines: 3,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(color: Color(0xFFB4C2BC), fontSize: 13),
+          style: const TextStyle(color: AppColors.mutedText, fontSize: 13),
         ),
         const Gap(14),
         HeroActionButtons(movie: movie),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/features/settings/styles/settings_text_styles.dart';
 
 
@@ -17,8 +18,8 @@ class LogoutButton extends StatelessWidget {
         OutlinedButton(
             onPressed: onPressed,
             style: OutlinedButton.styleFrom(
-              foregroundColor: Color(0xFFE53935),
-              side: BorderSide(color: Color(0xFFE53935), width: 1),
+              foregroundColor: AppColors.danger,
+              side: BorderSide(color: AppColors.danger, width: 1),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadiusGeometry.circular(8),
               ),

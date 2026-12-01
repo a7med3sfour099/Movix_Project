@@ -127,9 +127,9 @@ class CustomTextfield extends StatelessWidget {
                     fontSize: 18,
                   ),
                   hintStyle: TextStyle(
-                    color: AppColors.secondary.withOpacity(0.6),
+                    color: AppColors.secondary.withValues(alpha: 0.6),
                   ),
-                  fillColor: AppColors.InputFiledBackground,
+                  fillColor: AppColors.inputFieldBackground,
                   filled: true,
                 ),
               );

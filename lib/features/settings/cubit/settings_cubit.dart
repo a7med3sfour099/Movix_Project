@@ -1,5 +1,5 @@
-
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:movixapp/core/services/notification_service.dart';
 import 'package:movixapp/features/profile/data/profile_database.dart';
@@ -9,35 +9,57 @@ class SettingsCubit extends Cubit<bool> {
     _loadNotificationSetting();
   }
 
-  final NotificationService _notificationService =
-      NotificationService.instance;
+  final NotificationService _notificationService = NotificationService.instance;
 
   final ProfileDatabase _database = ProfileDatabase();
 
+  int _toggleGeneration = 0;
+
   Future<void> _loadNotificationSetting() async {
     try {
-      final isEnabled =
-          await _notificationService.areNotificationsEnabled();
+      final isEnabled = await _notificationService.areNotificationsEnabled();
 
       if (!isClosed) {
         emit(isEnabled);
       }
-    } catch (_) {}
+    } catch (error, stackTrace) {
+      debugPrint('Failed to load notification setting: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    }
   }
 
   Future<void> toggleNotifications(bool value) async {
+    final generation = ++_toggleGeneration;
     try {
       await _notificationService.setNotificationsEnabled(value);
 
-      if (value) {
-        await _restoreActiveReminders();
+      if (isClosed || generation != _toggleGeneration) return;
+
+      emit(value);
+    } catch (error, stackTrace) {
+      debugPrint('Failed to update notification setting: $error');
+      debugPrintStack(stackTrace: stackTrace);
+
+      try {
+        final savedValue = await _notificationService.areNotificationsEnabled();
+
+        if (!isClosed && generation == _toggleGeneration) {
+          emit(savedValue);
+        }
+      } catch (readError) {
+        debugPrint('Failed to reload notification setting: $readError');
       }
 
-      if (!isClosed) {
-        emit(value);
+      return;
+    }
+
+    if (value) {
+      try {
+        await _restoreActiveReminders();
+      } catch (error, stackTrace) {
+        debugPrint('Failed to restore active reminders: $error');
+        debugPrintStack(stackTrace: stackTrace);
       }
-    } catch (_) {
-      // Keep the current state if the operation fails.
     }
   }
 
@@ -48,7 +70,6 @@ class SettingsCubit extends Cubit<bool> {
 
     final reminders = await _database.getReminders(userId);
 
-    // Make sure the same user is still signed in.
     if (FirebaseAuth.instance.currentUser?.uid != userId) return;
 
     for (final reminder in reminders) {
@@ -65,7 +86,9 @@ class SettingsCubit extends Cubit<bool> {
           repeat: reminder.repeat,
           posterUrl: reminder.posterUrl,
         );
-      } catch (_) {}
+      } catch (error) {
+        debugPrint('Failed to restore reminder ${reminder.id}: $error');
+      }
     }
   }
 }

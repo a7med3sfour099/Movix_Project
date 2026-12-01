@@ -46,7 +46,7 @@ class CustomAppbar extends StatelessWidget implements PreferredSizeWidget {
               ),
             )
           : null,
-      title: CustomText(text: '$title', size: 20, weight: FontWeight.bold),
+      title: CustomText(text: title, size: 20, weight: FontWeight.bold),
       centerTitle: true,
     );
   }

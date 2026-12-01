@@ -26,6 +26,6 @@ class SettingsTextStyles {
     fontWeight: FontWeight.w700,
     fontVariations: [FontVariation('wget', 700)],
     height: 15 / 12,
-    color: Color(0xFFE53935),
+    color: AppColors.danger,
   );
 }

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import 'package:movixapp/features/home/widgets/home_header.dart';
 import 'package:movixapp/features/search/data/search_api.dart';
 import 'package:movixapp/features/search/data/search_filters.dart';
+import 'package:movixapp/core/constants/app_colors.dart';
 
-const _sheetColor = Color(0xFF0F1F1A);
+const _sheetColor = AppColors.quaternary;
 const _chipColor = Color(0xFF1B2823);
-const _mutedColor = Color(0xFF9AA8A2);
+const _mutedColor = AppColors.disabledText;
 
 const _sheetShape = RoundedRectangleBorder(
   borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -63,7 +63,7 @@ class _SheetHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, color: HomeHeader.greenColor, size: 22),
+        Icon(icon, color: AppColors.primary, size: 22),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
@@ -108,8 +108,8 @@ class _ApplyButton extends StatelessWidget {
       child: ElevatedButton.icon(
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(
-          backgroundColor: HomeHeader.greenColor,
-          foregroundColor: const Color(0xFF0B1512),
+          backgroundColor: AppColors.primary,
+          foregroundColor: AppColors.darkSurface,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         ),
         icon: const Icon(Icons.check, size: 20),
@@ -139,7 +139,7 @@ Widget _sectionTitle(String text, {String? trailing}) {
         Text(
           trailing,
           style: const TextStyle(
-            color: HomeHeader.greenColor,
+            color: AppColors.primary,
             fontSize: 13,
             fontWeight: FontWeight.w700,
           ),
@@ -169,20 +169,20 @@ class _Pill extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: selected ? HomeHeader.greenColor : _chipColor,
+          color: selected ? AppColors.primary : _chipColor,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (selected && showCheck) ...[
-              const Icon(Icons.check, size: 14, color: Color(0xFF0B1512)),
+              const Icon(Icons.check, size: 14, color: AppColors.darkSurface),
               const SizedBox(width: 4),
             ],
             Text(
               label,
               style: TextStyle(
-                color: selected ? const Color(0xFF0B1512) : Colors.white,
+                color: selected ? AppColors.darkSurface : Colors.white,
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
               ),
@@ -326,7 +326,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   decoration: BoxDecoration(
                     color: _draft.type == entry.key
-                        ? HomeHeader.greenColor
+                        ? AppColors.primary
                         : Colors.transparent,
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -337,7 +337,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                         const Icon(
                           Icons.check,
                           size: 14,
-                          color: Color(0xFF0B1512),
+                          color: AppColors.darkSurface,
                         ),
                         const SizedBox(width: 4),
                       ],
@@ -345,7 +345,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                         entry.value,
                         style: TextStyle(
                           color: _draft.type == entry.key
-                              ? const Color(0xFF0B1512)
+                              ? AppColors.darkSurface
                               : _mutedColor,
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
@@ -374,7 +374,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                 height: 22,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: HomeHeader.greenColor,
+                  color: AppColors.primary,
                 ),
               ),
             ),
@@ -414,10 +414,10 @@ class _FilterSheetState extends State<_FilterSheet> {
         ),
         SliderTheme(
           data: SliderTheme.of(context).copyWith(
-            activeTrackColor: HomeHeader.greenColor,
+            activeTrackColor: AppColors.primary,
             inactiveTrackColor: _chipColor,
-            thumbColor: HomeHeader.greenColor,
-            overlayColor: HomeHeader.greenColor.withValues(alpha: 0.15),
+            thumbColor: AppColors.primary,
+            overlayColor: AppColors.primary.withValues(alpha: 0.15),
             trackHeight: 4,
           ),
           child: Slider(
@@ -488,7 +488,7 @@ class _SortSheetState extends State<_SortSheet> {
                     ),
                     child: Icon(
                       _ascending ? Icons.arrow_upward : Icons.arrow_downward,
-                      color: HomeHeader.greenColor,
+                      color: AppColors.primary,
                       size: 18,
                     ),
                   ),
@@ -521,7 +521,7 @@ class _SortSheetState extends State<_SortSheet> {
               selected
                   ? Symbols.radio_button_checked
                   : Symbols.radio_button_unchecked,
-              color: selected ? HomeHeader.greenColor : _mutedColor,
+              color: selected ? AppColors.primary : _mutedColor,
               size: 22,
             ),
             const SizedBox(width: 12),

@@ -76,7 +76,7 @@ class SelectedMediaCard extends StatelessWidget {
                 CustomText(
                   text: media.year != null ? '${media.year}' : media.date,
                   size: 12,
-                  color: const Color(0xFF8B9B95),
+                  color: AppColors.subtleText,
                 ),
               ],
             ),

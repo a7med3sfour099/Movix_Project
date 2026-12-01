@@ -10,8 +10,8 @@ import 'package:movixapp/core/services/auth_service.dart';
 import 'package:movixapp/features/auth/widgets/custom_auth_appbar.dart';
 import 'package:movixapp/features/library/cubit/library_cubit.dart';
 import 'package:movixapp/features/library/data/library_filter.dart';
-import 'package:movixapp/features/profile/Widgets/profile_Stats_card.dart';
 import 'package:movixapp/features/profile/Widgets/profile_section.dart';
+import 'package:movixapp/features/profile/Widgets/profile_stats_card.dart';
 import '../cubit/profile_cubit.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -124,7 +124,7 @@ class ProfileScreen extends StatelessWidget {
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: AppColors.StackBackground3,
+                              color: AppColors.stackBackground3,
                               border: Border.all(
                                 color: AppColors.primary,
                                 width: 1,

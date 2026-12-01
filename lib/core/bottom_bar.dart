@@ -5,12 +5,12 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import 'package:movixapp/core/bottom_bar_cubit.dart';
 import 'package:movixapp/core/network/internet_cubit.dart';
-import 'package:movixapp/features/home/widgets/home_header.dart';
 import 'package:movixapp/features/library/data/library_filter.dart';
 import 'package:movixapp/features/library/views/library_view.dart';
 import 'package:movixapp/features/profile/screens/profile_screen.dart';
 import 'package:movixapp/features/search/data/search_filters.dart';
 import 'package:movixapp/features/search/screens/search_screen.dart';
+import 'package:movixapp/core/constants/app_colors.dart';
 
 class BottomBar extends StatelessWidget {
   const BottomBar({super.key});
@@ -97,7 +97,7 @@ class BottomBar extends StatelessWidget {
         return BlocBuilder<BottomBarCubit, int>(
           builder: (context, selected) {
             return Material(
-              color: const Color(0xFF08130F),
+              color: AppColors.root,
               borderRadius: const BorderRadius.vertical(
                 top: Radius.circular(20),
               ),
@@ -132,8 +132,8 @@ class BottomBar extends StatelessWidget {
     final color = isOffline
         ? const Color(0xFF66716C)
         : isSelected
-        ? HomeHeader.greenColor
-        : const Color(0xFFB4C2BC);
+        ? AppColors.primary
+        : AppColors.mutedText;
 
     return InkWell(
       borderRadius: BorderRadius.circular(12),
@@ -162,7 +162,7 @@ class BottomBar extends StatelessWidget {
             CircleAvatar(
               radius: 2,
               backgroundColor: isSelected && !isOffline
-                  ? HomeHeader.greenColor
+                  ? AppColors.primary
                   : Colors.transparent,
             ),
           ],

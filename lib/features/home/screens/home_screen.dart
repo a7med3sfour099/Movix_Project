@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:movixapp/core/constants/api_endpoints.dart';
 import 'package:movixapp/core/data/media_repository.dart';
 import 'package:movixapp/features/home/cubit/count_cubit.dart';
-import 'package:movixapp/features/home/cubit/count_state.dart';
 import '../../profile/cubit/profile_cubit.dart';
 import '../cubit/home_tab_cubit.dart';
 import '../widgets/home_header.dart';

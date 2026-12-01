@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:movixapp/Widgets/section_title.dart';
 import 'package:movixapp/features/details/widgets/trailer_player.dart';
-import 'package:movixapp/features/home/widgets/home_header.dart';
+import 'package:movixapp/core/constants/app_colors.dart';
 
 /// "Official Trailer" title + player.
 /// Shows a small message when TMDB has no trailer for this title.
@@ -27,14 +27,14 @@ class TrailerSection extends StatelessWidget {
               aspectRatio: 16 / 9,
               child: Container(
                 decoration: BoxDecoration(
-                  color: HomeHeader.darkColor,
+                  color: AppColors.quaternary,
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: const Color(0xFF1E2E29)),
+                  border: Border.all(color: AppColors.border),
                 ),
                 child: const Center(
                   child: Text(
                     'Trailer not available yet',
-                    style: TextStyle(color: Color(0xFF7C8B85)),
+                    style: TextStyle(color: AppColors.tertiary),
                   ),
                 ),
               ),

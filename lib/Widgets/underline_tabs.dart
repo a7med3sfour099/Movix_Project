@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:movixapp/features/home/widgets/home_header.dart';
+import 'package:movixapp/core/constants/app_colors.dart';
 
 // Tabs with a green underline and optional count pills next to labels.
 class UnderlineTabs extends StatelessWidget {
@@ -20,7 +20,7 @@ class UnderlineTabs extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: Color(0xFF1E2E29))),
+        border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
       child: Row(
         children: List.generate(
@@ -41,7 +41,7 @@ class UnderlineTabs extends StatelessWidget {
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
-              color: selected ? HomeHeader.greenColor : Colors.transparent,
+              color: selected ? AppColors.primary : Colors.transparent,
               width: 2.5,
             ),
           ),
@@ -57,8 +57,8 @@ class UnderlineTabs extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
           color: selected
-              ? HomeHeader.greenColor
-              : const Color(0xFFB4C2BC),
+              ? AppColors.primary
+              : AppColors.mutedText,
           fontSize: 16,
           fontWeight: FontWeight.w600,
         ),
@@ -72,13 +72,13 @@ class UnderlineTabs extends StatelessWidget {
           vertical: 2,
         ),
         decoration: BoxDecoration(
-          color: HomeHeader.darkColor,
+          color: AppColors.quaternary,
           borderRadius: BorderRadius.circular(10),
         ),
         child: Text(
           '$count',
           style: const TextStyle(
-            color: Color(0xFFDBE5E2),
+            color: AppColors.secondary,
             fontSize: 13,
           ),
         ),

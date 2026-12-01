@@ -58,9 +58,6 @@ class NotificationService {
     final preferences = await SharedPreferences.getInstance();
 
     final value = preferences.getBool(_notificationsEnabledKey) ?? true;
-
-    print('NOTIFICATION SETTING LOADED: $value');
-
     return value;
   }
 
@@ -68,8 +65,6 @@ class NotificationService {
     final preferences = await SharedPreferences.getInstance();
 
     final saved = await preferences.setBool(_notificationsEnabledKey, enabled);
-
-    print('NOTIFICATION SETTING SAVED: $enabled | SUCCESS: $saved');
 
     if (!saved) {
       throw Exception('Failed to save notification preference.');

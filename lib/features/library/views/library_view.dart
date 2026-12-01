@@ -1,18 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import 'package:movixapp/Widgets/custom_back_button.dart';
 import 'package:movixapp/Widgets/underline_tabs.dart';
 import 'package:movixapp/core/bottom_bar.dart';
 import 'package:movixapp/features/details/views/media_details_view.dart';
 import 'package:movixapp/features/history/widgets/history_card_widget.dart';
 import 'package:movixapp/features/home/data/media_item.dart';
-import 'package:movixapp/features/home/widgets/home_header.dart';
 import 'package:movixapp/features/home/widgets/home_tabs.dart';
 import 'package:movixapp/features/library/cubit/library_cubit.dart';
 import 'package:movixapp/features/library/cubit/library_state.dart';
 import 'package:movixapp/features/library/data/library_filter.dart';
 import 'package:movixapp/features/library/widgets/library_card_widget.dart';
+import 'package:movixapp/core/constants/app_colors.dart';
 
 class LibraryView extends StatefulWidget {
   /// Which tab to open first (e.g. from a Profile card).
@@ -120,7 +119,7 @@ class _LibraryViewState extends State<LibraryView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0B1512),
+      backgroundColor: AppColors.darkSurface,
       bottomNavigationBar: const BottomBar(),
       body: SafeArea(
         child: BlocBuilder<LibraryCubit, LibraryState>(
@@ -318,7 +317,7 @@ class _LibraryViewState extends State<LibraryView> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 48, color: HomeHeader.greenColor),
+          Icon(icon, size: 48, color: AppColors.primary),
           const SizedBox(height: 12),
           Text(
             title,
@@ -332,7 +331,7 @@ class _LibraryViewState extends State<LibraryView> {
           Text(
             filtered ? 'Nothing here for "${filter.label}"' : subtitle,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Color(0xFF7C8B85), fontSize: 13),
+            style: const TextStyle(color: AppColors.tertiary, fontSize: 13),
           ),
         ],
       ),

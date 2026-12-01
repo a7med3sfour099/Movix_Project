@@ -108,7 +108,7 @@ class EditProfileView extends StatelessWidget {
                                     padding: const EdgeInsets.all(8),
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
-                                      color: AppColors.StackBackground3,
+                                      color: AppColors.stackBackground3,
                                       border: Border.all(
                                         color: AppColors.primary,
                                         width: 1,
@@ -140,7 +140,7 @@ class EditProfileView extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
                       decoration: BoxDecoration(
-                        color: AppColors.InputFiledBackground,
+                        color: AppColors.inputFieldBackground,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
                           color: AppColors.primary.withValues(alpha: 0.20),

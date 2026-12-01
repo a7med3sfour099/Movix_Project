@@ -46,7 +46,7 @@ class HistoryCard extends StatelessWidget {
                       ? Image.network(
                           item.image!,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => _placeholder(),
+                          errorBuilder: (_, _, _) => _placeholder(),
                         )
                       : _placeholder(),
                 ),
@@ -139,7 +139,7 @@ class HistoryCard extends StatelessWidget {
                       },
                       child: CircleAvatar(
                         radius: 20,
-                        backgroundColor: Colors.redAccent.withOpacity(0.15),
+                        backgroundColor: Colors.redAccent.withValues(alpha: 0.15),
                         child: const Icon(
                           Symbols.delete,
                           color: Colors.red,

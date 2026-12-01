@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import 'package:movixapp/features/home/widgets/home_header.dart';
+import 'package:movixapp/core/constants/app_colors.dart';
 
 /// Read-only 5 stars. [score] is TMDB's 0-10 average.
 class StarRating extends StatelessWidget {
@@ -22,7 +22,7 @@ class StarRating extends StatelessWidget {
             Symbols.star,
             size: size,
             fill: i < filled ? 1 : 0,
-            color: HomeHeader.greenColor,
+            color: AppColors.primary,
           ),
         ),
       ),

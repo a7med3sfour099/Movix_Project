@@ -4,12 +4,12 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:movixapp/Widgets/are_you_sure_dialog.dart';
 import 'package:movixapp/features/details/data/media_details.dart';
 import 'package:movixapp/features/home/data/media_item.dart';
-import 'package:movixapp/features/home/widgets/home_header.dart';
 import 'package:movixapp/features/library/cubit/library_cubit.dart';
 import 'package:movixapp/features/details/widgets/rating_dialog.dart';
 import 'package:movixapp/features/auth/widgets/custom_snackbar.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:movixapp/features/details/data/rating_database.dart';
+import 'package:movixapp/core/constants/app_colors.dart';
 
 extension MediaDetailsX on MediaDetails {
   MediaItem toMediaItem() {
@@ -43,7 +43,7 @@ class MediaActionBar extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFF0C1A16),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFF1E2E29)),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         children: [
@@ -120,8 +120,8 @@ class MediaActionBar extends StatelessWidget {
                       description:
                           'Are you sure you want to remove this movie from your watchlist? It will no longer appear in your saved library.',
                       icon: Symbols.bookmark,
-                      iconColor: const Color(0xFFE53935),
-                      iconBackgroundColor: const Color(0xFF331718),
+                      iconColor: AppColors.danger,
+                      iconBackgroundColor: AppColors.dangerBackground,
                       confirmText: 'Remove',
                       confirmIcon: Symbols.delete,
                       confirmColor: const Color(0xFF990000),
@@ -158,8 +158,8 @@ class MediaActionBar extends StatelessWidget {
                       description:
                           'Are you sure you want to remove this movie from your favorites? It will no longer appear in your saved library.',
                       icon: Symbols.favorite,
-                      iconColor: const Color(0xFFE53935),
-                      iconBackgroundColor: const Color(0xFF331718),
+                      iconColor: AppColors.danger,
+                      iconBackgroundColor: AppColors.dangerBackground,
                       confirmText: 'Remove',
                       confirmIcon: Symbols.delete,
                       confirmColor: const Color(0xFF990000),
@@ -205,8 +205,8 @@ class MediaActionBar extends StatelessWidget {
                       description:
                           'Are you sure you want to remove this title from your history? It will no longer count as watched.',
                       icon: Symbols.history,
-                      iconColor: const Color(0xFFE53935),
-                      iconBackgroundColor: const Color(0xFF331718),
+                      iconColor: AppColors.danger,
+                      iconBackgroundColor: AppColors.dangerBackground,
                       confirmText: 'Remove',
                       confirmIcon: Symbols.delete,
                       confirmColor: const Color(0xFF990000),
@@ -244,7 +244,7 @@ class _ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? const Color(0xFF0B1512) : HomeHeader.greenColor;
+    final color = selected ? AppColors.darkSurface : AppColors.primary;
 
     return InkWell(
       onTap: onTap,
@@ -252,7 +252,7 @@ class _ActionButton extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
-          color: selected ? HomeHeader.greenColor : HomeHeader.darkColor,
+          color: selected ? AppColors.primary : AppColors.quaternary,
           borderRadius: BorderRadius.circular(14),
         ),
         child: Column(

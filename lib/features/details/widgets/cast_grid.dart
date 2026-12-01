@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/Widgets/person_avatar.dart';
 import 'package:movixapp/features/actors/screens/actor_profile_screen.dart';
 import 'package:movixapp/features/details/data/cast_member.dart';
@@ -20,7 +21,7 @@ class CastGrid extends StatelessWidget {
         child: Center(
           child: Text(
             'Cast not announced yet',
-            style: TextStyle(color: Color(0xFF7C8B85)),
+            style: TextStyle(color: AppColors.tertiary),
           ),
         ),
       );

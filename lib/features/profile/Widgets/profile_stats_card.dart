@@ -29,7 +29,7 @@ class ProfileStatCard extends StatelessWidget {
           height: 112,
           padding: const EdgeInsets.all(15),
           decoration: BoxDecoration(
-            color: AppColors.InputFiledBackground,
+            color: AppColors.inputFieldBackground,
             borderRadius: BorderRadius.circular(15),
             border: Border.all(
               color: AppColors.primary.withValues(alpha: 0.30),
@@ -57,7 +57,7 @@ class ProfileStatCard extends StatelessWidget {
                     width: 36,
                     height: 36,
                     decoration: BoxDecoration(
-                      color: AppColors.InputFiledBackground,
+                      color: AppColors.inputFieldBackground,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
                         color: AppColors.primary.withValues(alpha: 0.3)

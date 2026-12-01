@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:movixapp/Widgets/custom_text.dart';
 import 'package:movixapp/features/actors/data/actor.dart';
-import 'package:movixapp/features/home/widgets/home_header.dart';
 import 'package:movixapp/features/actors/screens/actor_profile_screen.dart';
+import 'package:movixapp/core/constants/app_colors.dart';
 
 class ActorCard extends StatelessWidget {
   final Actor actor;
@@ -55,14 +55,14 @@ class ActorCard extends StatelessWidget {
                 const Icon(
                   Symbols.chevron_right,
                   size: 16,
-                  color: Color(0xFFB4C2BC),
+                  color: AppColors.mutedText,
                 ),
               ],
             ),
             const SizedBox(height: 2),
             CustomText(
               text: subtitle,
-              color: HomeHeader.greenColor,
+              color: AppColors.primary,
               size: 11,
               weight: FontWeight.w600,
               textAlign: TextAlign.start,
@@ -75,9 +75,9 @@ class ActorCard extends StatelessWidget {
 
   Widget _image(String? url) {
     const placeholder = ColoredBox(
-      color: Color(0xFF0F1F1A),
+      color: AppColors.quaternary,
       child: Center(
-        child: Icon(Symbols.person, color: Color(0xFF26322D), size: 48),
+        child: Icon(Symbols.person, color: AppColors.subtleBorder, size: 48),
       ),
     );
     if (url == null) return placeholder;
