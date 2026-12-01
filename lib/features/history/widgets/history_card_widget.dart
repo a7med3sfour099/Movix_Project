@@ -4,8 +4,8 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:movixapp/Widgets/are_you_sure_dialog.dart';
 import 'package:movixapp/Widgets/custom_text.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
-import 'package:movixapp/features/history/widgets/custom_history_container.dart';
 import 'package:movixapp/features/home/data/media_item.dart';
+import 'package:movixapp/Widgets/media_poster.dart';
 
 class HistoryCard extends StatelessWidget {
   final MediaItem item;
@@ -29,60 +29,107 @@ class HistoryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-      decoration: BoxDecoration(
-        color: Color(0xff182120),
-        borderRadius: BorderRadius.circular(16),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Stack(
             children: [
-              ClipRRect(
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(16),
+              MediaPoster(url: item.image),
+              if (item.year.isNotEmpty)
+                Positioned(
+                  top: 8,
+                  left: 8,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0x990F1F1A),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      item.year,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
                 ),
-                child: AspectRatio(
-                  aspectRatio: 2 / 3,
-                  child: item.image != null && item.image!.isNotEmpty
-                      ? Image.network(
-                          item.image!,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => _placeholder(),
-                        )
-                      : _placeholder(),
-                ),
-              ),
               Positioned(
                 top: 8,
-                left: 8,
-                child: CustomHistoryContainer(
-                  child: CustomText(
-                    text: item.year,
-                    color: Colors.white,
-                    size: 12,
+                right: 8,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0x990F1F1A),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Symbols.star,
+                        size: 12,
+                        fill: 1,
+                        color: AppColors.primary,
+                      ),
+                      const SizedBox(width: 3),
+                      Text(
+                        item.rating,
+                        style: const TextStyle(
+                          color: AppColors.primary,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
               Positioned(
-                top: 8,
+                bottom: 8,
                 right: 8,
-                child: CustomHistoryContainer(
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.star,
-                        color: AppColors.primary,
-                        size: 14,
+                child: GestureDetector(
+                  onTap: () {
+                    showDialog(
+                      context: context,
+                      builder: (dialogContext) => AreYouSureDialog(
+                        title: 'Delete from History',
+                        description:
+                            'Are you sure you want to remove this item?',
+                        icon: Symbols.heart_broken_sharp,
+                        iconColor: AppColors.danger,
+                        iconBackgroundColor: AppColors.dangerBackground,
+                        confirmIcon: Symbols.delete,
+                        confirmText: 'Remove',
+                        confirmColor: const Color(0xFF990000),
+                        onConfirm: () {
+                          Navigator.of(dialogContext).pop();
+                          onDelete();
+                        },
+                        onCancel: () => Navigator.of(dialogContext).pop(),
                       ),
-                      const Gap(2),
-                      CustomText(
-                        text: item.rating,
-                        color: Colors.white,
-                        size: 12,
-                      ),
-                    ],
+                    );
+                  },
+                  child: Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: const Color(0xCC131D1B),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: const Color(0xFF2D3735)),
+                    ),
+                    child: const Icon(
+                      Symbols.delete,
+                      size: 18,
+                      color: AppColors.danger,
+                    ),
                   ),
                 ),
               ),
@@ -111,43 +158,13 @@ class HistoryCard extends StatelessWidget {
                           ),
                           const Gap(8),
                           CustomText(
-                            text: item.type.toUpperCase(),
+                            text: item.type == 'tv'
+                                ? 'TV Show'
+                                : (item.date.isNotEmpty ? item.date : ''),
                             color: AppColors.tertiary,
                             size: 13,
                           ),
                         ],
-                      ),
-                    ),
-                    GestureDetector(
-                      onTap: () async {
-                        final shouldDelete = await showDialog<bool>(
-                          context: context,
-                          builder: (context) => AreYouSureDialog(
-                            title: 'Delete from History',
-                            description:
-                                'Are you sure you want to remove this item?',
-                            icon: Symbols.heart_broken_sharp,
-                            iconColor: Color(0xffFFB4AB),
-                            iconBackgroundColor: Color(0xff93000A),
-                            confirmIcon: Symbols.delete,
-                            confirmText: 'Remove',
-                            onConfirm: () => Navigator.pop(context, true),
-                            onCancel: () => Navigator.pop(context),
-                          ),
-                        );
-
-                        if (shouldDelete == true) {
-                          onDelete();
-                        }
-                      },
-                      child: CircleAvatar(
-                        radius: 20,
-                        backgroundColor: Colors.redAccent.withValues(alpha: 0.15),
-                        child: const Icon(
-                          Symbols.delete,
-                          color: Colors.red,
-                          size: 20,
-                        ),
                       ),
                     ),
                   ],
@@ -156,6 +173,7 @@ class HistoryCard extends StatelessWidget {
 
                 /// Green = not in favorites yet. Grey "In favorite" = it is
                 /// there, press again to remove it (same as the Library cards).
+
                 SizedBox(
                   width: double.infinity,
                   height: 35,
@@ -187,14 +205,6 @@ class HistoryCard extends StatelessWidget {
           ),
         ],
       ),
-    ),
-    );
-  }
-
-  Widget _placeholder() {
-    return Container(
-      color: Colors.grey[800],
-      child: const Icon(Icons.movie, color: Colors.white54, size: 50),
     );
   }
 }

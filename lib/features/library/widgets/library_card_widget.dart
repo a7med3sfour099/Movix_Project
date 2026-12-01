@@ -47,8 +47,10 @@ class LibraryCard extends StatelessWidget {
                       top: 8,
                       left: 8,
                       child: Container(
-                        padding:
-                            const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
                           color: const Color(0x990F1F1A),
                           borderRadius: BorderRadius.circular(8),
@@ -69,8 +71,10 @@ class LibraryCard extends StatelessWidget {
                     right: isFavoriteTab ? null : 8,
                     left: isFavoriteTab ? 8 : null,
                     child: Container(
-                      padding:
-                          const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0x990F1F1A),
                         borderRadius: BorderRadius.circular(8),
@@ -78,8 +82,12 @@ class LibraryCard extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Symbols.star,
-                              size: 12, fill: 1, color: AppColors.primary),
+                          const Icon(
+                            Symbols.star,
+                            size: 12,
+                            fill: 1,
+                            color: AppColors.primary,
+                          ),
                           const SizedBox(width: 3),
                           Text(
                             rating,
@@ -93,9 +101,6 @@ class LibraryCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  // Watchlist button on the Favorites cards.
-                  // Green = it is in my watchlist, press again to remove it.
-                  // It disappears when the movie is watched
                   if (isFavoriteTab && !isWatched)
                     Positioned(
                       top: 8,
@@ -185,7 +190,9 @@ class LibraryCard extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(
-            item.type == 'tv' ? 'TV Show' : (item.date.isNotEmpty ? item.date : ''),
+            item.type == 'tv'
+                ? 'TV Show'
+                : (item.date.isNotEmpty ? item.date : ''),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
@@ -198,11 +205,11 @@ class LibraryCard extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              // First press adds to History, press again on "In history" to remove it
               onPressed: onToggleHistory,
               style: ElevatedButton.styleFrom(
-                backgroundColor:
-                    isWatched ? AppColors.border : AppColors.primary,
+                backgroundColor: isWatched
+                    ? AppColors.border
+                    : AppColors.primary,
                 foregroundColor: isWatched
                     ? AppColors.tertiary
                     : AppColors.darkSurface,
