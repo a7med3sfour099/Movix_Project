@@ -29,10 +29,12 @@ class RatingDialog extends StatelessWidget {
             backgroundColor: AppColors.background,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20),
-              side: BorderSide(color: AppColors.primary.withValues(alpha: 0.3)),
+              side: BorderSide(
+                color: AppColors.primary.withValues(alpha: 0.3),
+              ),
             ),
             child: Padding(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.all(16),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -50,11 +52,11 @@ class RatingDialog extends StatelessWidget {
                   Icon(
                     Symbols.star,
                     color: AppColors.primary,
-                    size: 42,
+                    size: 30,
                     fill: 1,
                   ),
 
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
 
                   CustomText(
                     text: 'Rate this ${mediaType == 'tv' ? 'TV Show' : 'Movie'}',
@@ -74,18 +76,24 @@ class RatingDialog extends StatelessWidget {
                   ),
 
                   const SizedBox(height: 24),
-
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
                     children: List.generate(
                       5,
-                      (index) => IconButton(
-                        onPressed: () => cubit.selectRating(index + 1),
-                        icon: Icon(
-                          Symbols.star,
-                          size: 34,
-                          fill: index < rating ? 1 : 0,
-                          color: AppColors.primary,
+                          (index) => Expanded(
+                        child: IconButton(
+                          padding: EdgeInsets.zero,
+                          visualDensity: VisualDensity.compact,
+                          constraints: const BoxConstraints(
+                            minWidth: 0,
+                            minHeight: 40,
+                          ),
+                          onPressed: () => cubit.selectRating(index + 1),
+                          icon: Icon(
+                            Symbols.star,
+                            size: 34,
+                            fill: index < rating ? 1 : 0,
+                            color: AppColors.primary,
+                          ),
                         ),
                       ),
                     ),

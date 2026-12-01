@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:movixapp/Widgets/are_you_sure_dialog.dart';
-import 'package:movixapp/Widgets/custom_elevated_button.dart';
 import 'package:movixapp/Widgets/custom_text.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/features/history/widgets/custom_history_container.dart';
@@ -10,6 +9,9 @@ import 'package:movixapp/features/home/data/media_item.dart';
 
 class HistoryCard extends StatelessWidget {
   final MediaItem item;
+
+  /// True when the item is already in the favorites (the button turns grey).
+  final bool isFavorite;
   final VoidCallback onDelete;
   final VoidCallback onFavorite;
   final VoidCallback? onTap;
@@ -17,6 +19,7 @@ class HistoryCard extends StatelessWidget {
   const HistoryCard({
     super.key,
     required this.item,
+    required this.isFavorite,
     required this.onDelete,
     required this.onFavorite,
     this.onTap,
@@ -151,14 +154,32 @@ class HistoryCard extends StatelessWidget {
                 ),
                 const Gap(12),
 
-                /// Add to favorite button (stays on this page)
+                /// Green = not in favorites yet. Grey "In favorite" = it is
+                /// there, press again to remove it (same as the Library cards).
                 SizedBox(
                   width: double.infinity,
                   height: 35,
-                  child: CustomElevatedbutton(
-                    text: "Add to favorite",
-                    size: 14,
+                  child: ElevatedButton(
                     onPressed: onFavorite,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor:
+                          isFavorite ? AppColors.border : AppColors.primary,
+                      foregroundColor: isFavorite
+                          ? AppColors.tertiary
+                          : AppColors.darkSurface,
+                      padding: EdgeInsets.zero,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      elevation: 0,
+                    ),
+                    child: Text(
+                      isFavorite ? 'In favorite' : 'Add to favorite',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
                 ),
               ],
