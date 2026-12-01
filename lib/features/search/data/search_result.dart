@@ -1,4 +1,4 @@
-import 'package:movixapp/core/api_config.dart';
+import 'package:movixapp/core/network/tmdb_config.dart';
 
 /// One row in the search results: a movie, a TV show or a person.
 class SearchResult {
@@ -49,7 +49,7 @@ class SearchResult {
       id: json['id'] as int,
       type: type,
       title: (json['title'] ?? json['name'] ?? '') as String,
-      image: path == null ? null : '${ApiConfig.imageBaseUrl}/w185$path',
+      image: path == null ? null : TmdbConfig.posterUrl(path, size: 'w185'),
       date: date,
       year: date.length >= 4 ? int.tryParse(date.substring(0, 4)) : null,
       rating: ((json['vote_average'] ?? 0) as num).toDouble(),

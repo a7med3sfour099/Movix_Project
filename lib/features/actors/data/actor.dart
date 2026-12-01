@@ -1,4 +1,4 @@
-import 'package:movixapp/core/api_config.dart';
+import 'package:movixapp/core/network/tmdb_config.dart';
 
 enum ActorGender { all, female, male }
 
@@ -32,7 +32,7 @@ class Actor {
     return Actor(
       id: json['id'] as int,
       name: json['name'] ?? '',
-      image: path == null ? null : '${ApiConfig.imageBaseUrl}/w342$path',
+      image: path == null ? null : TmdbConfig.posterUrl(path, size: 'w342'),
       department: json['known_for_department'] ?? '',
       gender: (json['gender'] as int?) ?? 0,
       popularity: ((json['popularity'] ?? 0) as num).toDouble(),

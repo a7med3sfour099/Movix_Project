@@ -1,4 +1,4 @@
-import 'package:movixapp/core/api_config.dart';
+import 'package:movixapp/core/network/tmdb_config.dart';
 import 'package:movixapp/core/rating_calc.dart';
 import 'package:movixapp/features/details/data/cast_member.dart';
 
@@ -97,9 +97,9 @@ class MediaDetails {
       genres: [
         for (final g in (json['genres'] as List? ?? [])) g['name'] as String,
       ],
-      poster: poster == null ? null : '${ApiConfig.imageBaseUrl}/w500$poster',
+      poster: poster == null ? null : TmdbConfig.posterUrl(poster, size: 'w500'),
       backdrop:
-          backdrop == null ? null : '${ApiConfig.imageBaseUrl}/w1280$backdrop',
+          backdrop == null ? null : TmdbConfig.posterUrl(backdrop, size: 'w1280'),
       trailerKey: _trailerKey(json['videos']?['results'] as List? ?? []),
       cast: cast,
       status: json['status'] ?? '',

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:movixapp/core/constants/api_endpoints.dart';
 import 'package:movixapp/core/data/media_repository.dart';
+import 'package:movixapp/features/actors/data/actor_sort.dart';
 import 'package:movixapp/features/home/cubit/count_cubit.dart';
 import '../../profile/cubit/profile_cubit.dart';
 import '../cubit/home_tab_cubit.dart';
@@ -13,7 +14,6 @@ import '../widgets/explore_vaults.dart';
 import '../widgets/section_container.dart';
 import 'package:movixapp/core/bottom_bar.dart';
 import 'package:movixapp/features/search/data/search_filters.dart';
-import 'package:movixapp/features/actors/data/actors_api.dart';
 import 'package:movixapp/features/actors/screens/actors_catalog_screen.dart';
 import 'package:movixapp/features/actors/widgets/actor_section.dart';
 import 'package:movixapp/features/movies/screens/media_list_screen.dart';
@@ -91,9 +91,9 @@ class HomeScreen extends StatelessWidget {
     _SectionDef('Airing Today', ApiEndpoints.airingTodayTvShows, 'tv'),
   ];
   static const _actorSections = [
-    _SectionDef('Popular Actors', ActorsApi.popularPath, 'person'),
-    _SectionDef('Trending Today', ActorsApi.trendingDayPath, 'person'),
-    _SectionDef('Trending This Week', ActorsApi.trendingWeekPath, 'person'),
+    _SectionDef('Popular Actors', ApiEndpoints.popularActors, 'person'),
+    _SectionDef('Trending Today', ApiEndpoints.trendingActorsDay, 'person'),
+    _SectionDef('Trending This Week', ApiEndpoints.trendingActorsWeek, 'person'),
   ];
 
   void _openActors(BuildContext context, String title, String path) {

@@ -1,8 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:movixapp/core/network/result.dart';
 import 'package:movixapp/features/actors/data/actor.dart';
-import 'package:movixapp/features/actors/data/actors_api.dart';
+import 'package:movixapp/features/actors/data/actors_repository.dart';
 
-typedef ActorsFetcher = Future<ActorsPage> Function(int page);
+typedef ActorsFetcher = Future<Result<ActorsPage>> Function(int page);
 
 class ActorsState {
   final bool loading;
@@ -34,9 +35,20 @@ class ActorsCubit extends Cubit<ActorsState> {
     try {
       final result = await fetch(1);
       if (id != _requestId || isClosed) return;
-      _nextPage = result.nextPage;
-      emit(ActorsState(items: _merge(const [], result.items), hasMore: result.hasMore));
-    } catch (e) {
+
+      switch (result) {
+        case Success<ActorsPage>(:final data):
+          _nextPage = data.nextPage;
+          emit(
+            ActorsState(
+              items: _merge(const [], data.items),
+              hasMore: data.hasMore,
+            ),
+          );
+        case Failure<ActorsPage>():
+          emit(const ActorsState(error: 'Something went wrong, try again'));
+      }
+    } catch (_) {
       if (id != _requestId || isClosed) return;
       emit(const ActorsState(error: 'Something went wrong, try again'));
     }
@@ -46,18 +58,36 @@ class ActorsCubit extends Cubit<ActorsState> {
     final current = state;
     if (current.loading || current.loadingMore || !current.hasMore) return;
     final id = _requestId;
-    emit(ActorsState(items: current.items, hasMore: true, loadingMore: true));
+    emit(
+      ActorsState(
+        items: current.items,
+        hasMore: current.hasMore,
+        loadingMore: true,
+      ),
+    );
+
     try {
       final result = await fetch(_nextPage);
+
       if (id != _requestId || isClosed) return;
-      _nextPage = result.nextPage;
-      emit(ActorsState(
-        items: _merge(current.items, result.items),
-        hasMore: result.hasMore,
-      ));
-    } catch (e) {
+
+      switch (result) {
+        case Success<ActorsPage>(:final data):
+          _nextPage = data.nextPage;
+
+          emit(
+            ActorsState(
+              items: _merge(current.items, data.items),
+              hasMore: data.hasMore,
+            ),
+          );
+
+        case Failure<ActorsPage>():
+          emit(ActorsState(items: current.items, hasMore: current.hasMore));
+      }
+    } catch (_) {
       if (id != _requestId || isClosed) return;
-      emit(ActorsState(items: current.items));
+      emit(ActorsState(items: current.items, hasMore: current.hasMore));
     }
   }
 
