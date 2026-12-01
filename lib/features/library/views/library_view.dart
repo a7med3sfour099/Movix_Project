@@ -247,11 +247,14 @@ class _LibraryViewState extends State<LibraryView> {
     if (tab == LibraryTab.history) {
       return HistoryCard(
         item: item,
+        isFavorite: cubit.isFavorite(item.id, item.type),
         onTap: () => _openDetails(item),
         onDelete: () => cubit.removeFromHistory(item),
+        // add to Favorites, or remove it if it is already there
         onFavorite: () {
           if (cubit.isFavorite(item.id, item.type)) {
-            _snack('Already in your favorites');
+            cubit.toggleFavorite(item);
+            _snack('Removed from favorites');
           } else {
             cubit.addToFavorites(item);
             _snack('Added to favorites');
