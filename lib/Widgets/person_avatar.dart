@@ -27,22 +27,26 @@ class PersonAvatar extends StatelessWidget {
       onTap: onTap,
       child: Column(
         children: [
-          Container(
-            width: 92,
-            height: 92,
-            padding: const EdgeInsets.all(2),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: AppColors.border, width: 2),
-            ),
-            child: ClipOval(
-              child: link == null
-                  ? placeholder
-                  : Image.network(
-                      link,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stack) => placeholder,
-                    ),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 92),
+            child: AspectRatio(
+              aspectRatio: 1,
+              child: Container(
+                padding: const EdgeInsets.all(2),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.border, width: 2),
+                ),
+                child: ClipOval(
+                  child: link == null
+                      ? placeholder
+                      : Image.network(
+                    link,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stack) => placeholder,
+                  ),
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 8),
@@ -65,7 +69,11 @@ class PersonAvatar extends StatelessWidget {
               maxLines: 1,
               textAlign: TextAlign.center,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: AppColors.tertiary, fontSize: 12),
+              style: const TextStyle(
+                color: AppColors.tertiary,
+                fontSize: 12,
+                height: 1.2,
+              ),
             ),
           ],
         ],
