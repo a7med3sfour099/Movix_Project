@@ -1,19 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 
+// Remembers if the text is expanded (starts as false).
+class _ExpandCubit extends Cubit<bool> {
+  _ExpandCubit() : super(false);
+
+  void toggle() => emit(!state);
+}
+
 // Shows a shortened text with a Read More option when needed.
-class ExpandableText extends StatefulWidget {
+class ExpandableText extends StatelessWidget {
   final String text;
   final int collapsedLines;
 
   const ExpandableText({super.key, required this.text, this.collapsedLines = 6});
-
-  @override
-  State<ExpandableText> createState() => _ExpandableTextState();
-}
-
-class _ExpandableTextState extends State<ExpandableText> {
-  bool _expanded = false;
 
   static const _style = TextStyle(
     color: AppColors.mutedText,
@@ -23,64 +24,75 @@ class _ExpandableTextState extends State<ExpandableText> {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final painter = TextPainter(
-          text: TextSpan(text: widget.text, style: _style),
-          maxLines: widget.collapsedLines,
-          textDirection: TextDirection.ltr,
-        )..layout(maxWidth: constraints.maxWidth);
-        final overflows = painter.didExceedMaxLines;
+    return BlocProvider(
+      create: (_) => _ExpandCubit(),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final painter = TextPainter(
+            text: TextSpan(text: text, style: _style),
+            maxLines: collapsedLines,
+            textDirection: TextDirection.ltr,
+          )..layout(maxWidth: constraints.maxWidth);
+          final overflows = painter.didExceedMaxLines;
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            AnimatedSize(
-              duration: const Duration(milliseconds: 200),
-              alignment: Alignment.topCenter,
-              child: Text(
-                widget.text,
-                style: _style,
-                maxLines: _expanded ? null : widget.collapsedLines,
-                overflow: _expanded ? TextOverflow.visible : TextOverflow.ellipsis,
-              ),
-            ),
-            if (overflows) ...[
-              const SizedBox(height: 10),
-              InkWell(
-                onTap: () => setState(() => _expanded = !_expanded),
-                borderRadius: BorderRadius.circular(20),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: AppColors.quaternary,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: AppColors.border),
+          return BlocBuilder<_ExpandCubit, bool>(
+            builder: (context, expanded) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AnimatedSize(
+                    duration: const Duration(milliseconds: 200),
+                    alignment: Alignment.topCenter,
+                    child: Text(
+                      text,
+                      style: _style,
+                      maxLines: expanded ? null : collapsedLines,
+                      overflow:
+                      expanded ? TextOverflow.visible : TextOverflow.ellipsis,
+                    ),
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        _expanded ? 'Show Less' : 'Read More',
-                        style: const TextStyle(
-                          color: AppColors.primary,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
+                  if (overflows) ...[
+                    const SizedBox(height: 10),
+                    InkWell(
+                      onTap: () => context.read<_ExpandCubit>().toggle(),
+                      borderRadius: BorderRadius.circular(20),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 18,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.quaternary,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: AppColors.border),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              expanded ? 'Show Less' : 'Read More',
+                              style: const TextStyle(
+                                color: AppColors.primary,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            Icon(
+                              expanded ? Icons.expand_less : Icons.expand_more,
+                              color: AppColors.primary,
+                              size: 20,
+                            ),
+                          ],
                         ),
                       ),
-                      Icon(
-                        _expanded ? Icons.expand_less : Icons.expand_more,
-                        color: AppColors.primary,
-                        size: 20,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ],
-        );
-      },
+                    ),
+                  ],
+                ],
+              );
+            },
+          );
+        },
+      ),
     );
   }
 }
