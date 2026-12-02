@@ -9,6 +9,8 @@ import 'package:movixapp/features/details/views/media_details_view.dart';
 import 'package:movixapp/features/home/data/media_item.dart';
 import 'package:movixapp/features/home/data/movie_details.dart';
 import 'package:movixapp/features/library/cubit/library_cubit.dart';
+import 'package:movixapp/features/Errors/guest_mode_error_view.dart';
+import 'package:movixapp/core/services/auth_service.dart';
 
 class HeroActionButtons extends StatelessWidget {
   final Movie movie;
@@ -62,14 +64,14 @@ class _SaveButton extends StatelessWidget {
   const _SaveButton({required this.movie});
 
   MediaItem _toItem() => MediaItem(
-        id: movie.id,
-        title: movie.title,
-        year: movie.year,
-        date: movie.year,
-        type: 'movie',
-        rating: movie.rating,
-        image: movie.image,
-      );
+    id: movie.id,
+    title: movie.title,
+    year: movie.year,
+    date: movie.year,
+    type: 'movie',
+    rating: movie.rating,
+    image: movie.image,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -78,6 +80,14 @@ class _SaveButton extends StatelessWidget {
 
     return InkWell(
       onTap: () {
+        if (authService.value.isGuest) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const GuestModeErrorView()),
+          );
+          return;
+        }
+
         if (saved) {
           showDialog(
             context: context,
