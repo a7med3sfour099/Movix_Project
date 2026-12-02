@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:movixapp/features/actors/data/actors_api.dart';
+import 'package:movixapp/core/network/result.dart';
+import 'package:movixapp/features/actors/data/actors_repository.dart';
 import 'package:movixapp/features/actors/data/person_details.dart';
 
 class PersonState {
@@ -12,17 +13,24 @@ class PersonState {
 
 class PersonCubit extends Cubit<PersonState> {
   final int id;
-  final _api = ActorsApi();
+  final ActorsRepository _repository;
 
-  PersonCubit(this.id) : super(const PersonState(loading: true));
+  PersonCubit(this.id, {ActorsRepository? repository})
+    : _repository = repository ?? ActorsRepository(),
+      super(const PersonState(loading: true));
 
   Future<void> load() async {
     emit(const PersonState(loading: true));
     try {
-      final person = await _api.getPerson(id);
+      final result = await _repository.getPerson(id);
       if (isClosed) return;
-      emit(PersonState(person: person));
-    } catch (e) {
+      switch (result) {
+        case Success<PersonDetails>(:final data):
+          emit(PersonState(person: data));
+        case Failure<PersonDetails>():
+          emit(const PersonState(error: 'Something went wrong, try again'));
+      }
+    } catch (_) {
       if (isClosed) return;
       emit(const PersonState(error: 'Something went wrong, try again'));
     }

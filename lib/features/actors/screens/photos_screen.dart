@@ -62,10 +62,31 @@ class PhotosScreen extends StatelessWidget {
             child: Image.network(
               photos[i],
               fit: BoxFit.cover,
+              loadingBuilder: (context, child, progress) {
+                if (progress == null) return child;
+                return const _PhotoPlaceholder();
+              },
               errorBuilder: (context, error, stack) =>
                   const ColoredBox(color: AppColors.quaternary),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PhotoPlaceholder extends StatelessWidget {
+  const _PhotoPlaceholder();
+
+  @override
+  Widget build(BuildContext context) {
+    return const ColoredBox(
+      color: AppColors.quaternary,
+      child: Center(
+        child: CircularProgressIndicator(
+          color: AppColors.primary,
+          strokeWidth: 2,
         ),
       ),
     );

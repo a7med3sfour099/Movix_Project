@@ -1,4 +1,4 @@
-import 'package:movixapp/core/api_config.dart';
+import 'package:movixapp/core/network/tmdb_config.dart';
 import 'package:movixapp/features/home/data/media_item.dart';
 
 class PersonDetails {
@@ -35,12 +35,18 @@ class PersonDetails {
 
     final photos = <String>[];
     for (final p in (json['images']?['profiles'] as List? ?? [])) {
-      photos.add('${ApiConfig.imageBaseUrl}/w500${p['file_path']}');
+      final path = p['file_path'];
+      if (path == null) continue;
+      photos.add(TmdbConfig.posterUrl(path, size: 'w500'));
     }
 
     final movies = <MediaItem>[];
     final tvShows = <MediaItem>[];
-    _readCredits(json['combined_credits']?['cast'] as List? ?? [], movies, tvShows);
+    _readCredits(
+      json['combined_credits']?['cast'] as List? ?? [],
+      movies,
+      tvShows,
+    );
 
     return PersonDetails(
       id: json['id'] as int,
@@ -49,7 +55,9 @@ class PersonDetails {
       deathday: json['deathday'],
       birthplace: _shortPlace(json['place_of_birth'] ?? ''),
       biography: (json['biography'] ?? '').toString().trim(),
-      image: profile == null ? null : '${ApiConfig.imageBaseUrl}/h632$profile',
+      image: profile == null
+          ? null
+          : TmdbConfig.posterUrl(profile, size: 'h632'),
       popularity: ((json['popularity'] ?? 0) as num).toDouble(),
       aliases: [for (final a in (json['also_known_as'] as List? ?? [])) '$a'],
       photos: photos,
@@ -57,19 +65,23 @@ class PersonDetails {
       tvShows: tvShows,
     );
   }
-// Sorted by popularity, without duplicates or talk shows/news appearances
+  // Sorted by popularity, without duplicates or talk shows/news appearances
   static void _readCredits(
     List credits,
     List<MediaItem> movies,
     List<MediaItem> tvShows,
   ) {
     const hidden = {10767, 10763}; // Talk, News
-    final list = credits
-        .where((c) => c['poster_path'] != null)
-        .where((c) => !(c['genre_ids'] as List? ?? []).any(hidden.contains))
-        .toList()
-      ..sort((a, b) => ((b['popularity'] ?? 0) as num)
-          .compareTo((a['popularity'] ?? 0) as num));
+    final list =
+        credits
+            .where((c) => c['poster_path'] != null)
+            .where((c) => !(c['genre_ids'] as List? ?? []).any(hidden.contains))
+            .toList()
+          ..sort(
+            (a, b) => ((b['popularity'] ?? 0) as num).compareTo(
+              (a['popularity'] ?? 0) as num,
+            ),
+          );
 
     final seen = <String>{};
     for (final raw in list) {
@@ -79,7 +91,7 @@ class PersonDetails {
     }
   }
 
-// Removes the state from the location when it's redundant
+  // Removes the state from the location when it's redundant
   static String _shortPlace(String place) {
     final parts = place.split(',').map((e) => e.trim()).toList();
     return parts.length <= 2 ? place : '${parts.first}, ${parts.last}';

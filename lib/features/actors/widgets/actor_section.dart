@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:movixapp/Widgets/custom_text.dart';
-import 'package:movixapp/features/actors/data/actor.dart';
-import 'package:movixapp/features/actors/data/actors_api.dart';
+import 'package:movixapp/features/actors/cubit/actors_section_cubit.dart';
+import 'package:movixapp/features/actors/data/actors_repository.dart';
 import 'package:movixapp/features/actors/widgets/actor_card.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
+import 'package:movixapp/features/actors/widgets/actor_section_skeleton.dart';
 
-class ActorSection extends StatefulWidget {
+class ActorSection extends StatelessWidget {
   final String title;
   final String path;
   final VoidCallback? onSeeMore;
@@ -18,14 +20,19 @@ class ActorSection extends StatefulWidget {
   });
 
   @override
-  State<ActorSection> createState() => _ActorSectionState();
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => ActorSectionCubit(ActorsRepository(), path),
+      child: _ActorSectionBody(title: title, onSeeMore: onSeeMore),
+    );
+  }
 }
 
-class _ActorSectionState extends State<ActorSection> {
-  late Future<List<Actor>> _future = _load();
+class _ActorSectionBody extends StatelessWidget {
+  final String title;
+  final VoidCallback? onSeeMore;
 
-  Future<List<Actor>> _load() async =>
-      (await ActorsApi().getPage(widget.path)).items;
+  const _ActorSectionBody({required this.title, this.onSeeMore});
 
   @override
   Widget build(BuildContext context) {
@@ -35,13 +42,9 @@ class _ActorSectionState extends State<ActorSection> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            CustomText(
-              text: widget.title,
-              size: 18,
-              weight: FontWeight.w800,
-            ),
+            CustomText(text: title, size: 18, weight: FontWeight.w800),
             InkWell(
-              onTap: widget.onSeeMore,
+              onTap: onSeeMore,
               child: const CustomText(
                 text: 'See More',
                 color: AppColors.primary,
@@ -52,47 +55,48 @@ class _ActorSectionState extends State<ActorSection> {
           ],
         ),
         const SizedBox(height: 12),
-        FutureBuilder<List<Actor>>(
-          future: _future,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState != ConnectionState.done) {
-              return _box(
-                const CircularProgressIndicator(color: AppColors.primary),
-              );
+        BlocBuilder<ActorSectionCubit, ActorSectionState>(
+          builder: (context, state) {
+            if (state.loading) {
+              return const ActorSectionSkeleton();
             }
-            if (snapshot.hasError) {
-              return _box(
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const CustomText(text: 'Something went wrong, try again'),
-                    TextButton(
-                      onPressed: () => setState(() => _future = _load()),
-                      child: const Text('Try again'),
-                    ),
-                  ],
-                ),
-              );
+            if (state.error != null) {
+              return _errorBox(context, state.error!);
             }
-            final actors = snapshot.data ?? const <Actor>[];
-            if (actors.isEmpty) {
-              return _box(
-                const CustomText(text: 'Nothing here yet'),
-              );
+            final data = state.data;
+            if (data == null || data.items.isEmpty) {
+              return _box(const CustomText(text: 'Nothing here yet'));
             }
             return SizedBox(
               height: 290,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
-                itemCount: actors.length,
+                itemCount: data.items.length,
                 separatorBuilder: (context, index) => const SizedBox(width: 12),
                 itemBuilder: (context, index) =>
-                    ActorCard(actor: actors[index]),
+                    ActorCard(actor: data.items[index]),
               ),
             );
           },
         ),
       ],
+    );
+  }
+
+  Widget _errorBox(BuildContext context, String error) {
+    return _box(
+      Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CustomText(text: error),
+          TextButton(
+            onPressed: () {
+              context.read<ActorSectionCubit>().load();
+            },
+            child: const Text('Try again'),
+          ),
+        ],
+      ),
     );
   }
 

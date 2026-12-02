@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import 'package:movixapp/Widgets/custom_back_button.dart';
+// import 'package:movixapp/Widgets/custom_back_button.dart';
 import 'package:movixapp/core/bottom_bar.dart';
 import 'package:movixapp/features/home/widgets/search_bar_field.dart';
 import 'package:movixapp/features/search/cubit/history_cubit.dart';
@@ -31,7 +31,6 @@ class _SearchScreenState extends State<SearchScreen> {
   late final HistoryCubit _history;
   late final TextEditingController _controller;
   Timer? _debounce;
-
 
   @override
   void initState() {
@@ -143,7 +142,7 @@ class _SearchScreenState extends State<SearchScreen> {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
       child: Row(
         children: [
-          const CustomBackButton(),
+          // const CustomBackButton(),
           const Expanded(
             child: Center(
               child: Text(
@@ -184,7 +183,7 @@ class _SearchScreenState extends State<SearchScreen> {
               icon: Symbols.swap_vert,
               label: sortText,
               highlighted:
-              state.sort != SearchSort.popularity || state.ascending,
+                  state.sort != SearchSort.popularity || state.ascending,
               onTap: () => _openSort(state),
             ),
           ),
@@ -316,7 +315,11 @@ class _SearchScreenState extends State<SearchScreen> {
           customBorder: const CircleBorder(),
           child: const Padding(
             padding: EdgeInsets.all(6),
-            child: Icon(Symbols.delete, color: AppColors.disabledText, size: 22),
+            child: Icon(
+              Symbols.delete,
+              color: AppColors.disabledText,
+              size: 22,
+            ),
           ),
         ),
       ],
@@ -360,10 +363,7 @@ class _SearchScreenState extends State<SearchScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(state.error!, style: const TextStyle(color: Colors.white)),
-            TextButton(
-              onPressed: _cubit.retry,
-              child: const Text('Try again'),
-            ),
+            TextButton(onPressed: _cubit.retry, child: const Text('Try again')),
           ],
         ),
       );

@@ -1,8 +1,45 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:movixapp/features/actors/cubit/actors_cubit.dart';
+import 'package:movixapp/features/actors/data/actor.dart';
 import 'package:movixapp/features/actors/widgets/actor_card.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
+import 'package:skeletonizer/skeletonizer.dart';
+
+const _skeletonActors = [
+  Actor(
+    id: 0,
+    name: 'Loading Actor Name',
+    department: 'Acting',
+    gender: 0,
+    popularity: 0,
+    knownFor: ['Popular Movie'],
+  ),
+  Actor(
+    id: 0,
+    name: 'Loading Actor Name',
+    department: 'Acting',
+    gender: 0,
+    popularity: 0,
+    knownFor: ['Popular Movie'],
+  ),
+  Actor(
+    id: 0,
+    name: 'Loading Actor Name',
+    department: 'Acting',
+    gender: 0,
+    popularity: 0,
+    knownFor: ['Popular Movie'],
+  ),
+  Actor(
+    id: 0,
+    name: 'Loading Actor Name',
+    department: 'Acting',
+    gender: 0,
+    popularity: 0,
+    knownFor: ['Popular Movie'],
+  ),
+];
 
 class ActorsGridView extends StatelessWidget {
   final void Function(int actorId)? onActorTap;
@@ -14,8 +51,26 @@ class ActorsGridView extends StatelessWidget {
     return BlocBuilder<ActorsCubit, ActorsState>(
       builder: (context, state) {
         if (state.loading) {
-          return const Center(
-            child: CircularProgressIndicator(color: AppColors.primary),
+          return Skeletonizer(
+            enabled: true,
+            child: GridView.builder(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 16,
+                mainAxisExtent: 324,
+              ),
+              itemCount: _skeletonActors.length,
+              itemBuilder: (context, index) {
+                return IgnorePointer(
+                  child: ActorCard(
+                    actor: _skeletonActors[index],
+                    width: double.infinity,
+                  ),
+                );
+              },
+            ),
           );
         }
         if (state.error != null) {
@@ -65,9 +120,25 @@ class ActorsGridView extends StatelessWidget {
                       mainAxisSpacing: 16,
                       mainAxisExtent: cellWidth * 1.5 + 56,
                     ),
-                    itemCount: state.items.length,
+                    itemCount:
+                        state.items.length +
+                        (state.loadingMore ? _skeletonActors.length : 0),
                     itemBuilder: (context, index) {
+                      if (index >= state.items.length) {
+                        final skeletonIndex = index - state.items.length;
+
+                        return Skeletonizer(
+                          enabled: true,
+                          child: IgnorePointer(
+                            child: ActorCard(
+                              actor: _skeletonActors[skeletonIndex],
+                              width: double.infinity,
+                            ),
+                          ),
+                        );
+                      }
                       final actor = state.items[index];
+
                       return ActorCard(
                         actor: actor,
                         width: double.infinity,

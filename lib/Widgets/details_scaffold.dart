@@ -10,6 +10,7 @@ class DetailsScaffold extends StatelessWidget {
   final String? error;
   final VoidCallback? onRetry;
   final Widget? body;
+  final Widget? loadingBody;
 
   const DetailsScaffold({
     super.key,
@@ -18,6 +19,7 @@ class DetailsScaffold extends StatelessWidget {
     this.error,
     this.onRetry,
     this.body,
+    this.loadingBody,
   });
 
   @override
@@ -57,7 +59,7 @@ class DetailsScaffold extends StatelessWidget {
 
   Widget _content() {
     if (loading) {
-      return const Center(
+      return loadingBody ?? const Center(
         child: CircularProgressIndicator(color: AppColors.primary),
       );
     }
