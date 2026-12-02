@@ -9,12 +9,13 @@ import 'package:movixapp/features/calendar/cubit/add_reminder_cubit.dart';
 import 'package:movixapp/features/calendar/cubit/add_reminder_state.dart';
 import 'package:movixapp/features/calendar/cubit/calendar_cubit.dart';
 import 'package:movixapp/features/calendar/data/reminder_item.dart';
+import 'package:movixapp/features/calendar/widgets/reminder_form_header.dart';
+import 'package:movixapp/features/calendar/widgets/reminder_search_section.dart';
 import 'package:movixapp/features/calendar/widgets/reminder_type_card.dart';
 import 'package:movixapp/features/calendar/widgets/schedule_picker_card.dart';
-import 'package:movixapp/features/calendar/widgets/selected_media_card.dart';
 import 'package:movixapp/features/search/data/search_filters.dart';
 
-class AddReminderView extends StatefulWidget {
+class AddReminderView extends StatelessWidget {
   final CalendarCubit calendarCubit;
   final ReminderItem? initialItem;
 
@@ -25,29 +26,9 @@ class AddReminderView extends StatefulWidget {
   });
 
   @override
-  State<AddReminderView> createState() => _AddReminderViewState();
-}
-
-class _AddReminderViewState extends State<AddReminderView> {
-  late final AddReminderCubit _cubit = AddReminderCubit(
-    initialItem: widget.initialItem,
-  );
-
-  // Built ONCE. The keyboard changes the bottom padding on every frame while
-  // it opens; because this widget is the very same object each time, the
-  // whole form is not rebuilt on those frames, so the keyboard opens smoothly.
-  late final Widget _form = _ReminderForm(calendarCubit: widget.calendarCubit);
-
-  @override
-  void dispose() {
-    _cubit.close();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return BlocProvider.value(
-      value: _cubit,
+    return BlocProvider(
+      create: (_) => AddReminderCubit(initialItem: initialItem),
       child: Container(
         decoration: const BoxDecoration(
           color: AppColors.quaternary,
@@ -59,7 +40,9 @@ class _AddReminderViewState extends State<AddReminderView> {
           right: 18,
           top: 20,
         ),
-        child: SingleChildScrollView(child: _form),
+        child: SingleChildScrollView(
+          child: _ReminderForm(calendarCubit: calendarCubit),
+        ),
       ),
     );
   }
@@ -106,44 +89,7 @@ class _ReminderForm extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Header
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    CustomText(
-                      text: state.isEditing ? 'Edit Reminder' : 'App Reminder',
-                      size: 22,
-                      weight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
-                    const Gap(4),
-                    const CustomText(
-                      text: 'Schedule alerts for upcoming premiers',
-                      size: 13,
-                      color: AppColors.subtleText,
-                    ),
-                  ],
-                ),
-                InkWell(
-                  onTap: () => Navigator.of(context).pop(),
-                  borderRadius: BorderRadius.circular(20),
-                  child: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF1B2A25),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Symbols.close,
-                      color: AppColors.mutedText,
-                      size: 20,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+            ReminderFormHeader(isEditing: state.isEditing),
             const Gap(20),
             const Divider(color: AppColors.border),
             const Gap(16),
@@ -188,7 +134,7 @@ class _ReminderForm extends StatelessWidget {
               color: Colors.white,
             ),
             const Gap(10),
-            const _SearchSection(),
+            const ReminderSearchSection(),
             const Gap(20),
 
             // Reminder Title
@@ -347,6 +293,8 @@ class _ReminderForm extends StatelessWidget {
                       if (!context.mounted) return;
 
                       if (success) {
+                        await Future.delayed(const Duration(milliseconds: 500));
+                        if (!context.mounted) return;
                         Navigator.of(context).pop();
                       }
                     },
@@ -369,168 +317,6 @@ class _ReminderForm extends StatelessWidget {
               ),
             ),
             const Gap(12),
-          ],
-        );
-      },
-    );
-  }
-}
-
-/// Search box + the list of suggestions. It has its own BlocBuilder, so only
-/// this part rebuilds while typing. Behaves like the other searches in the
-/// app (loading right away, results after [searchDelay]), but it only looks
-/// inside the selected type (Movie or Tv Show).
-class _SearchSection extends StatefulWidget {
-  const _SearchSection();
-
-  @override
-  State<_SearchSection> createState() => _SearchSectionState();
-}
-
-class _SearchSectionState extends State<_SearchSection> {
-  final TextEditingController _controller = TextEditingController();
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final cubit = context.read<AddReminderCubit>();
-
-    return BlocBuilder<AddReminderCubit, AddReminderState>(
-      buildWhen: (previous, current) =>
-          previous.type != current.type ||
-          previous.isSearching != current.isSearching ||
-          previous.searchResults != current.searchResults ||
-          previous.selectedMedia != current.selectedMedia,
-      builder: (context, state) {
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              decoration: BoxDecoration(
-                color: const Color(0xFF13221C),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFF23352E)),
-              ),
-              child: Row(
-                children: [
-                  const Icon(
-                    Symbols.search,
-                    color: AppColors.subtleText,
-                    size: 20,
-                  ),
-                  const Gap(10),
-                  Expanded(
-                    child: TextField(
-                      controller: _controller,
-                      onChanged: cubit.onSearchChanged,
-                      onSubmitted: cubit.search,
-                      textInputAction: TextInputAction.search,
-                      style: const TextStyle(color: Colors.white, fontSize: 14),
-                      decoration: InputDecoration(
-                        hintText: state.type == SearchType.movies
-                            ? 'Search movies...'
-                            : 'Search TV shows...',
-                        hintStyle: const TextStyle(
-                          color: Color(0xFF5C6C66),
-                          fontSize: 14,
-                        ),
-                        border: InputBorder.none,
-                      ),
-                    ),
-                  ),
-                  if (state.isSearching)
-                    const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            const Gap(10),
-
-            if (state.selectedMedia != null)
-              SelectedMediaCard(media: state.selectedMedia!)
-            else if (state.searchResults.isNotEmpty)
-              Container(
-                constraints: const BoxConstraints(maxHeight: 180),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF13221C),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFF23352E)),
-                ),
-                child: ListView.separated(
-                  shrinkWrap: true,
-                  itemCount: state.searchResults.length,
-                  separatorBuilder: (context, index) =>
-                      const Divider(color: AppColors.border, height: 1),
-                  itemBuilder: (context, index) {
-                    final item = state.searchResults[index];
-                    return Material(
-                      color: Colors.transparent,
-                      child: ListTile(
-                        dense: true,
-                        leading: ClipRRect(
-                          borderRadius: BorderRadius.circular(6),
-                          child: item.image != null
-                              ? Image.network(
-                                  item.image!,
-                                  width: 32,
-                                  height: 48,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (context, error, stackTrace) =>
-                                      Container(
-                                        width: 32,
-                                        height: 48,
-                                        color: const Color(0xFF1B2825),
-                                        child: const Icon(
-                                          Symbols.movie,
-                                          size: 18,
-                                          color: AppColors.primary,
-                                        ),
-                                      ),
-                                )
-                              : Container(
-                                  width: 32,
-                                  height: 48,
-                                  color: const Color(0xFF1B2825),
-                                  child: const Icon(
-                                    Symbols.movie,
-                                    size: 18,
-                                    color: AppColors.primary,
-                                  ),
-                                ),
-                        ),
-                        title: Text(
-                          item.title,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 13,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        subtitle: Text(
-                          item.year != null ? '${item.year}' : item.type,
-                          style: const TextStyle(
-                            color: AppColors.subtleText,
-                            fontSize: 11,
-                          ),
-                        ),
-                        onTap: () => cubit.selectMedia(item),
-                      ),
-                    );
-                  },
-                ),
-              ),
           ],
         );
       },

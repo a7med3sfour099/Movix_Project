@@ -12,6 +12,7 @@ import 'add_reminder_state.dart';
 class AddReminderCubit extends Cubit<AddReminderState> {
   final ReminderItem? initialItem;
   final TextEditingController titleController = TextEditingController();
+  final TextEditingController searchController = TextEditingController();
 
   AddReminderCubit({this.initialItem}) : super(const AddReminderState()) {
     if (initialItem != null) {
@@ -58,12 +59,14 @@ class AddReminderCubit extends Cubit<AddReminderState> {
     if (state.type != type) {
       _debounce?.cancel();
       _requestId++;
+      searchController.clear();
       emit(
         state.copyWith(
           type: type,
           clearSelectedMedia: true,
           searchResults: const [],
           isSearching: false,
+          searchQuery: '',
         ),
       );
       // Movies / TV Shows is the only difference from the main search:
@@ -242,16 +245,14 @@ class AddReminderCubit extends Cubit<AddReminderState> {
         emit(
           state.copyWith(error: 'Failed to save reminder. Please try again.'),
         );
+        emit(state.copyWith(isSaving: false));
         return false;
       }
       return true;
     } catch (_) {
       emit(state.copyWith(error: 'Failed to save reminder. Please try again.'));
+      emit(state.copyWith(isSaving: false));
       return false;
-    } finally {
-      if (!isClosed) {
-        emit(state.copyWith(isSaving: false));
-      }
     }
   }
 
@@ -259,6 +260,7 @@ class AddReminderCubit extends Cubit<AddReminderState> {
   Future<void> close() {
     _debounce?.cancel();
     titleController.dispose();
+    searchController.dispose();
     return super.close();
   }
 }
