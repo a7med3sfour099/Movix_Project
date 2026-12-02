@@ -119,7 +119,7 @@ class MediaGridCubit extends Cubit<MediaGridState> {
         first is MediaGridLoaded &&
         first.hasMore &&
         _page < _maxFillPages;
-    if (showLoading) emit((first as MediaGridLoaded).copyWith(searching: true));
+    if (showLoading) emit((first).copyWith(searching: true));
     try {
       while (!isClosed && (_query.isNotEmpty || _sort != GridSort.original)) {
         final current = state;

@@ -8,6 +8,8 @@ class ReminderItem {
   final DateTime date;
   final String repeat; // 'none', 'daily', 'weekly'
   final bool isEnabled;
+  final int? mediaId;
+  final String? mediaType;
 
   const ReminderItem({
     required this.id,
@@ -19,6 +21,8 @@ class ReminderItem {
     required this.date,
     this.repeat = 'none',
     this.isEnabled = true,
+    this.mediaId,
+    this.mediaType,
   });
 
   ReminderItem copyWith({
@@ -31,6 +35,8 @@ class ReminderItem {
     DateTime? date,
     String? repeat,
     bool? isEnabled,
+    int? mediaId,
+    String? mediaType,
   }) {
     return ReminderItem(
       id: id ?? this.id,
@@ -42,6 +48,8 @@ class ReminderItem {
       date: date ?? this.date,
       repeat: repeat ?? this.repeat,
       isEnabled: isEnabled ?? this.isEnabled,
+      mediaId: mediaId ?? this.mediaId,
+      mediaType: mediaType ?? this.mediaType,
     );
   }
 }

@@ -18,7 +18,7 @@ class ProfileDatabase {
 
     return await openDatabase(
       dbPath,
-      version: 8,
+      version: 9,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE profile (
@@ -55,7 +55,9 @@ class ProfileDatabase {
             poster_url TEXT,
             date TEXT NOT NULL,
             repeat TEXT NOT NULL DEFAULT 'none',
-            is_enabled INTEGER NOT NULL
+            is_enabled INTEGER NOT NULL,
+            media_id INTEGER,
+            media_type TEXT
           )
         ''');
       },
@@ -127,6 +129,27 @@ class ProfileDatabase {
               "UPDATE $table SET rating = "
               "CAST(ROUND(CAST(rating AS REAL) / 2.0, 1) AS TEXT) "
               "WHERE rating GLOB '[0-9]*'",
+            );
+          }
+        }
+        if (oldVersion < 9) {
+          final columns = await db.rawQuery(
+            'PRAGMA table_info(reminders)',
+          );
+
+          final columnNames = columns
+              .map((column) => column['name'] as String)
+              .toSet();
+
+          if (!columnNames.contains('media_id')) {
+            await db.execute(
+              'ALTER TABLE reminders ADD COLUMN media_id INTEGER',
+            );
+          }
+
+          if (!columnNames.contains('media_type')) {
+            await db.execute(
+              'ALTER TABLE reminders ADD COLUMN media_type TEXT',
             );
           }
         }
@@ -288,6 +311,8 @@ class ProfileDatabase {
         date: DateTime.parse(row['date'] as String),
         repeat: row['repeat'] as String? ?? 'none',
         isEnabled: (row['is_enabled'] as int? ?? 1) == 1,
+        mediaId: row['media_id'] as int?,
+        mediaType: row['media_type'] as String?,
       );
     }).toList();
   }
@@ -312,6 +337,8 @@ class ProfileDatabase {
           'date': item.date.toIso8601String(),
           'repeat': item.repeat,
           'is_enabled': item.isEnabled ? 1 : 0,
+          'media_id': item.mediaId,
+          'media_type': item.mediaType,
         });
       }
     });

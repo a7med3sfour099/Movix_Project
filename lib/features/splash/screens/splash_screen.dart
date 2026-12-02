@@ -4,8 +4,9 @@ import 'package:movixapp/core/constants/app_colors.dart';
 
 class SplashScreen extends StatefulWidget {
   final Widget next;
+  final VoidCallback? onFinished;
 
-  const SplashScreen({super.key, required this.next});
+  const SplashScreen({super.key, required this.next, this.onFinished});
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -16,7 +17,13 @@ class _SplashScreenState extends State<SplashScreen> {
 
   void _onLoaded(LottieComposition composition) {
     Future.delayed(composition.duration, () {
-      if (mounted) setState(() => _finished = true);
+      if (!mounted) return;
+      setState(() => _finished = true);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        widget.onFinished?.call();
+      }
+      });
     });
   }
 

@@ -215,6 +215,9 @@ class AddReminderCubit extends Cubit<AddReminderState> {
           : 'PM';
       final timeStr = '$hour:$minuteStr $periodStr';
 
+      final selectedType = state.type == SearchType.movies ? 'movie' : 'tv';
+      final isSameMediaType = initialItem?.mediaType == selectedType;
+
       final reminder = ReminderItem(
         id: initialItem?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
         category: category,
@@ -227,6 +230,8 @@ class AddReminderCubit extends Cubit<AddReminderState> {
         date: date,
         repeat: state.repeat,
         isEnabled: initialItem?.isEnabled ?? true,
+        mediaId: media?.id ?? (isSameMediaType ? initialItem?.mediaId : null),
+        mediaType: media?.type ?? (isSameMediaType ? initialItem?.mediaType : null),
       );
 
       final bool success = state.isEditing

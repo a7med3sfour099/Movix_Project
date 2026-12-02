@@ -1,6 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:movixapp/core/routes/nav_key.dart';
+import 'dart:convert';
+import 'package:movixapp/features/details/views/media_details_view.dart';
 
 class AppNavigationService {
   AppNavigationService._();
@@ -12,6 +14,56 @@ class AppNavigationService {
   String? _pendingOobCode;
   String? _lastHandledOobCode;
   bool _isVerifying = false;
+
+  Map<String, dynamic>? _pendingMedia;
+
+  void handleNotificationPayload(String? payload) {
+    if (payload == null || payload.isEmpty) return;
+
+    try {
+      final data = jsonDecode(payload);
+
+      if (data is! Map<String, dynamic>) return;
+
+      final mediaId = data['mediaId'];
+      final mediaType = data['mediaType'];
+
+      if (mediaId is! int || (mediaType != 'movie' && mediaType != 'tv')) {
+        return;
+      }
+
+      _pendingMedia = {'mediaId': mediaId, 'mediaType': mediaType};
+
+      handlePendingNotificationNavigation();
+    } catch (e) {
+      debugPrint('Invalid notification payload: $e');
+    }
+  }
+
+  void handlePendingNotificationNavigation() {
+    final media = _pendingMedia;
+    if (media == null) return;
+
+    final user = FirebaseAuth.instance.currentUser;
+
+    if (user == null || (!user.isAnonymous && !user.emailVerified)) {
+      return;
+    }
+
+    final navigator = navigatorKey.currentState;
+    if (navigator == null) return;
+
+    _pendingMedia = null;
+
+    navigator.push(
+      MaterialPageRoute(
+        builder: (_) => MediaDetailsView(
+          id: media['mediaId'] as int,
+          type: media['mediaType'] as String,
+        ),
+      ),
+    );
+  }
 
   Future<void> handlePasswordResetLink(String oobCode) async {
     final navigator = navigatorKey.currentState;

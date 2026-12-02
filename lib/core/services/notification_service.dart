@@ -8,6 +8,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
+import 'dart:convert';
+import 'package:movixapp/core/services/app_navigation_service.dart';
 
 class NotificationService {
   NotificationService._();
@@ -49,7 +51,23 @@ class NotificationService {
       iOS: DarwinInitializationSettings(),
     );
 
-    await _notifications.initialize(settings: initializationSettings);
+    await _notifications.initialize(
+      settings: initializationSettings,
+      onDidReceiveNotificationResponse: (response) {
+        AppNavigationService.instance.handleNotificationPayload(
+          response.payload,
+        );
+      },
+    );
+
+    final launchDetails = await _notifications
+        .getNotificationAppLaunchDetails();
+
+    if (launchDetails?.didNotificationLaunchApp == true) {
+      AppNavigationService.instance.handleNotificationPayload(
+        launchDetails?.notificationResponse?.payload,
+      );
+    }
 
     _isInitialized = true;
   }
@@ -143,6 +161,8 @@ class NotificationService {
     required DateTime date,
     String repeat = 'none',
     String posterUrl = '',
+    int? mediaId,
+    String? mediaType,
   }) async {
     if (!await areNotificationsEnabled()) return;
     await initialize();
@@ -201,6 +221,11 @@ class NotificationService {
 
     if (!await areNotificationsEnabled()) return;
 
+    final payload =
+        mediaId != null && (mediaType == 'movie' || mediaType == 'tv')
+        ? jsonEncode({'mediaId': mediaId, 'mediaType': mediaType})
+        : null;
+
     await _notifications.zonedSchedule(
       id: notificationId,
       title: title,
@@ -209,7 +234,7 @@ class NotificationService {
       notificationDetails: notificationDetails,
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       matchDateTimeComponents: matchDateTimeComponents,
-      payload: id,
+      payload: payload,
     );
   }
 

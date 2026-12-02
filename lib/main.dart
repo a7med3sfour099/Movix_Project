@@ -24,9 +24,9 @@ import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:movixapp/features/Errors/offline_error_view.dart';
 import 'package:movixapp/core/network/internet_cubit.dart';
 import 'package:movixapp/features/splash/screens/splash_screen.dart';
+import 'package:movixapp/core/services/notification_service.dart';
 
 final AppLinkService appLinkService = AppLinkService();
-
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -35,6 +35,7 @@ void main() async {
     DeviceOrientation.portraitDown,
   ]);
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await NotificationService.instance.initialize();
   await appLinkService.init(
     onPasswordResetLink: AppNavigationService.instance.handlePasswordResetLink,
   );
@@ -87,6 +88,9 @@ class MyApp extends StatelessWidget {
               );
             },
             home: SplashScreen(
+              onFinished: AppNavigationService
+                  .instance
+                  .handlePendingNotificationNavigation,
               next: StreamBuilder<User?>(
                 stream: FirebaseAuth.instance.authStateChanges(),
                 builder: (context, snapshot) {
