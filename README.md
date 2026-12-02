@@ -1,8 +1,6 @@
 <div align="center">
 
-<img src="assets/images/logo.png" alt="MOVIX logo" width="110" />
-
-# MOVIX
+<img src="docs/movix-logo.jpg" alt="MOVIX" width="520" />
 
 **Discover Movies. Explore Stories. Organize Your Collection.**
 
