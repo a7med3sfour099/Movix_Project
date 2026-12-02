@@ -8,6 +8,7 @@ import 'package:movixapp/core/services/genres_service.dart';
 import 'package:movixapp/features/home/cubit/catalog_filter_cubit.dart';
 import 'package:movixapp/features/home/cubit/catalog_filter_state.dart';
 import 'package:movixapp/features/home/cubit/media_grid_cubit.dart';
+import 'package:movixapp/features/home/cubit/media_grid_state.dart';
 import 'package:movixapp/Widgets/custom_back_button.dart';
 import 'package:movixapp/features/movies/widgets/media_grid_view.dart';
 
@@ -346,7 +347,15 @@ class _CatalogView extends StatelessWidget {
 
   void _reloadGrid(BuildContext context) {
     if (context.mounted) {
-      context.read<MediaGridCubit>().load();
+      final filter = context.read<CatalogFilterCubit>().state;
+      final grid = context.read<MediaGridCubit>();
+      // Top rated = the Most popular titles, ordered by stars (high to low)
+      grid.setSort(
+        filter.sort == CatalogSort.topRated
+            ? GridSort.topRated
+            : GridSort.original,
+      );
+      grid.load();
     }
   }
 

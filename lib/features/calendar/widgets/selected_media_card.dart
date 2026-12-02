@@ -1,3 +1,4 @@
+import 'package:movixapp/core/rating_calc.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -48,7 +49,7 @@ class SelectedMediaCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
-                      media.rating.toStringAsFixed(1),
+                      toFiveScale(media.rating).toStringAsFixed(1),
                       style: const TextStyle(
                         color: AppColors.primary,
                         fontSize: 10,

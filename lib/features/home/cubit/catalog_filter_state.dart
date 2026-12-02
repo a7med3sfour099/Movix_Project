@@ -1,7 +1,7 @@
 enum CatalogSort { popular, topRated, newest }
 
 class CatalogFilterState {
-  /// The genres picked in the sheet (empty = all genres).
+  // The genres picked in the sheet (empty = all genres)
   final Set<int> genreIds;
   final CatalogSort sort;
 
@@ -30,7 +30,10 @@ class CatalogFilterState {
     final dateField = isMovie ? 'primary_release_date' : 'first_air_date';
     final sortBy = switch (sort) {
       CatalogSort.popular => 'popularity.desc',
-      CatalogSort.topRated => 'vote_average.desc',
+      // Top rated asks for the SAME titles as Most popular (no minimum votes).
+      // The grid then orders them by stars, highest to lowest
+      // (see MediaGridCubit.setSort and _reloadGrid in catalog_view.dart).
+      CatalogSort.topRated => 'popularity.desc',
       CatalogSort.newest => '$dateField.desc',
     };
     return {
@@ -39,7 +42,6 @@ class CatalogFilterState {
       // if Arabic is on, ask TMDB only for titles whose original language is Arabic
       if (arabicOnly) 'with_original_language': 'ar',
       'sort_by': sortBy,
-      if (sort == CatalogSort.topRated) 'vote_count.gte': 300,
       if (sort == CatalogSort.newest) '$dateField.lte': today,
       if (sort == CatalogSort.newest) 'vote_count.gte': 10,
     };

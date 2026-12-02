@@ -20,6 +20,13 @@ class MediaGridCubit extends Cubit<MediaGridState> {
 
   GridSort get sort => _sort;
 
+  // What the API said about more pages (hasMore is false once a sort has
+  // looked at its first pages, even if the API has more).
+  bool _apiHasMore = false;
+
+  bool get _sortLimitReached =>
+      _sort != GridSort.original && _page >= _maxFillPages;
+
   /// When searching or sorting, pages are loaded for the user up to this many.
   static const _maxFillPages = 10;
 
@@ -33,6 +40,7 @@ class MediaGridCubit extends Cubit<MediaGridState> {
     if (id != _requestId || isClosed) return;
     switch (result) {
       case Success(:final data):
+        _apiHasMore = data.hasMore;
         emit(MediaGridLoaded(
           items: data.items,
           hasMore: data.hasMore,
@@ -60,9 +68,11 @@ class MediaGridCubit extends Cubit<MediaGridState> {
     switch (result) {
       case Success(:final data):
         _page++;
+        _apiHasMore = data.hasMore;
         emit(latest.copyWith(
           items: _merge(latest.items, data.items),
-          hasMore: data.hasMore,
+          // A sort only looks at the first 200 titles (10 pages)
+          hasMore: _apiHasMore && !_sortLimitReached,
           loadingMore: false,
         ));
       case Failure():
@@ -88,7 +98,12 @@ class MediaGridCubit extends Cubit<MediaGridState> {
   void setSort(GridSort sort) {
     _sort = sort;
     final current = state;
-    if (current is MediaGridLoaded) emit(current.copyWith(sort: sort));
+    if (current is MediaGridLoaded) {
+      emit(current.copyWith(
+        sort: sort,
+        hasMore: _apiHasMore && !_sortLimitReached,
+      ));
+    }
     _fillIfNeeded();
   }
 
@@ -97,6 +112,14 @@ class MediaGridCubit extends Cubit<MediaGridState> {
   Future<void> _fillIfNeeded() async {
     if (_filling) return;
     _filling = true;
+    // While a sort loads its pages, show the loading circle instead of a
+    // list that keeps changing order, then show the finished sorted list.
+    final first = state;
+    final showLoading = _sort != GridSort.original &&
+        first is MediaGridLoaded &&
+        first.hasMore &&
+        _page < _maxFillPages;
+    if (showLoading) emit((first as MediaGridLoaded).copyWith(searching: true));
     try {
       while (!isClosed && (_query.isNotEmpty || _sort != GridSort.original)) {
         final current = state;
@@ -114,6 +137,10 @@ class MediaGridCubit extends Cubit<MediaGridState> {
       }
     } finally {
       _filling = false;
+      final now = state;
+      if (showLoading && now is MediaGridLoaded && now.searching) {
+        emit(now.copyWith(searching: false));
+      }
     }
   }
 

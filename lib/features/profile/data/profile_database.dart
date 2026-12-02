@@ -18,7 +18,7 @@ class ProfileDatabase {
 
     return await openDatabase(
       dbPath,
-      version: 7,
+      version: 8,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE profile (
@@ -118,6 +118,17 @@ class ProfileDatabase {
         // the ratings table was missing, so Rate Now did nothing
         if (oldVersion < 7) {
           await RatingDatabase.createTable(db);
+        }
+        // Ratings are shown from 0 to 5 now. Items saved before this
+        // update still hold the old 0 to 10 number, so halve it once.
+        if (oldVersion < 8) {
+          for (final table in ['library', 'watched']) {
+            await db.execute(
+              "UPDATE $table SET rating = "
+              "CAST(ROUND(CAST(rating AS REAL) / 2.0, 1) AS TEXT) "
+              "WHERE rating GLOB '[0-9]*'",
+            );
+          }
         }
       },
     );

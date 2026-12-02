@@ -1,3 +1,4 @@
+import 'package:movixapp/core/rating_calc.dart';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:movixapp/features/search/data/search_api.dart';
@@ -410,7 +411,7 @@ class _FilterSheetState extends State<_FilterSheet> {
       children: [
         _sectionTitle(
           'Rating',
-          trailing: value == 0 ? 'Any' : '${value.toStringAsFixed(1)}+',
+          trailing: value == 0 ? 'Any' : '${toFiveScale(value).toStringAsFixed(1)}+',
         ),
         SliderTheme(
           data: SliderTheme.of(context).copyWith(
@@ -421,12 +422,13 @@ class _FilterSheetState extends State<_FilterSheet> {
             trackHeight: 4,
           ),
           child: Slider(
-            value: value,
+            // The slider shows 0 to 5, the filter keeps TMDB's 0 to 10.
+            value: toFiveScale(value),
             min: 0,
-            max: 10,
-            divisions: 20,
+            max: 5,
+            divisions: 10,
             onChanged: (v) =>
-                setState(() => _draft = _draft.copyWith(minRating: v)),
+                setState(() => _draft = _draft.copyWith(minRating: v * 2)),
           ),
         ),
         const Padding(
@@ -435,10 +437,11 @@ class _FilterSheetState extends State<_FilterSheet> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text('0', style: TextStyle(color: _mutedColor, fontSize: 11)),
-              Text('2.5', style: TextStyle(color: _mutedColor, fontSize: 11)),
+              Text('1', style: TextStyle(color: _mutedColor, fontSize: 11)),
+              Text('2', style: TextStyle(color: _mutedColor, fontSize: 11)),
+              Text('3', style: TextStyle(color: _mutedColor, fontSize: 11)),
+              Text('4', style: TextStyle(color: _mutedColor, fontSize: 11)),
               Text('5', style: TextStyle(color: _mutedColor, fontSize: 11)),
-              Text('7.5', style: TextStyle(color: _mutedColor, fontSize: 11)),
-              Text('10', style: TextStyle(color: _mutedColor, fontSize: 11)),
             ],
           ),
         ),
