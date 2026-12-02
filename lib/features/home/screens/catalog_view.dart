@@ -29,7 +29,7 @@ class CatalogView extends StatelessWidget {
         ),
         BlocProvider(
           create: (context) => MediaGridCubit(
-            (page) {
+                (page) {
               final filter = context.read<CatalogFilterCubit>().state;
               return repo.getPage(
                 '/discover/$type',
@@ -105,11 +105,11 @@ class _CatalogView extends StatelessWidget {
             final picked = filter.genreIds;
             final genreLabel = picked.isEmpty
                 ? (typedGenres.isEmpty
-                    ? 'All Genres'
-                    : 'All Genres (${typedGenres.length})')
+                ? 'All Genres'
+                : 'All Genres (${typedGenres.length})')
                 : picked.length == 1
-                    ? typedGenres[picked.first] ?? 'Genre'
-                    : '${picked.length} Genres';
+                ? typedGenres[picked.first] ?? 'Genre'
+                : '${picked.length} Genres';
 
             // scrollable
             return SingleChildScrollView(
@@ -151,14 +151,14 @@ class _CatalogView extends StatelessWidget {
   }
 
   Widget _chip(
-    String label, {
-    required bool selected,
-    required VoidCallback onTap,
-    IconData? icon,
-    bool highlighted = false,
-  }) {
+      String label, {
+        required bool selected,
+        required VoidCallback onTap,
+        IconData? icon,
+        bool highlighted = false,
+      }) {
     final textColor =
-        selected ? AppColors.darkSurface : AppColors.disabledText;
+    selected ? AppColors.darkSurface : AppColors.disabledText;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(20),
@@ -194,8 +194,6 @@ class _CatalogView extends StatelessWidget {
 
   void _openGenreSheet(BuildContext context, Map<int, String> genres) {
     final filterCubit = context.read<CatalogFilterCubit>();
-    // The picks stay a draft until the user taps Apply.
-    final draft = Set<int>.of(filterCubit.state.genreIds);
 
     showModalBottomSheet<void>(
       context: context,
@@ -205,78 +203,81 @@ class _CatalogView extends StatelessWidget {
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (sheetContext) {
-        return StatefulBuilder(
-          builder: (_, setSheetState) {
-            return SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _sheetTitle('Genres'),
-                    const SizedBox(height: 12),
-                    Flexible(
-                      child: SingleChildScrollView(
-                        child: Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            _genreChoice(
-                              'All',
-                              selected: draft.isEmpty,
-                              onTap: () => setSheetState(draft.clear),
-                            ),
-                            for (final g in genres.entries)
+        // The picks stay a draft until the user taps Apply.
+        return BlocProvider(
+          create: (_) => _GenreDraftCubit(filterCubit.state.genreIds),
+          child: BlocBuilder<_GenreDraftCubit, Set<int>>(
+            builder: (draftContext, draft) {
+              final draftCubit = draftContext.read<_GenreDraftCubit>();
+              return SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _sheetTitle('Genres'),
+                      const SizedBox(height: 12),
+                      Flexible(
+                        child: SingleChildScrollView(
+                          child: Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
                               _genreChoice(
-                                g.value,
-                                selected: draft.contains(g.key),
-                                onTap: () => setSheetState(() {
-                                  if (!draft.remove(g.key)) draft.add(g.key);
-                                }),
+                                'All',
+                                selected: draft.isEmpty,
+                                onTap: draftCubit.clear,
                               ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: () {
-                          Navigator.pop(sheetContext);
-                          filterCubit.applyGenres(draft);
-                          _reloadGrid(context);
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: AppColors.background,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
+                              for (final g in genres.entries)
+                                _genreChoice(
+                                  g.value,
+                                  selected: draft.contains(g.key),
+                                  onTap: () => draftCubit.toggle(g.key),
+                                ),
+                            ],
                           ),
                         ),
-                        child: const Text(
-                          'Apply',
-                          style: TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                      const SizedBox(height: 16),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: () {
+                            Navigator.pop(sheetContext);
+                            filterCubit.applyGenres(draft);
+                            _reloadGrid(context);
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: AppColors.background,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                          child: const Text(
+                            'Apply',
+                            style: TextStyle(fontWeight: FontWeight.w800),
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         );
       },
     );
   }
 
   Widget _genreChoice(
-    String name, {
-    required bool selected,
-    required VoidCallback onTap,
-  }) {
+      String name, {
+        required bool selected,
+        required VoidCallback onTap,
+      }) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(20),
@@ -360,11 +361,24 @@ class _CatalogView extends StatelessWidget {
   }
 
   Widget _sheetTitle(String text) => Text(
-        text,
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 16,
-          fontWeight: FontWeight.w800,
-        ),
-      );
+    text,
+    style: const TextStyle(
+      color: Colors.white,
+      fontSize: 16,
+      fontWeight: FontWeight.w800,
+    ),
+  );
+}
+
+// The genres picked in the sheet, before the user taps Apply.
+class _GenreDraftCubit extends Cubit<Set<int>> {
+  _GenreDraftCubit(Set<int> start) : super(Set<int>.of(start));
+
+  void toggle(int id) {
+    final next = Set<int>.of(state);
+    if (!next.remove(id)) next.add(id);
+    emit(next);
+  }
+
+  void clear() => emit(<int>{});
 }
