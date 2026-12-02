@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -15,7 +13,7 @@ import 'package:movixapp/core/constants/app_colors.dart';
 /// Used for: Popular Movies, Popular TV Shows, Top Movies, Top TV Shows,
 /// Trending, Discover, Now Playing ("See More" from the home sections).
 /// Has a search bar (by title) and a Sort button that work on the list.
-class MediaListScreen extends StatefulWidget {
+class MediaListScreen extends StatelessWidget {
   final String title;
   final String path;
   final String type;
@@ -33,55 +31,8 @@ class MediaListScreen extends StatefulWidget {
     this.upcoming = false,
   });
 
-  @override
-  State<MediaListScreen> createState() => _MediaListScreenState();
-}
-
-class _MediaListScreenState extends State<MediaListScreen> {
-  late final MediaGridCubit _cubit;
-  final _controller = TextEditingController();
-  Timer? _debounce;
-
-  @override
-  void initState() {
-    super.initState();
-    final repo = MediaRepository.instance;
-    _cubit = MediaGridCubit(
-      (page) => widget.upcoming
-          ? repo.getUpcomingPage(page)
-          : repo.getPage(
-              widget.path,
-              widget.type,
-              page: page,
-              params: widget.params,
-            ),
-    )..load();
-  }
-
-  @override
-  void dispose() {
-    _debounce?.cancel();
-    _controller.dispose();
-    _cubit.close();
-    super.dispose();
-  }
-
-  // Wait until the user stops typing before searching the list.
-  void _onChanged(String text) {
-    _debounce?.cancel();
-    if (text.trim().isNotEmpty) _cubit.showSearching();
-    // An empty box has nothing to wait for, so it is applied at once.
-    final delay = text.trim().isEmpty ? Duration.zero : searchDelay;
-    _debounce = Timer(delay, () => _cubit.setQuery(text));
-  }
-
-  // The keyboard search button searches right away.
-  void _onSubmitted(String text) {
-    _debounce?.cancel();
-    _cubit.setQuery(text);
-  }
-
-  void _openSort() {
+  void _openSort(BuildContext context) {
+    final cubit = context.read<MediaGridCubit>();
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: AppColors.quaternary,
@@ -112,12 +63,12 @@ class _MediaListScreenState extends State<MediaListScreen> {
                       option.label,
                       style: const TextStyle(color: Colors.white),
                     ),
-                    trailing: _cubit.sort == option
+                    trailing: cubit.sort == option
                         ? const Icon(Symbols.check, color: AppColors.primary)
                         : null,
                     onTap: () {
                       Navigator.pop(sheetContext);
-                      _cubit.setSort(option);
+                      cubit.setSort(option);
                     },
                   ),
               ],
@@ -130,66 +81,86 @@ class _MediaListScreenState extends State<MediaListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider.value(
-      value: _cubit,
-      child: Scaffold(
-        backgroundColor: AppColors.darkSurface,
-        bottomNavigationBar: const BottomBar(),
-        body: SafeArea(
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                child: Row(
-                  children: [
-                    const CustomBackButton(),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        widget.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
+    final repo = MediaRepository.instance;
+    return BlocProvider(
+      create: (_) => MediaGridCubit(
+        (page) => upcoming
+            ? repo.getUpcomingPage(page)
+            : repo.getPage(path, type, page: page, params: params),
+      )..load(),
+      child: Builder(
+        builder: (context) => Scaffold(
+          backgroundColor: AppColors.darkSurface,
+          bottomNavigationBar: const BottomBar(),
+          body: SafeArea(
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                  child: Row(
+                    children: [
+                      const CustomBackButton(),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: CustomSearchBar(
-                        controller: _controller,
-                        hint: 'Search in ${widget.title}',
-                        onChanged: _onChanged,
-                        onSubmitted: _onSubmitted,
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: CustomSearchBar(
+                          controller: context
+                              .read<MediaGridCubit>()
+                              .searchController,
+                          hint: 'Search in $title',
+                          onChanged: (text) =>
+                              context.read<MediaGridCubit>().debounceQuery(
+                                text,
+                                text.trim().isEmpty
+                                    ? Duration.zero
+                                    : searchDelay,
+                              ),
+                          onSubmitted: (text) =>
+                              context.read<MediaGridCubit>().submitQuery(text),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    BlocBuilder<MediaGridCubit, MediaGridState>(
-                      builder: (context, state) =>
-                          _sortButton(highlighted: _cubit.sort != GridSort.original),
-                    ),
-                  ],
+                      const SizedBox(width: 10),
+                      BlocBuilder<MediaGridCubit, MediaGridState>(
+                        builder: (context, _) => _sortButton(
+                          context,
+                          highlighted:
+                              context.read<MediaGridCubit>().sort !=
+                              GridSort.original,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              Expanded(child: MediaGridView(upcoming: widget.upcoming)),
-            ],
+                Expanded(child: MediaGridView(upcoming: upcoming)),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _sortButton({required bool highlighted}) {
+  Widget _sortButton(BuildContext context, {required bool highlighted}) {
     return InkWell(
-      onTap: _openSort,
+      onTap: () => _openSort(context),
       borderRadius: BorderRadius.circular(14),
       child: Container(
         width: 48,

@@ -9,11 +9,13 @@ import 'package:movixapp/features/home/data/media_item.dart';
 import 'package:movixapp/features/home/widgets/home_tabs.dart';
 import 'package:movixapp/features/library/cubit/library_cubit.dart';
 import 'package:movixapp/features/library/cubit/library_state.dart';
+import 'package:movixapp/features/library/cubit/library_view_cubit.dart';
+import 'package:movixapp/features/library/cubit/library_view_state.dart';
 import 'package:movixapp/features/library/data/library_filter.dart';
 import 'package:movixapp/features/library/widgets/library_card_widget.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 
-class LibraryView extends StatefulWidget {
+class LibraryView extends StatelessWidget {
   /// Which tab to open first (e.g. from a Profile card).
   /// null = open the tab that was selected last time.
   final LibraryTab? initialTab;
@@ -28,73 +30,41 @@ class LibraryView extends StatefulWidget {
   });
 
   @override
-  State<LibraryView> createState() => _LibraryViewState();
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (context) => LibraryViewCubit(
+        library: context.read<LibraryCubit>(),
+        initialTab: initialTab,
+        initialFilter: initialFilter,
+      ),
+      child: const _LibraryViewBody(),
+    );
+  }
 }
 
-class _LibraryViewState extends State<LibraryView> {
-  late LibraryTab _tab;
-  // Each tab remembers its own Movies / TV filter (default: All).
-  // Leaving the Library and coming back starts again from All.
-  late final Map<LibraryTab, MediaFilter> _filters;
-
-  // The three tabs are pages you can swipe between (or tap).
-  late final PageController _pageController;
-
-  // True while a tap on a tab is animating the PageView, so the pages we
-  // pass on the way do not flicker the selected tab.
-  bool _animating = false;
+class _LibraryViewBody extends StatelessWidget {
+  const _LibraryViewBody();
 
   static const _tabs = LibraryTab.values;
 
-  @override
-  void initState() {
-    super.initState();
-    final saved = context.read<LibraryCubit>().state.selectedTab;
-    _tab = widget.initialTab ?? _tabs[saved.clamp(0, _tabs.length - 1).toInt()];
-    _filters = {for (final tab in _tabs) tab: MediaFilter.all};
-    // filter from Profile affects only its tab
-    _filters[_tab] = widget.initialFilter;
-    _pageController = PageController(initialPage: _tab.index);
-  }
+  MediaFilter _filterOf(LibraryViewState state, LibraryTab tab) =>
+      state.filters[tab] ?? MediaFilter.all;
 
-  @override
-  void dispose() {
-    _pageController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _goToTab(LibraryTab tab) async {
-    setState(() => _tab = tab);
-    context.read<LibraryCubit>().selectTab(tab.index);
-    if (!_pageController.hasClients) return;
-    _animating = true;
-    await _pageController.animateToPage(
-      tab.index,
-      duration: const Duration(milliseconds: 280),
-      curve: Curves.easeOut,
-    );
-    _animating = false;
-  }
-
-  MediaFilter _filterOf(LibraryTab tab) => _filters[tab] ?? MediaFilter.all;
-
-  List<MediaItem> _itemsFor(LibraryState state, LibraryTab tab) {
+  List<MediaItem> _itemsFor(
+    LibraryState state,
+    LibraryViewState viewState,
+    LibraryTab tab,
+  ) {
     final all = switch (tab) {
       // Newest added first
       LibraryTab.favorites => state.favorites.reversed,
       LibraryTab.watchlist => state.watchlist.reversed,
       LibraryTab.history => state.history,
     };
-    return all.where(_filterOf(tab).matches).toList();
+    return all.where(_filterOf(viewState, tab).matches).toList();
   }
 
-  void _snack(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
-  }
-
-  void _openDetails(MediaItem item) {
+  void _openDetails(BuildContext context, MediaItem item) {
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -103,8 +73,7 @@ class _LibraryViewState extends State<LibraryView> {
     );
   }
 
-  // The "are you sure" dialog is inside the cards, so this only removes.
-  void _remove(MediaItem item, LibraryTab tab) {
+  void _remove(BuildContext context, MediaItem item, LibraryTab tab) {
     final cubit = context.read<LibraryCubit>();
     switch (tab) {
       case LibraryTab.favorites:
@@ -116,6 +85,12 @@ class _LibraryViewState extends State<LibraryView> {
     }
   }
 
+  void _snack(BuildContext context, String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -123,52 +98,60 @@ class _LibraryViewState extends State<LibraryView> {
       bottomNavigationBar: const BottomBar(),
       body: SafeArea(
         child: BlocBuilder<LibraryCubit, LibraryState>(
-          builder: (context, state) {
-            return Column(
-              children: [
-                // Header
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                  child: Stack(
-                    alignment: Alignment.center,
+          builder: (context, libraryState) =>
+              BlocBuilder<LibraryViewCubit, LibraryViewState>(
+                builder: (context, viewState) {
+                  return Column(
                     children: [
-                      const Text(
-                        'Library',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 20,
-                          fontWeight: FontWeight.w700,
+                      // Header
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            const Text(
+                              'Library',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 20,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      // Tabs: Favorites | Watchlist | History
+                      UnderlineTabs(
+                        tabs: const ['Favorites', 'Watchlist', 'History'],
+                        counts: [
+                          libraryState.favorites.length,
+                          libraryState.watchlist.length,
+                          libraryState.history.length,
+                        ],
+                        selectedIndex: _tabs.indexOf(viewState.selectedTab),
+                        onTap: (index) => context
+                            .read<LibraryViewCubit>()
+                            .goToTab(_tabs[index]),
+                      ),
+                      // Swipe left / right to move between the 3 pages.
+                      Expanded(
+                        child: PageView(
+                          controller: context
+                              .read<LibraryViewCubit>()
+                              .pageController,
+                          onPageChanged: context
+                              .read<LibraryViewCubit>()
+                              .pageChanged,
+                          children: [
+                            for (final tab in _tabs)
+                              _page(context, libraryState, viewState, tab),
+                          ],
                         ),
                       ),
                     ],
-                  ),
-                ),
-                // Tabs: Favorites | Watchlist | History
-                UnderlineTabs(
-                  tabs: const ['Favorites', 'Watchlist', 'History'],
-                  counts: [
-                    state.favorites.length,
-                    state.watchlist.length,
-                    state.history.length,
-                  ],
-                  selectedIndex: _tabs.indexOf(_tab),
-                  onTap: (index) => _goToTab(_tabs[index]),
-                ),
-                // Swipe left / right to move between the 3 pages.
-                Expanded(
-                  child: PageView(
-                    controller: _pageController,
-                    onPageChanged: (index) {
-                      if (_animating) return;
-                      setState(() => _tab = _tabs[index]);
-                      context.read<LibraryCubit>().selectTab(index);
-                    },
-                    children: [for (final tab in _tabs) _page(state, tab)],
-                  ),
-                ),
-              ],
-            );
-          },
+                  );
+                },
+              ),
         ),
       ),
     );
@@ -176,23 +159,34 @@ class _LibraryViewState extends State<LibraryView> {
 
   /// Filter chips (All / Movies / TV Shows). They live INSIDE each page's
   /// scroll view, so they scroll away with the content.
-  Widget _filterBar(LibraryTab tab) {
+  Widget _filterBar(
+    BuildContext context,
+    LibraryViewState state,
+    LibraryTab tab,
+  ) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
       child: Align(
         alignment: Alignment.centerLeft,
         child: HomeTabs(
           tabs: [for (final f in MediaFilter.values) f.label],
-          selectedIndex: MediaFilter.values.indexOf(_filterOf(tab)),
-          onTap: (index) =>
-              setState(() => _filters[tab] = MediaFilter.values[index]),
+          selectedIndex: MediaFilter.values.indexOf(_filterOf(state, tab)),
+          onTap: (index) => context.read<LibraryViewCubit>().setFilter(
+            tab,
+            MediaFilter.values[index],
+          ),
         ),
       ),
     );
   }
 
-  Widget _page(LibraryState state, LibraryTab tab) {
-    final items = _itemsFor(state, tab);
+  Widget _page(
+    BuildContext context,
+    LibraryState libraryState,
+    LibraryViewState viewState,
+    LibraryTab tab,
+  ) {
+    final items = _itemsFor(libraryState, viewState, tab);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -216,9 +210,12 @@ class _LibraryViewState extends State<LibraryView> {
         return CustomScrollView(
           key: PageStorageKey<String>('library_scroll_${tab.name}'),
           slivers: [
-            SliverToBoxAdapter(child: _filterBar(tab)),
+            SliverToBoxAdapter(child: _filterBar(context, viewState, tab)),
             if (items.isEmpty)
-              SliverFillRemaining(hasScrollBody: false, child: _emptyState(tab))
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: _emptyState(viewState, tab),
+              )
             else
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
@@ -230,7 +227,7 @@ class _LibraryViewState extends State<LibraryView> {
                     mainAxisExtent: extent,
                   ),
                   delegate: SliverChildBuilderDelegate(
-                    (context, index) => _card(items[index], tab),
+                    (context, index) => _card(context, items[index], tab),
                     childCount: items.length,
                   ),
                 ),
@@ -241,23 +238,23 @@ class _LibraryViewState extends State<LibraryView> {
     );
   }
 
-  Widget _card(MediaItem item, LibraryTab tab) {
+  Widget _card(BuildContext context, MediaItem item, LibraryTab tab) {
     final cubit = context.read<LibraryCubit>();
 
     if (tab == LibraryTab.history) {
       return HistoryCard(
         item: item,
         isFavorite: cubit.isFavorite(item.id, item.type),
-        onTap: () => _openDetails(item),
+        onTap: () => _openDetails(context, item),
         onDelete: () => cubit.removeFromHistory(item),
         // add to Favorites, or remove it if it is already there
         onFavorite: () {
           if (cubit.isFavorite(item.id, item.type)) {
             cubit.toggleFavorite(item);
-            _snack('Removed from favorites');
+            _snack(context, 'Removed from favorites');
           } else {
             cubit.addToFavorites(item);
-            _snack('Added to favorites');
+            _snack(context, 'Added to favorites');
           }
         },
       );
@@ -268,34 +265,34 @@ class _LibraryViewState extends State<LibraryView> {
       isFavoriteTab: tab == LibraryTab.favorites,
       isWatched: cubit.isWatched(item.id, item.type),
       isInWatchlist: cubit.isInWatchlist(item.id, item.type),
-      onTap: () => _openDetails(item),
-      onDelete: () => _remove(item, tab),
+      onTap: () => _openDetails(context, item),
+      onDelete: () => _remove(context, item, tab),
       // add to History, or remove it if it is already there
       onToggleHistory: () {
         if (cubit.isWatched(item.id, item.type)) {
           cubit.removeFromHistory(item);
-          _snack('Removed from history');
+          _snack(context, 'Removed from history');
         } else {
           cubit.markWatched(item);
-          _snack('Added to history');
+          _snack(context, 'Added to history');
         }
       },
       // add to Watchlist, or remove it if it is already there
       onToggleWatchlist: () {
         if (cubit.isWatched(item.id, item.type)) {
-          _snack('Already watched, so it can\'t go to the watchlist');
+          _snack(context, 'Already watched, so it can\'t go to the watchlist');
         } else if (cubit.isInWatchlist(item.id, item.type)) {
           cubit.removeFromWatchlist(item);
-          _snack('Removed from watchlist');
+          _snack(context, 'Removed from watchlist');
         } else {
           cubit.addFavoriteToWatchlist(item);
-          _snack('Added to watchlist');
+          _snack(context, 'Added to watchlist');
         }
       },
     );
   }
 
-  Widget _emptyState(LibraryTab tab) {
+  Widget _emptyState(LibraryViewState state, LibraryTab tab) {
     final (icon, title, subtitle) = switch (tab) {
       LibraryTab.favorites => (
         Symbols.favorite,
@@ -313,7 +310,7 @@ class _LibraryViewState extends State<LibraryView> {
         'Movies and shows you mark as watched will show up here',
       ),
     };
-    final filter = _filterOf(tab);
+    final filter = _filterOf(state, tab);
     final filtered = filter != MediaFilter.all;
 
     return Center(

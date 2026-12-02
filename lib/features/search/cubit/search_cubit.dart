@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:movixapp/features/movies/data/movies_api.dart';
 import 'package:movixapp/features/search/data/search_api.dart';
@@ -82,31 +85,31 @@ class SearchState {
     final filtered = results.where(filters.matches).toList();
     return switch (sort) {
       SearchSort.popularity =>
-      ascending ? filtered.reversed.toList() : filtered,
+        ascending ? filtered.reversed.toList() : filtered,
       SearchSort.rating => _sortBy(
         filtered,
-            (r) => r.rating > 0,
-            (a, b) => a.rating.compareTo(b.rating),
+        (r) => r.rating > 0,
+        (a, b) => a.rating.compareTo(b.rating),
       ),
       SearchSort.releaseDate => _sortBy(
         filtered,
-            (r) => r.date.isNotEmpty,
-            (a, b) => a.date.compareTo(b.date),
+        (r) => r.date.isNotEmpty,
+        (a, b) => a.date.compareTo(b.date),
       ),
       SearchSort.title => _sortBy(
         filtered,
-            (r) => true,
-            (a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()),
+        (r) => true,
+        (a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()),
       ),
     };
   }
 
   /// Items without a value (no rating, no date) always go to the end.
   List<SearchResult> _sortBy(
-      List<SearchResult> items,
-      bool Function(SearchResult) hasValue,
-      int Function(SearchResult, SearchResult) compare,
-      ) {
+    List<SearchResult> items,
+    bool Function(SearchResult) hasValue,
+    int Function(SearchResult, SearchResult) compare,
+  ) {
     final valid = items.where(hasValue).toList()..sort(compare);
     final rest = items.where((r) => !hasValue(r));
     return [...(ascending ? valid : valid.reversed), ...rest];
@@ -115,11 +118,42 @@ class SearchState {
 
 class SearchCubit extends Cubit<SearchState> {
   final SearchApi _api;
+  final TextEditingController searchController;
+  Timer? _searchDebounce;
   int _requestId = 0;
 
-  SearchCubit([SearchApi? api])
-      : _api = api ?? SearchApi(),
-        super(const SearchState());
+  SearchCubit({SearchApi? api, String initialQuery = ''})
+    : _api = api ?? SearchApi(),
+      searchController = TextEditingController(text: initialQuery),
+      super(const SearchState());
+
+  SearchApi get searchApi => _api;
+
+  void initialize(String text) {
+    if (text.trim().isNotEmpty) {
+      showLoading(text);
+      search(text);
+    }
+  }
+
+  void debounceSearch(String text, Duration delay) {
+    _searchDebounce?.cancel();
+    if (text.trim().isNotEmpty) showLoading(text);
+    _searchDebounce = Timer(delay, () => search(text));
+  }
+
+  void submitSearch(String text) {
+    _searchDebounce?.cancel();
+    search(text);
+  }
+
+  void useSearch(String text) {
+    searchController
+      ..text = text
+      ..selection = TextSelection.collapsed(offset: text.length);
+    _searchDebounce?.cancel();
+    search(text);
+  }
 
   Future<void> search(String text) async {
     final query = text.trim();
@@ -128,14 +162,12 @@ class SearchCubit extends Cubit<SearchState> {
   }
 
   Future<void> retry() => _load(state.query);
+
   /// Shows the loading effect right away, while the debounce is still waiting.
   void showLoading(String text) {
-    emit(state.copyWith(
-      query: text.trim(),
-      loading: true,
-      clearError: true,
-    ));
+    emit(state.copyWith(query: text.trim(), loading: true, clearError: true));
   }
+
   Future<void> _load(String query) async {
     final id = ++_requestId;
     if (query.isEmpty) {
@@ -144,12 +176,14 @@ class SearchCubit extends Cubit<SearchState> {
         await _discover(id);
         return;
       }
-      emit(state.copyWith(
-        query: '',
-        results: const [],
-        loading: false,
-        clearError: true,
-      ));
+      emit(
+        state.copyWith(
+          query: '',
+          results: const [],
+          loading: false,
+          clearError: true,
+        ),
+      );
       return;
     }
 
@@ -161,21 +195,25 @@ class SearchCubit extends Cubit<SearchState> {
       emit(loaded.copyWith(filters: _cleanFilters(loaded)));
     } catch (_) {
       if (id != _requestId || isClosed) return;
-      emit(state.copyWith(
-        loading: false,
-        results: const [],
-        error: 'Something went wrong, try again',
-      ));
+      emit(
+        state.copyWith(
+          loading: false,
+          results: const [],
+          error: 'Something went wrong, try again',
+        ),
+      );
     }
   }
 
   Future<void> _discover(int id) async {
-    emit(state.copyWith(
-      query: '',
-      results: const [],
-      loading: true,
-      clearError: true,
-    ));
+    emit(
+      state.copyWith(
+        query: '',
+        results: const [],
+        loading: true,
+        clearError: true,
+      ),
+    );
     try {
       final results = await _api.discover(state.filters);
       if (id != _requestId || isClosed) return;
@@ -183,11 +221,13 @@ class SearchCubit extends Cubit<SearchState> {
       emit(state.copyWith(results: results, loading: false));
     } catch (_) {
       if (id != _requestId || isClosed) return;
-      emit(state.copyWith(
-        loading: false,
-        results: const [],
-        error: 'Something went wrong, try again',
-      ));
+      emit(
+        state.copyWith(
+          loading: false,
+          results: const [],
+          error: 'Something went wrong, try again',
+        ),
+      );
     }
   }
 
@@ -220,5 +260,12 @@ class SearchCubit extends Cubit<SearchState> {
 
   void applySort(SearchSort sort, bool ascending) {
     emit(state.copyWith(sort: sort, ascending: ascending));
+  }
+
+  @override
+  Future<void> close() {
+    _searchDebounce?.cancel();
+    searchController.dispose();
+    return super.close();
   }
 }

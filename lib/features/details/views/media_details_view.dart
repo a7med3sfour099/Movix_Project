@@ -30,7 +30,13 @@ class MediaDetailsView extends StatelessWidget {
             loading: state.loading,
             error: state.error,
             onRetry: () => context.read<MediaDetailsCubit>().load(),
-            body: details == null ? null : _DetailsBody(details: details),
+            body: details == null
+                ? null
+                : _DetailsBody(
+                    details: details,
+                    selectedTab: state.selectedTab,
+                    onTabSelected: context.read<MediaDetailsCubit>().selectTab,
+                  ),
           );
         },
       ),
@@ -38,20 +44,19 @@ class MediaDetailsView extends StatelessWidget {
   }
 }
 
-class _DetailsBody extends StatefulWidget {
+class _DetailsBody extends StatelessWidget {
   final MediaDetails details;
-  const _DetailsBody({required this.details});
+  final int selectedTab;
+  final ValueChanged<int> onTabSelected;
 
-  @override
-  State<_DetailsBody> createState() => _DetailsBodyState();
-}
-
-class _DetailsBodyState extends State<_DetailsBody> {
-  int _tab = 0; // 0 About, 1 Cast
+  const _DetailsBody({
+    required this.details,
+    required this.selectedTab,
+    required this.onTabSelected,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final details = widget.details;
     return ListView(
       padding: const EdgeInsets.only(bottom: 24),
       children: [
@@ -66,15 +71,15 @@ class _DetailsBodyState extends State<_DetailsBody> {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: UnderlineTabs(
             tabs: const ['About', 'Cast'],
-            selectedIndex: _tab,
-            onTap: (i) => setState(() => _tab = i),
+            selectedIndex: selectedTab,
+            onTap: onTabSelected,
           ),
         ),
         // Watch now sits right after About / Cast
         WatchSection(details: details),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
-          child: _tab == 0
+          child: selectedTab == 0
               ? MediaAboutTab(details: details)
               : CastGrid(cast: details.cast),
         ),

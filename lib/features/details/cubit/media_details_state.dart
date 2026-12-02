@@ -4,6 +4,28 @@ class MediaDetailsState {
   final bool loading;
   final String? error;
   final MediaDetails? details;
+  final int selectedTab;
 
-  const MediaDetailsState({this.loading = false, this.error, this.details});
+  const MediaDetailsState({
+    this.loading = false,
+    this.error,
+    this.details,
+    this.selectedTab = 0,
+  });
+
+  MediaDetailsState copyWith({
+    bool? loading,
+    String? error,
+    bool clearError = false,
+    MediaDetails? details,
+    bool clearDetails = false,
+    int? selectedTab,
+  }) {
+    return MediaDetailsState(
+      loading: loading ?? this.loading,
+      error: clearError ? null : (error ?? this.error),
+      details: clearDetails ? null : (details ?? this.details),
+      selectedTab: selectedTab ?? this.selectedTab,
+    );
+  }
 }

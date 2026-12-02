@@ -8,17 +8,28 @@ class MediaDetailsCubit extends Cubit<MediaDetailsState> {
   final _api = DetailsApi();
 
   MediaDetailsCubit({required this.type, required this.id})
-      : super(const MediaDetailsState(loading: true));
+    : super(const MediaDetailsState(loading: true));
+
+  void selectTab(int index) {
+    if (state.selectedTab != index) {
+      emit(state.copyWith(selectedTab: index));
+    }
+  }
 
   Future<void> load() async {
-    emit(const MediaDetailsState(loading: true));
+    emit(state.copyWith(loading: true, clearError: true, clearDetails: true));
     try {
       final details = await _api.getDetails(type, id);
       if (isClosed) return;
-      emit(MediaDetailsState(details: details));
+      emit(state.copyWith(details: details, loading: false, clearError: true));
     } catch (e) {
       if (isClosed) return;
-      emit(const MediaDetailsState(error: 'Something went wrong, try again'));
+      emit(
+        state.copyWith(
+          loading: false,
+          error: 'Something went wrong, try again',
+        ),
+      );
     }
   }
 }

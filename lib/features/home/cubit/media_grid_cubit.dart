@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:movixapp/core/data/media_repository.dart';
 import 'package:movixapp/core/network/result.dart';
@@ -17,6 +20,8 @@ class MediaGridCubit extends Cubit<MediaGridState> {
   // is reloaded (for example when a filter changes).
   String _query = '';
   GridSort _sort = GridSort.original;
+  final TextEditingController searchController = TextEditingController();
+  Timer? _searchDebounce;
 
   GridSort get sort => _sort;
 
@@ -41,12 +46,14 @@ class MediaGridCubit extends Cubit<MediaGridState> {
     switch (result) {
       case Success(:final data):
         _apiHasMore = data.hasMore;
-        emit(MediaGridLoaded(
-          items: data.items,
-          hasMore: data.hasMore,
-          query: _query,
-          sort: _sort,
-        ));
+        emit(
+          MediaGridLoaded(
+            items: data.items,
+            hasMore: data.hasMore,
+            query: _query,
+            sort: _sort,
+          ),
+        );
         _fillIfNeeded();
       case Failure(:final exception):
         emit(MediaGridFailure(exception.userMessage));
@@ -64,17 +71,21 @@ class MediaGridCubit extends Cubit<MediaGridState> {
     if (id != _requestId || isClosed) return;
 
     // The search text or the sort may have changed while waiting.
-    final latest = state is MediaGridLoaded ? state as MediaGridLoaded : current;
+    final latest = state is MediaGridLoaded
+        ? state as MediaGridLoaded
+        : current;
     switch (result) {
       case Success(:final data):
         _page++;
         _apiHasMore = data.hasMore;
-        emit(latest.copyWith(
-          items: _merge(latest.items, data.items),
-          // A sort only looks at the first 200 titles (10 pages)
-          hasMore: _apiHasMore && !_sortLimitReached,
-          loadingMore: false,
-        ));
+        emit(
+          latest.copyWith(
+            items: _merge(latest.items, data.items),
+            // A sort only looks at the first 200 titles (10 pages)
+            hasMore: _apiHasMore && !_sortLimitReached,
+            loadingMore: false,
+          ),
+        );
       case Failure():
         emit(latest.copyWith(loadingMore: false, hasMore: false));
     }
@@ -87,6 +98,7 @@ class MediaGridCubit extends Cubit<MediaGridState> {
   }
 
   void setQuery(String text) {
+    _searchDebounce?.cancel();
     _query = text.trim();
     final current = state;
     if (current is MediaGridLoaded) {
@@ -95,14 +107,27 @@ class MediaGridCubit extends Cubit<MediaGridState> {
     _fillIfNeeded();
   }
 
+  void debounceQuery(String text, Duration delay) {
+    _searchDebounce?.cancel();
+    if (text.trim().isNotEmpty) showSearching();
+    _searchDebounce = Timer(delay, () => setQuery(text));
+  }
+
+  void submitQuery(String text) {
+    _searchDebounce?.cancel();
+    setQuery(text);
+  }
+
   void setSort(GridSort sort) {
     _sort = sort;
     final current = state;
     if (current is MediaGridLoaded) {
-      emit(current.copyWith(
-        sort: sort,
-        hasMore: _apiHasMore && !_sortLimitReached,
-      ));
+      emit(
+        current.copyWith(
+          sort: sort,
+          hasMore: _apiHasMore && !_sortLimitReached,
+        ),
+      );
     }
     _fillIfNeeded();
   }
@@ -115,7 +140,8 @@ class MediaGridCubit extends Cubit<MediaGridState> {
     // While a sort loads its pages, show the loading circle instead of a
     // list that keeps changing order, then show the finished sorted list.
     final first = state;
-    final showLoading = _sort != GridSort.original &&
+    final showLoading =
+        _sort != GridSort.original &&
         first is MediaGridLoaded &&
         first.hasMore &&
         _page < _maxFillPages;
@@ -147,5 +173,12 @@ class MediaGridCubit extends Cubit<MediaGridState> {
   List<MediaItem> _merge(List<MediaItem> old, List<MediaItem> added) {
     final seen = old.map((e) => e.id).toSet();
     return [...old, ...added.where((e) => seen.add(e.id))];
+  }
+
+  @override
+  Future<void> close() {
+    _searchDebounce?.cancel();
+    searchController.dispose();
+    return super.close();
   }
 }

@@ -1,8 +1,11 @@
 import 'package:movixapp/core/rating_calc.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:movixapp/features/search/data/search_api.dart';
 import 'package:movixapp/features/search/data/search_filters.dart';
+import 'package:movixapp/features/search/cubit/search_sheet_cubit.dart';
+import 'package:movixapp/features/search/cubit/search_sheet_state.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 
 const _sheetColor = AppColors.quaternary;
@@ -23,7 +26,11 @@ Future<SearchFilters?> showFilterSheet(
     isScrollControlled: true,
     backgroundColor: _sheetColor,
     shape: _sheetShape,
-    builder: (_) => _FilterSheet(initial: current, api: api),
+    builder: (_) => BlocProvider(
+      create: (_) =>
+          SearchFilterSheetCubit(initial: current, api: api)..loadGenres(),
+      child: const _FilterSheet(),
+    ),
   );
 }
 
@@ -43,7 +50,10 @@ Future<SortChoice?> showSortSheet(
     context: context,
     backgroundColor: _sheetColor,
     shape: _sheetShape,
-    builder: (_) => _SortSheet(sort: sort, ascending: ascending),
+    builder: (_) => BlocProvider(
+      create: (_) => SearchSortSheetCubit(sort: sort, ascending: ascending),
+      child: const _SortSheet(),
+    ),
   );
 }
 
@@ -111,7 +121,9 @@ class _ApplyButton extends StatelessWidget {
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,
           foregroundColor: AppColors.darkSurface,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
         ),
         icon: const Icon(Icons.check, size: 20),
         label: const Text(
@@ -197,19 +209,8 @@ class _Pill extends StatelessWidget {
 
 // --------------------------------------------------------------- filter sheet
 
-class _FilterSheet extends StatefulWidget {
-  final SearchFilters initial;
-  final SearchApi api;
-
-  const _FilterSheet({required this.initial, required this.api});
-
-  @override
-  State<_FilterSheet> createState() => _FilterSheetState();
-}
-
-class _FilterSheetState extends State<_FilterSheet> {
-  late SearchFilters _draft = widget.initial;
-  late Future<List<String>> _genres = widget.api.genreNames(_draft.type);
+class _FilterSheet extends StatelessWidget {
+  const _FilterSheet();
 
   static const _typeLabels = {
     SearchType.all: 'All',
@@ -217,30 +218,10 @@ class _FilterSheetState extends State<_FilterSheet> {
     SearchType.tv: 'TV Shows',
   };
 
-  void _setType(SearchType type) {
-    if (type == _draft.type) return;
-    setState(() {
-      // Genres differ between movies and TV, so start the genres again.
-      _draft = _draft.copyWith(type: type, genres: {});
-      _genres = widget.api.genreNames(type);
-    });
-  }
-
-  void _toggleGenre(String name) {
-    final genres = {..._draft.genres};
-    if (!genres.remove(name)) genres.add(name);
-    setState(() => _draft = _draft.copyWith(genres: genres));
-  }
-
-  void _reset() {
-    setState(() {
-      _draft = const SearchFilters();
-      _genres = widget.api.genreNames(SearchType.all);
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
+    final state = context.watch<SearchFilterSheetCubit>().state;
+    final draft = state.draft;
     final maxHeight = MediaQuery.of(context).size.height * 0.88;
 
     return ConstrainedBox(
@@ -257,7 +238,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                 title: 'Filters',
                 actions: [
                   TextButton(
-                    onPressed: _reset,
+                    onPressed: context.read<SearchFilterSheetCubit>().reset,
                     child: const Text(
                       'Reset',
                       style: TextStyle(color: _mutedColor),
@@ -271,13 +252,13 @@ class _FilterSheetState extends State<_FilterSheet> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _typeSelector(),
+                      _typeSelector(context, draft),
                       const SizedBox(height: 20),
                       _sectionTitle('Genres'),
                       const SizedBox(height: 10),
-                      _genreChips(),
+                      _genreChips(context, state),
                       const SizedBox(height: 20),
-                      _ratingSlider(),
+                      _ratingSlider(context, draft),
                       const SizedBox(height: 20),
                       _sectionTitle('Release Year'),
                       const SizedBox(height: 10),
@@ -288,12 +269,10 @@ class _FilterSheetState extends State<_FilterSheet> {
                           for (final decade in searchDecades)
                             _Pill(
                               label: decadeLabel(decade),
-                              selected: _draft.decade == decade,
-                              onTap: () => setState(() {
-                                _draft = decade == null
-                                    ? _draft.copyWith(clearDecade: true)
-                                    : _draft.copyWith(decade: decade);
-                              }),
+                              selected: draft.decade == decade,
+                              onTap: () => context
+                                  .read<SearchFilterSheetCubit>()
+                                  .setDecade(decade),
                             ),
                         ],
                       ),
@@ -302,7 +281,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                 ),
               ),
               const SizedBox(height: 16),
-              _ApplyButton(onPressed: () => Navigator.pop(context, _draft)),
+              _ApplyButton(onPressed: () => Navigator.pop(context, draft)),
             ],
           ),
         ),
@@ -310,7 +289,7 @@ class _FilterSheetState extends State<_FilterSheet> {
     );
   }
 
-  Widget _typeSelector() {
+  Widget _typeSelector(BuildContext context, SearchFilters draft) {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
@@ -322,11 +301,12 @@ class _FilterSheetState extends State<_FilterSheet> {
           for (final entry in _typeLabels.entries)
             Expanded(
               child: GestureDetector(
-                onTap: () => _setType(entry.key),
+                onTap: () =>
+                    context.read<SearchFilterSheetCubit>().setType(entry.key),
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   decoration: BoxDecoration(
-                    color: _draft.type == entry.key
+                    color: draft.type == entry.key
                         ? AppColors.primary
                         : Colors.transparent,
                     borderRadius: BorderRadius.circular(10),
@@ -334,7 +314,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      if (_draft.type == entry.key) ...[
+                      if (draft.type == entry.key) ...[
                         const Icon(
                           Icons.check,
                           size: 14,
@@ -345,7 +325,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                       Text(
                         entry.value,
                         style: TextStyle(
-                          color: _draft.type == entry.key
+                          color: draft.type == entry.key
                               ? AppColors.darkSurface
                               : _mutedColor,
                           fontSize: 13,
@@ -362,56 +342,60 @@ class _FilterSheetState extends State<_FilterSheet> {
     );
   }
 
-  Widget _genreChips() {
-    return FutureBuilder<List<String>>(
-      future: _genres,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState != ConnectionState.done) {
-          return const Padding(
-            padding: EdgeInsets.symmetric(vertical: 12),
-            child: Center(
-              child: SizedBox(
-                width: 22,
-                height: 22,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: AppColors.primary,
-                ),
-              ),
+  Widget _genreChips(BuildContext context, SearchFilterSheetState state) {
+    if (state.loadingGenres) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 12),
+        child: Center(
+          child: SizedBox(
+            width: 22,
+            height: 22,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: AppColors.primary,
             ),
-          );
-        }
-        if (snapshot.hasError || (snapshot.data ?? []).isEmpty) {
-          return const Text(
-            'Could not load genres',
-            style: TextStyle(color: _mutedColor, fontSize: 13),
-          );
-        }
-        return Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final name in snapshot.data!)
-              _Pill(
-                label: name,
-                selected: _draft.genres.contains(name),
-                showCheck: true,
-                onTap: () => _toggleGenre(name),
-              ),
-          ],
-        );
-      },
+          ),
+        ),
+      );
+    }
+    if (state.genreError != null) {
+      return Text(
+        state.genreError!,
+        style: const TextStyle(color: _mutedColor, fontSize: 13),
+      );
+    }
+    if (state.genres.isEmpty) {
+      return const Text(
+        'No genres available',
+        style: TextStyle(color: _mutedColor, fontSize: 13),
+      );
+    }
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final name in state.genres)
+          _Pill(
+            label: name,
+            selected: state.draft.genres.contains(name),
+            showCheck: true,
+            onTap: () =>
+                context.read<SearchFilterSheetCubit>().toggleGenre(name),
+          ),
+      ],
     );
   }
 
-  Widget _ratingSlider() {
-    final value = _draft.minRating;
+  Widget _ratingSlider(BuildContext context, SearchFilters draft) {
+    final value = draft.minRating;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _sectionTitle(
           'Rating',
-          trailing: value == 0 ? 'Any' : '${toFiveScale(value).toStringAsFixed(1)}+',
+          trailing: value == 0
+              ? 'Any'
+              : '${toFiveScale(value).toStringAsFixed(1)}+',
         ),
         SliderTheme(
           data: SliderTheme.of(context).copyWith(
@@ -428,7 +412,7 @@ class _FilterSheetState extends State<_FilterSheet> {
             max: 5,
             divisions: 10,
             onChanged: (v) =>
-                setState(() => _draft = _draft.copyWith(minRating: v * 2)),
+                context.read<SearchFilterSheetCubit>().setMinRating(v * 2),
           ),
         ),
         const Padding(
@@ -452,22 +436,12 @@ class _FilterSheetState extends State<_FilterSheet> {
 
 // ----------------------------------------------------------------- sort sheet
 
-class _SortSheet extends StatefulWidget {
-  final SearchSort sort;
-  final bool ascending;
-
-  const _SortSheet({required this.sort, required this.ascending});
-
-  @override
-  State<_SortSheet> createState() => _SortSheetState();
-}
-
-class _SortSheetState extends State<_SortSheet> {
-  late SearchSort _sort = widget.sort;
-  late bool _ascending = widget.ascending;
+class _SortSheet extends StatelessWidget {
+  const _SortSheet();
 
   @override
   Widget build(BuildContext context) {
+    final state = context.watch<SearchSortSheetCubit>().state;
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
@@ -480,7 +454,7 @@ class _SortSheetState extends State<_SortSheet> {
               title: 'Sort By',
               actions: [
                 InkWell(
-                  onTap: () => setState(() => _ascending = !_ascending),
+                  onTap: context.read<SearchSortSheetCubit>().toggleDirection,
                   customBorder: const CircleBorder(),
                   child: Container(
                     width: 32,
@@ -490,7 +464,9 @@ class _SortSheetState extends State<_SortSheet> {
                       color: _chipColor,
                     ),
                     child: Icon(
-                      _ascending ? Icons.arrow_upward : Icons.arrow_downward,
+                      state.ascending
+                          ? Icons.arrow_upward
+                          : Icons.arrow_downward,
                       color: AppColors.primary,
                       size: 18,
                     ),
@@ -499,11 +475,14 @@ class _SortSheetState extends State<_SortSheet> {
               ],
             ),
             const SizedBox(height: 8),
-            for (final option in SearchSort.values) _option(option),
+            for (final option in SearchSort.values)
+              _option(context, state, option),
             const SizedBox(height: 12),
             _ApplyButton(
-              onPressed: () =>
-                  Navigator.pop(context, SortChoice(_sort, _ascending)),
+              onPressed: () => Navigator.pop(
+                context,
+                SortChoice(state.sort, state.ascending),
+              ),
             ),
           ],
         ),
@@ -511,10 +490,14 @@ class _SortSheetState extends State<_SortSheet> {
     );
   }
 
-  Widget _option(SearchSort option) {
-    final selected = _sort == option;
+  Widget _option(
+    BuildContext context,
+    SearchSortSheetState state,
+    SearchSort option,
+  ) {
+    final selected = state.sort == option;
     return InkWell(
-      onTap: () => setState(() => _sort = option),
+      onTap: () => context.read<SearchSortSheetCubit>().selectSort(option),
       borderRadius: BorderRadius.circular(12),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 12),
@@ -538,7 +521,7 @@ class _SortSheetState extends State<_SortSheet> {
             ),
             const SizedBox(width: 8),
             Text(
-              '(${option.hint(_ascending)})',
+              '(${option.hint(state.ascending)})',
               style: const TextStyle(color: _mutedColor, fontSize: 12),
             ),
           ],
