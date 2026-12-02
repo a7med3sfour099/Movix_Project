@@ -1,3 +1,4 @@
+import 'package:movixapp/core/rating_calc.dart';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:movixapp/Widgets/media_poster.dart';
@@ -137,7 +138,7 @@ class SearchResultTile extends StatelessWidget {
           const Icon(Symbols.star, size: 13, color: AppColors.primary),
           const SizedBox(width: 3),
           Text(
-            result.rating.toStringAsFixed(1),
+            toFiveScale(result.rating).toStringAsFixed(1),
             style: const TextStyle(
               color: AppColors.primary,
               fontSize: 11,
