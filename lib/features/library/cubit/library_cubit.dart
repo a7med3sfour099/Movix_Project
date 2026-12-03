@@ -11,11 +11,10 @@ class LibraryCubit extends Cubit<LibraryState> {
   LibraryCubit({
     ProfileDatabase? database,
     WatchedDatabase? watchedDatabase,
-    FirebaseAuth? firebaseAuth,
+    this._firebaseAuth,
     Stream<User?>? authStateChanges,
   }) : _database = database ?? ProfileDatabase(),
        _watchedDatabase = watchedDatabase ?? WatchedDatabase(),
-       _firebaseAuth = firebaseAuth,
        super(const LibraryState()) {
     _authSubscription =
         (authStateChanges ?? FirebaseAuth.instance.authStateChanges()).listen((

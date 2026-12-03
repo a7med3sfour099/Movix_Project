@@ -4,9 +4,8 @@ import 'package:movixapp/features/profile/data/profile_database.dart';
 import 'edit_profile_state.dart';
 
 class EditProfileCubit extends Cubit<EditProfileState> {
-  EditProfileCubit({ProfileDatabase? database, FirebaseAuth? firebaseAuth})
+  EditProfileCubit({ProfileDatabase? database, this._firebaseAuth})
     : _database = database ?? ProfileDatabase(),
-      _firebaseAuth = firebaseAuth,
       super(const EditProfileState()) {
     _loadInitialImage();
   }
