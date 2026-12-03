@@ -7,7 +7,7 @@ class SearchFilterSheetCubit extends Cubit<SearchFilterSheetState> {
   SearchFilterSheetCubit({required SearchFilters initial, required this.api})
     : super(SearchFilterSheetState(draft: initial, loadingGenres: true));
 
-  final SearchApi api;
+  final SearchApiDataSource api;
   int _genreRequestId = 0;
 
   Future<void> loadGenres() async {

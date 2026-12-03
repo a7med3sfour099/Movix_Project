@@ -19,7 +19,7 @@ const _sheetShape = RoundedRectangleBorder(
 Future<SearchFilters?> showFilterSheet(
   BuildContext context, {
   required SearchFilters current,
-  required SearchApi api,
+  required SearchApiDataSource api,
 }) {
   return showModalBottomSheet<SearchFilters>(
     context: context,
