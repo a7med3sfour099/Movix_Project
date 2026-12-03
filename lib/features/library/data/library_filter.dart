@@ -13,8 +13,8 @@ enum MediaFilter {
   final String label;
 
   bool matches(MediaItem item) => switch (this) {
-        MediaFilter.all => true,
-        MediaFilter.movies => item.type != 'tv',
-        MediaFilter.tv => item.type == 'tv',
-      };
+    MediaFilter.all => true,
+    MediaFilter.movies => item.type != 'tv',
+    MediaFilter.tv => item.type == 'tv',
+  };
 }

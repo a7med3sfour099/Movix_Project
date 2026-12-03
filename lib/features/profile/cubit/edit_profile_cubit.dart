@@ -4,11 +4,15 @@ import 'package:movixapp/features/profile/data/profile_database.dart';
 import 'edit_profile_state.dart';
 
 class EditProfileCubit extends Cubit<EditProfileState> {
-  EditProfileCubit() : super(const EditProfileState()) {
+  EditProfileCubit({ProfileDatabase? database, FirebaseAuth? firebaseAuth})
+    : _database = database ?? ProfileDatabase(),
+      _firebaseAuth = firebaseAuth,
+      super(const EditProfileState()) {
     _loadInitialImage();
   }
 
-  final ProfileDatabase _database = ProfileDatabase();
+  final ProfileDatabase _database;
+  final FirebaseAuth? _firebaseAuth;
 
   Future<void> _loadInitialImage() async {
     final path = await _database.getImagePath();
@@ -31,7 +35,7 @@ class EditProfileCubit extends Cubit<EditProfileState> {
   }) async {
     emit(state.copyWith(isLoading: true, error: null));
     try {
-      final user = FirebaseAuth.instance.currentUser;
+      final user = (_firebaseAuth ?? FirebaseAuth.instance).currentUser;
       if (user != null && newName.trim().isNotEmpty) {
         await user.updateDisplayName(newName.trim());
         await user.reload();

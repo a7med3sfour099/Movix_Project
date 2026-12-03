@@ -4,24 +4,27 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../data/profile_database.dart';
 
 class ProfileCubit extends Cubit<String> {
-  ProfileCubit() : super('') {
+  ProfileCubit({ProfileDatabase? database, Stream<User?>? authStateChanges})
+    : database = database ?? ProfileDatabase(),
+      super('') {
     _authSubscription =
-        FirebaseAuth.instance.authStateChanges().listen((user) async {
-      if (user == null) {
-        emit('');
-        return;
-      }
+        (authStateChanges ?? FirebaseAuth.instance.authStateChanges()).listen((
+          user,
+        ) async {
+          if (user == null) {
+            emit('');
+            return;
+          }
 
-      final path = await database.getImagePath();
+          final path = await this.database.getImagePath();
 
-      if (!isClosed &&
-          FirebaseAuth.instance.currentUser?.uid == user.uid) {
-        emit(path);
-      }
-    });
+          if (!isClosed) {
+            emit(path);
+          }
+        });
   }
 
-  final ProfileDatabase database = ProfileDatabase();
+  final ProfileDatabase database;
 
   late final StreamSubscription<User?> _authSubscription;
 

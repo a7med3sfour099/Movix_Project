@@ -15,11 +15,15 @@ import 'package:movixapp/features/profile/Widgets/profile_stats_card.dart';
 import '../cubit/profile_cubit.dart';
 
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key});
+  const ProfileScreen({super.key, this.displayName});
+
+  final String? displayName;
 
   @override
   Widget build(BuildContext context) {
-    final currentUser = authService.value.currentUser;
+    final currentUser = displayName == null
+        ? authService.value.currentUser
+        : null;
     final libraryState = context.watch<LibraryCubit>().state;
     final watchlistMovies = libraryState.watchlist
         .where((i) => i.type != 'tv')
@@ -47,12 +51,8 @@ class ProfileScreen extends StatelessWidget {
         .toString();
 
     // Opens Library on the right tab with the Movies / TV filter applied.
-    void openLibrary(LibraryTab tab, MediaFilter filter) => BottomBar.open(
-          context,
-          2,
-          libraryTab: tab,
-          libraryFilter: filter,
-        );
+    void openLibrary(LibraryTab tab, MediaFilter filter) =>
+        BottomBar.open(context, 2, libraryTab: tab, libraryFilter: filter);
 
     return Scaffold(
       bottomNavigationBar: const BottomBar(),
@@ -145,7 +145,7 @@ class ProfileScreen extends StatelessWidget {
             ),
             Gap(12),
             CustomText(
-              text: currentUser?.displayName ?? 'User',
+              text: displayName ?? currentUser?.displayName ?? 'User',
               weight: FontWeight.bold,
             ),
             Gap(15),
@@ -185,7 +185,9 @@ class ProfileScreen extends StatelessWidget {
                         count: watchlistMovies,
                         subtitle: 'Saved',
                         onTap: () => openLibrary(
-                            LibraryTab.watchlist, MediaFilter.movies),
+                          LibraryTab.watchlist,
+                          MediaFilter.movies,
+                        ),
                       ),
                       Gap(12),
                       ProfileStatCard(
@@ -208,7 +210,9 @@ class ProfileScreen extends StatelessWidget {
                         count: favoriteMovies,
                         subtitle: 'curated',
                         onTap: () => openLibrary(
-                            LibraryTab.favorites, MediaFilter.movies),
+                          LibraryTab.favorites,
+                          MediaFilter.movies,
+                        ),
                       ),
                       Gap(12),
                       ProfileStatCard(

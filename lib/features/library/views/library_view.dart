@@ -16,7 +16,6 @@ import 'package:movixapp/features/library/widgets/library_card_widget.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 
 class LibraryView extends StatelessWidget {
-
   final LibraryTab? initialTab;
 
   final MediaFilter initialFilter;
@@ -54,7 +53,6 @@ class _LibraryViewBody extends StatelessWidget {
     LibraryTab tab,
   ) {
     final all = switch (tab) {
-  
       LibraryTab.favorites => state.favorites.reversed,
       LibraryTab.watchlist => state.watchlist.reversed,
       LibraryTab.history => state.history,
@@ -118,7 +116,7 @@ class _LibraryViewBody extends StatelessWidget {
                           ],
                         ),
                       ),
-                    
+
                       UnderlineTabs(
                         tabs: const ['Favorites', 'Watchlist', 'History'],
                         counts: [
@@ -153,7 +151,6 @@ class _LibraryViewBody extends StatelessWidget {
       ),
     );
   }
-
 
   Widget _filterBar(
     BuildContext context,

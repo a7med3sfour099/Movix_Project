@@ -133,9 +133,7 @@ class ProfileDatabase {
           }
         }
         if (oldVersion < 9) {
-          final columns = await db.rawQuery(
-            'PRAGMA table_info(reminders)',
-          );
+          final columns = await db.rawQuery('PRAGMA table_info(reminders)');
 
           final columnNames = columns
               .map((column) => column['name'] as String)
