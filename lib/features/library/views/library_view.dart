@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:movixapp/Widgets/custom_snackbar.dart';
 import 'package:movixapp/Widgets/underline_tabs.dart';
 import 'package:movixapp/core/bottom_bar.dart';
 import 'package:movixapp/features/details/views/media_details_view.dart';
@@ -82,9 +83,7 @@ class _LibraryViewBody extends StatelessWidget {
   }
 
   void _snack(BuildContext context, String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    showCustomSnackBar(context, message: message);
   }
 
   @override
