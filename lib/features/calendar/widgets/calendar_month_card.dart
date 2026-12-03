@@ -34,7 +34,7 @@ class CalendarMonthCard extends StatelessWidget {
     'September',
     'October',
     'November',
-    'December'
+    'December',
   ];
 
   @override
@@ -42,23 +42,26 @@ class CalendarMonthCard extends StatelessWidget {
     final monthName = _months[currentMonth.month - 1];
     final yearName = '${currentMonth.year}';
 
-    final firstDayOfMonth =
-        DateTime(currentMonth.year, currentMonth.month, 1);
-    final daysInMonth =
-        DateTime(currentMonth.year, currentMonth.month + 1, 0).day;
+    final firstDayOfMonth = DateTime(currentMonth.year, currentMonth.month, 1);
+    final daysInMonth = DateTime(
+      currentMonth.year,
+      currentMonth.month + 1,
+      0,
+    ).day;
     final startingWeekday = firstDayOfMonth.weekday % 7;
 
-    final prevMonthDays =
-        DateTime(currentMonth.year, currentMonth.month, 0).day;
+    final prevMonthDays = DateTime(
+      currentMonth.year,
+      currentMonth.month,
+      0,
+    ).day;
 
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: const Color(0xFF131D1B),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: const Color(0xFF23322E),
-        ),
+        border: Border.all(color: const Color(0xFF23322E)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -142,8 +145,12 @@ class CalendarMonthCard extends StatelessWidget {
               }
 
               final date = DateTime(
-                  currentMonth.year, currentMonth.month, dayNumber);
-              final isSelected = isCurrentMonth &&
+                currentMonth.year,
+                currentMonth.month,
+                dayNumber,
+              );
+              final isSelected =
+                  isCurrentMonth &&
                   selectedDate.year == currentMonth.year &&
                   selectedDate.month == currentMonth.month &&
                   selectedDate.day == dayNumber;
@@ -212,11 +219,7 @@ class CalendarMonthCard extends StatelessWidget {
           color: const Color(0xFF1B2825),
           borderRadius: BorderRadius.circular(10),
         ),
-        child: Icon(
-          icon,
-          color: AppColors.mutedText,
-          size: 20,
-        ),
+        child: Icon(icon, color: AppColors.mutedText, size: 20),
       ),
     );
   }

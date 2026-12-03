@@ -147,7 +147,9 @@ class ReminderCardWidget extends StatelessWidget {
                           const Gap(8),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 3),
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
                             decoration: BoxDecoration(
                               color: const Color(0xFF1D2C28),
                               borderRadius: BorderRadius.circular(6),
@@ -187,11 +189,7 @@ class ReminderCardWidget extends StatelessWidget {
     return Container(
       color: const Color(0xFF1B2825),
       child: const Center(
-        child: Icon(
-          Symbols.movie,
-          color: AppColors.primary,
-          size: 32,
-        ),
+        child: Icon(Symbols.movie, color: AppColors.primary, size: 32),
       ),
     );
   }
