@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/symbols.dart';
-// import 'package:movixapp/Widgets/custom_back_button.dart';
 import 'package:movixapp/core/bottom_bar.dart';
+import 'package:movixapp/features/auth/widgets/custom_auth_appbar.dart';
 import 'package:movixapp/features/home/widgets/search_bar_field.dart';
 import 'package:movixapp/features/search/cubit/history_cubit.dart';
 import 'package:movixapp/features/search/cubit/search_cubit.dart';
@@ -11,6 +11,7 @@ import 'package:movixapp/features/search/data/search_result.dart';
 import 'package:movixapp/features/search/widgets/search_result_tile.dart';
 import 'package:movixapp/features/search/widgets/search_sheets.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
+import 'package:movixapp/features/search/widgets/search_skeleton.dart';
 
 class SearchScreen extends StatelessWidget {
   /// Opens the page with this text already searched (used by the Home search bar).
@@ -34,12 +35,12 @@ class SearchScreen extends StatelessWidget {
 
   Widget _buildSearchScreen(BuildContext context) {
     return Scaffold(
+      appBar: CustomAppbar(title: 'Search'),
       backgroundColor: AppColors.darkSurface,
       bottomNavigationBar: const BottomBar(),
       body: SafeArea(
         child: Column(
           children: [
-            _header(),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
               child: CustomSearchBar(
@@ -107,31 +108,6 @@ class SearchScreen extends StatelessWidget {
     if (choice != null && context.mounted) {
       context.read<SearchCubit>().applySort(choice.sort, choice.ascending);
     }
-  }
-
-  Widget _header() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-      child: Row(
-        children: [
-          // const CustomBackButton(),
-          const Expanded(
-            child: Center(
-              child: Text(
-                'Search',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ),
-          ),
-          // Keeps the title centered.
-          const SizedBox(width: 36),
-        ],
-      ),
-    );
   }
 
   Widget _chips(BuildContext context, SearchState state) {
@@ -335,9 +311,7 @@ class SearchScreen extends StatelessWidget {
     }
 
     if (state.loading) {
-      return const Center(
-        child: CircularProgressIndicator(color: AppColors.primary),
-      );
+      return const SearchSkeleton();
     }
 
     if (state.error != null) {

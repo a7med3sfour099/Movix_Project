@@ -13,19 +13,22 @@ class SearchFilterSheetCubit extends Cubit<SearchFilterSheetState> {
   Future<void> loadGenres() async {
     final requestId = ++_genreRequestId;
     emit(state.copyWith(loadingGenres: true, clearGenreError: true));
-    try {
-      final genres = await api.genreNames(state.draft.type);
-      if (isClosed || requestId != _genreRequestId) return;
-      emit(state.copyWith(genres: genres, loadingGenres: false));
-    } catch (error) {
-      if (isClosed || requestId != _genreRequestId) return;
-      emit(
-        state.copyWith(
-          loadingGenres: false,
-          genreError: 'Could not load genres: $error',
-        ),
-      );
-    }
+    final result = await api.genreNames(state.draft.type);
+    if (isClosed || requestId != _genreRequestId) return;
+
+    result.when(
+      success: (genres) {
+        emit(state.copyWith(genres: genres, loadingGenres: false));
+      },
+      failure: (exception) {
+        emit(
+          state.copyWith(
+            loadingGenres: false,
+            genreError: exception.userMessage,
+          ),
+        );
+      },
+    );
   }
 
   void setType(SearchType type) {

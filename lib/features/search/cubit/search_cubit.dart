@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:movixapp/features/movies/data/movies_api.dart';
+import 'package:movixapp/core/services/genres_service.dart';
 import 'package:movixapp/features/search/data/search_api.dart';
 import 'package:movixapp/features/search/data/search_filters.dart';
 import 'package:movixapp/features/search/data/search_result.dart';
@@ -53,12 +53,18 @@ class SearchState {
   /// Genres that really came back from the API.
   List<String> get genreOptions {
     final names = <String>{};
-    for (final r in results) {
-      for (final id in r.genreIds) {
-        final name = MoviesApi.genres[id];
+
+    for (final result in results) {
+      if (result.isPerson) continue;
+
+      final genreMap = GenresService.instance.forType(result.type);
+
+      for (final id in result.genreIds) {
+        final name = genreMap[id];
         if (name != null) names.add(name);
       }
     }
+
     return names.toList()..sort();
   }
 
@@ -188,21 +194,24 @@ class SearchCubit extends Cubit<SearchState> {
     }
 
     emit(state.copyWith(query: query, loading: true, clearError: true));
-    try {
-      final results = await _api.search(query, state.filters.type);
-      if (id != _requestId || isClosed) return;
-      final loaded = state.copyWith(results: results, loading: false);
-      emit(loaded.copyWith(filters: _cleanFilters(loaded)));
-    } catch (_) {
-      if (id != _requestId || isClosed) return;
-      emit(
-        state.copyWith(
-          loading: false,
-          results: const [],
-          error: 'Something went wrong, try again',
-        ),
-      );
-    }
+    final result = await _api.search(query, state.filters.type);
+    if (id != _requestId || isClosed) return;
+
+    result.when(
+      success: (results) {
+        final loaded = state.copyWith(results: results, loading: false);
+        emit(loaded.copyWith(filters: _cleanFilters(loaded)));
+      },
+      failure: (exception) {
+        emit(
+          state.copyWith(
+            loading: false,
+            results: const [],
+            error: exception.userMessage,
+          ),
+        );
+      },
+    );
   }
 
   Future<void> _discover(int id) async {
@@ -214,21 +223,23 @@ class SearchCubit extends Cubit<SearchState> {
         clearError: true,
       ),
     );
-    try {
-      final results = await _api.discover(state.filters);
-      if (id != _requestId || isClosed) return;
-      // Filters are NOT cleaned here: the results were made from them.
-      emit(state.copyWith(results: results, loading: false));
-    } catch (_) {
-      if (id != _requestId || isClosed) return;
-      emit(
-        state.copyWith(
-          loading: false,
-          results: const [],
-          error: 'Something went wrong, try again',
-        ),
-      );
-    }
+    final result = await _api.discover(state.filters);
+    if (id != _requestId || isClosed) return;
+
+    result.when(
+      success: (results) {
+        emit(state.copyWith(results: results, loading: false));
+      },
+      failure: (exception) {
+        emit(
+          state.copyWith(
+            loading: false,
+            results: const [],
+            error: exception.userMessage,
+          ),
+        );
+      },
+    );
   }
 
   /// Removes any filter that does not exist in the new results.

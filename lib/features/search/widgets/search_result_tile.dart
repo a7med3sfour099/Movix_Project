@@ -4,7 +4,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:movixapp/Widgets/media_poster.dart';
 import 'package:movixapp/features/actors/screens/actor_profile_screen.dart';
 import 'package:movixapp/features/details/views/media_details_view.dart';
-import 'package:movixapp/features/movies/data/movies_api.dart';
+import 'package:movixapp/core/services/genres_service.dart';
 import 'package:movixapp/features/search/data/search_result.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 
@@ -19,16 +19,22 @@ class SearchResultTile extends StatelessWidget {
 
   String get _badge {
     if (result.type == 'tv') return 'TV Show';
-    if (result.type == 'person') return result.gender == 1 ? 'Actress' : 'Actor';
+    if (result.type == 'person'){
+      return result.gender == 1 ? 'Actress' : 'Actor';
+    }
     return 'Movie';
   }
 
   String get _subtitle {
     if (result.isPerson) return result.knownFor.take(3).join(', ');
+
+    final genreMap = GenresService.instance.forType(result.type);
+
     final genres = result.genreIds
-        .map((id) => MoviesApi.genres[id])
+        .map((id) => genreMap[id])
         .whereType<String>()
         .take(2);
+
     return genres.join(' \u2022 ');
   }
 
@@ -62,8 +68,10 @@ class SearchResultTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
-                    padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.primary.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(6),
@@ -105,10 +113,7 @@ class SearchResultTile extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(
-              Symbols.chevron_right,
-              color: AppColors.disabledText,
-            ),
+            const Icon(Symbols.chevron_right, color: AppColors.disabledText),
           ],
         ),
       ),
@@ -184,12 +189,12 @@ class SearchResultTile extends StatelessWidget {
       child: result.image == null
           ? placeholder
           : Image.network(
-        result.image!,
-        width: width,
-        height: height,
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => placeholder,
-      ),
+              result.image!,
+              width: width,
+              height: height,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => placeholder,
+            ),
     );
   }
 }

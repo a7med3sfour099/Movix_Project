@@ -1,4 +1,4 @@
-import 'package:movixapp/features/movies/data/movies_api.dart';
+import 'package:movixapp/core/services/genres_service.dart';
 import 'package:movixapp/features/search/data/search_result.dart';
 
 enum SearchType { all, movies, tv }
@@ -15,7 +15,8 @@ extension SearchSortText on SearchSort {
 
   /// The little hint shown next to each option in the sort sheet.
   String hint(bool ascending) => switch (this) {
-    SearchSort.popularity => ascending ? 'Least popular first' : 'Most popular first',
+    SearchSort.popularity =>
+      ascending ? 'Least popular first' : 'Most popular first',
     SearchSort.rating => ascending ? '0 → 10' : '10 → 0',
     SearchSort.releaseDate => ascending ? 'Oldest first' : 'Newest first',
     SearchSort.title => ascending ? 'A → Z' : 'Z → A',
@@ -72,9 +73,9 @@ class SearchFilters {
 
   int get activeCount =>
       (type != SearchType.all ? 1 : 0) +
-          (genres.isNotEmpty ? 1 : 0) +
-          (minRating > 0 ? 1 : 0) +
-          (decade != null ? 1 : 0);
+      (genres.isNotEmpty ? 1 : 0) +
+      (minRating > 0 ? 1 : 0) +
+      (decade != null ? 1 : 0);
 
   bool matches(SearchResult r) {
     // People have no genre, rating or release date.
@@ -83,7 +84,9 @@ class SearchFilters {
     }
 
     if (genres.isNotEmpty) {
-      final names = r.genreIds.map((id) => MoviesApi.genres[id]);
+      final genreMap = GenresService.instance.forType(r.type);
+      final names = r.genreIds.map((id) => genreMap[id]);
+
       if (!names.any(genres.contains)) return false;
     }
 
