@@ -44,6 +44,7 @@ class MediaCard extends StatelessWidget {
         : null;
 
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onTap ?? () => _open(context),
       child: SizedBox(
         width: width,

@@ -14,8 +14,9 @@ import 'package:movixapp/core/services/auth_service.dart';
 
 class HeroActionButtons extends StatelessWidget {
   final Movie movie;
+  final bool? isGuest;
 
-  const HeroActionButtons({super.key, required this.movie});
+  const HeroActionButtons({super.key, required this.movie, this.isGuest});
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +24,7 @@ class HeroActionButtons extends StatelessWidget {
       children: [
         Expanded(child: _TrailerButton(movie: movie)),
         const Gap(10),
-        _SaveButton(movie: movie),
+        _SaveButton(movie: movie, isGuest: isGuest),
       ],
     );
   }
@@ -60,8 +61,9 @@ class _TrailerButton extends StatelessWidget {
 
 class _SaveButton extends StatelessWidget {
   final Movie movie;
+  final bool? isGuest;
 
-  const _SaveButton({required this.movie});
+  const _SaveButton({required this.movie, this.isGuest});
 
   MediaItem _toItem() => MediaItem(
     id: movie.id,
@@ -80,7 +82,7 @@ class _SaveButton extends StatelessWidget {
 
     return InkWell(
       onTap: () {
-        if (authService.value.isGuest) {
+        if (isGuest ?? authService.value.isGuest) {
           Navigator.push(
             context,
             MaterialPageRoute(builder: (_) => const GuestModeErrorView()),

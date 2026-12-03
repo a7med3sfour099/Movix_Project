@@ -4,8 +4,15 @@ import 'package:movixapp/core/data/media_repository.dart';
 import 'package:movixapp/core/network/result.dart';
 import 'package:movixapp/features/home/cubit/count_state.dart';
 
+typedef CountFetcher =
+    Future<Result<int>> Function(String path, {Map<String, dynamic>? query});
+
 class CountsCubit extends Cubit<CountsState> {
-  CountsCubit() : super(CountsInitial());
+  CountsCubit({CountFetcher? fetchCount})
+    : _fetchCount = fetchCount ?? _defaultFetchCount,
+      super(CountsInitial());
+
+  final CountFetcher _fetchCount;
 
   // Only count titles people actually rated, so the numbers are real and
   // different per category (not just TMDB's huge raw totals).
@@ -13,14 +20,20 @@ class CountsCubit extends Cubit<CountsState> {
   static const _movieFilter = {'vote_count.gte': 300};
   static const _tvFilter = {'vote_count.gte': 100};
 
+  static Future<Result<int>> _defaultFetchCount(
+    String path, {
+    Map<String, dynamic>? query,
+  }) {
+    return MediaRepository.instance.getCount(path, query: query);
+  }
+
   Future<void> loadCounts() async {
     emit(CountsLoading());
-    final repo = MediaRepository.instance;
 
     final results = await Future.wait([
-      repo.getCount(ApiEndpoints.discoverMovies, query: _movieFilter),
-      repo.getCount(ApiEndpoints.discoverTvShows, query: _tvFilter),
-      repo.getCount(ApiEndpoints.popularActors),
+      _fetchCount(ApiEndpoints.discoverMovies, query: _movieFilter),
+      _fetchCount(ApiEndpoints.discoverTvShows, query: _tvFilter),
+      _fetchCount(ApiEndpoints.popularActors),
     ]);
 
     if (isClosed) return;
@@ -32,10 +45,12 @@ class CountsCubit extends Cubit<CountsState> {
       }
     }
 
-    emit(CountsLoaded(
-      movies: (results[0] as Success<int>).data,
-      tvShows: (results[1] as Success<int>).data,
-      actors: (results[2] as Success<int>).data,
-    ));
+    emit(
+      CountsLoaded(
+        movies: (results[0] as Success<int>).data,
+        tvShows: (results[1] as Success<int>).data,
+        actors: (results[2] as Success<int>).data,
+      ),
+    );
   }
 }

@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
 import 'package:movixapp/core/constants/api_endpoints.dart';
 import 'package:movixapp/core/network/api_service.dart';
 import 'package:movixapp/core/network/result.dart';
@@ -8,10 +9,15 @@ import 'package:movixapp/features/home/data/movie_details.dart';
 typedef PageResult = ({List<MediaItem> items, bool hasMore});
 
 class MediaRepository {
-  MediaRepository._();
+  MediaRepository._({ApiService? api}) : _api = api ?? ApiService.instance;
   static final MediaRepository instance = MediaRepository._();
 
-  final _api = ApiService.instance;
+  @visibleForTesting
+  factory MediaRepository.test({required ApiService api}) {
+    return MediaRepository._(api: api);
+  }
+
+  final ApiService _api;
 
   Future<Result<List<MediaItem>>> getList(
     String path,
@@ -30,7 +36,7 @@ class MediaRepository {
     }
 
     final all = <MediaItem>[];
-    final seen = <int>{};
+    final seen = <String>{};
     const batchSize = 2;
 
     for (var start = 1; start <= pages; start += batchSize) {
@@ -48,7 +54,7 @@ class MediaRepository {
       for (final r in responses) {
         if (r case Failure(:final exception)) return Failure(exception);
         for (final item in (r as Success<List<MediaItem>>).data) {
-          if (seen.add(item.id)) all.add(item);
+          if (seen.add('${item.type} ${item.id}')) all.add(item);
         }
       }
 
