@@ -10,10 +10,14 @@ class SearchSkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Skeletonizer(
       enabled: true,
+      effect: const ShimmerEffect(
+        baseColor: AppColors.cardSurface,
+        highlightColor: AppColors.highlLight,
+      ),
       child: ListView.separated(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         itemCount: 6,
-        separatorBuilder: (_, __) => const SizedBox(height: 10),
+        separatorBuilder: (_, _) => const SizedBox(height: 10),
         itemBuilder: (context, index) {
           return Container(
             padding: const EdgeInsets.all(10),
@@ -63,7 +67,7 @@ class SearchSkeleton extends StatelessWidget {
                         width: 150,
                         height: 12,
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.05),
+                          color: AppColors.disabledText.withValues(alpha: 0.3),
                           borderRadius: BorderRadius.circular(4),
                         ),
                       ),
@@ -75,7 +79,7 @@ class SearchSkeleton extends StatelessWidget {
                             width: 40,
                             height: 10,
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.05),
+                              color: AppColors.tertiary.withValues(alpha: 0.3),
                               borderRadius: BorderRadius.circular(4),
                             ),
                           ),
