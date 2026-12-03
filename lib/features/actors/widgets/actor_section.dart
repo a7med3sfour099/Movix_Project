@@ -11,18 +11,20 @@ class ActorSection extends StatelessWidget {
   final String title;
   final String path;
   final VoidCallback? onSeeMore;
+  final ActorsRepository? repository;
 
   const ActorSection({
     super.key,
     required this.title,
     required this.path,
     this.onSeeMore,
+    this.repository,
   });
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => ActorSectionCubit(ActorsRepository(), path),
+      create: (_) => ActorSectionCubit(repository ?? ActorsRepository(), path),
       child: _ActorSectionBody(title: title, onSeeMore: onSeeMore),
     );
   }
