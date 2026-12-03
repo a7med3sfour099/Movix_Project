@@ -4,7 +4,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:movixapp/Widgets/underline_tabs.dart';
 import 'package:movixapp/core/bottom_bar.dart';
 import 'package:movixapp/features/details/views/media_details_view.dart';
-import 'package:movixapp/features/history/widgets/history_card_widget.dart';
+import 'package:movixapp/features/library/widgets/history_card_widget.dart';
 import 'package:movixapp/features/home/data/media_item.dart';
 import 'package:movixapp/features/home/widgets/home_tabs.dart';
 import 'package:movixapp/features/library/cubit/library_cubit.dart';

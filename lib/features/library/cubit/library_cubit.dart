@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:movixapp/features/history/data/watched_database.dart';
+import 'package:movixapp/features/library/data/watched_database.dart';
 import 'package:movixapp/features/home/data/media_item.dart';
 import 'package:movixapp/features/profile/data/profile_database.dart';
 import 'library_state.dart';
