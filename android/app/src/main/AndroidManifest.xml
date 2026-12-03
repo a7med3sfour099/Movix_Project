@@ -1,6 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 
     <application
         android:label="movixapp"
@@ -39,7 +40,8 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
 
-            <!-- Firebase Deep Links & App Links -->
+
+            <!-- Firebase Authentication App Links -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
 
@@ -49,12 +51,9 @@
                 <data
                     android:scheme="https"
                     android:host="movix-project-301f5.firebaseapp.com"
-                    android:pathPrefix="/__/auth/" />
-                <data
-                    android:scheme="https"
-                    android:host="movix-project-301f5.firebaseapp.com"
-                    android:pathPrefix="/finishReset" />
+                    android:pathPrefix="/__/auth/links" />
             </intent-filter>
+
 
             <!-- Custom URL Scheme Deep Links -->
             <intent-filter>
