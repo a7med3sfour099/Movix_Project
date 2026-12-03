@@ -1,23 +1,22 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:movixapp/core/network/firebase_error_handler.dart';
 import 'package:movixapp/core/services/auth_service.dart';
 import 'package:movixapp/features/auth/cubit/forget_password_state.dart';
 
-
 class ResetPasswordCubit extends Cubit<ForgetPasswordState> {
-  ResetPasswordCubit({required this.oobCode})
-      : super(ForgetPasswordInitial());
+  ResetPasswordCubit({required this.oobCode, AuthService? service})
+    : _authService = service ?? authService.value,
+      super(ForgetPasswordInitial());
 
-  final AuthService _authService = authService.value;
+  final AuthService _authService;
   final String oobCode;
 
   final formKey = GlobalKey<FormState>();
   final newPasswordController = TextEditingController();
   final confirmPasswordController = TextEditingController();
 
-    @override
+  @override
   Future<void> close() {
     newPasswordController.dispose();
     confirmPasswordController.dispose();
@@ -35,9 +34,7 @@ class ResetPasswordCubit extends Cubit<ForgetPasswordState> {
     formKey.currentState?.reset();
   }
 
-  Future<void> resetPassword({
-    required String newPassword,
-  }) async {
+  Future<void> resetPassword({required String newPassword}) async {
     emit(ResetPasswordLoading());
 
     try {
@@ -50,11 +47,7 @@ class ResetPasswordCubit extends Cubit<ForgetPasswordState> {
       emit(ResetPasswordSuccess());
     } catch (error) {
       if (isClosed) return;
-      emit(
-        ResetPasswordFailure(
-         FirebaseErrorHandler.getMessage(error),
-        ),
-      );
+      emit(ResetPasswordFailure(FirebaseErrorHandler.getMessage(error)));
     }
   }
 }

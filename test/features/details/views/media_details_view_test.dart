@@ -6,7 +6,6 @@ import 'package:mocktail/mocktail.dart';
 import 'package:movixapp/core/bottom_bar_cubit.dart';
 import 'package:movixapp/core/network/internet_cubit.dart';
 import 'package:movixapp/features/details/cubit/media_details_cubit.dart';
-import 'package:movixapp/features/details/cubit/media_details_state.dart';
 import 'package:movixapp/features/details/data/cast_member.dart';
 import 'package:movixapp/features/details/data/details_api.dart';
 import 'package:movixapp/features/details/data/media_details.dart';

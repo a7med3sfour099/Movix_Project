@@ -6,9 +6,11 @@ import 'package:movixapp/core/services/auth_service.dart';
 import 'auth_state.dart';
 
 class AuthCubit extends Cubit<AuthState> {
-  AuthCubit() : super(AuthInitial());
+  AuthCubit({AuthService? service})
+    : _authService = service ?? authService.value,
+      super(AuthInitial());
 
-  final AuthService _authService = authService.value;
+  final AuthService _authService;
 
   final signupFormKey = GlobalKey<FormState>();
   final loginFormKey = GlobalKey<FormState>();

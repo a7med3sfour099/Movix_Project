@@ -5,9 +5,11 @@ import 'package:movixapp/core/services/auth_service.dart';
 import 'package:movixapp/features/auth/cubit/change_password_state.dart';
 
 class ChangePasswordCubit extends Cubit<ChangePasswordState> {
-  ChangePasswordCubit() : super(ChangePasswordInitial());
+  ChangePasswordCubit({AuthService? service})
+    : _authService = service ?? authService.value,
+      super(ChangePasswordInitial());
 
-  final AuthService _authService = authService.value;
+  final AuthService _authService;
 
   final formKey = GlobalKey<FormState>();
   final currentPasswordController = TextEditingController();
@@ -28,7 +30,6 @@ class ChangePasswordCubit extends Cubit<ChangePasswordState> {
     confirmPasswordController.clear();
     formKey.currentState?.reset();
   }
-
 
   void onPasswordChanged() {
     if (isClosed) return;
@@ -63,9 +64,7 @@ class ChangePasswordCubit extends Cubit<ChangePasswordState> {
       emit(ChangePasswordSuccess());
     } catch (error) {
       if (isClosed) return;
-      emit(
-        ChangePasswordFailure(FirebaseErrorHandler.getMessage(error)),
-      );
+      emit(ChangePasswordFailure(FirebaseErrorHandler.getMessage(error)));
     }
   }
 }

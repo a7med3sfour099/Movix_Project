@@ -4,11 +4,12 @@ import 'package:movixapp/core/network/firebase_error_handler.dart';
 import 'package:movixapp/core/services/auth_service.dart';
 import 'package:movixapp/features/auth/cubit/forget_password_state.dart';
 
-
 class ForgetPasswordCubit extends Cubit<ForgetPasswordState> {
-  ForgetPasswordCubit() : super(ForgetPasswordInitial());
+  ForgetPasswordCubit({AuthService? service})
+    : _authService = service ?? authService.value,
+      super(ForgetPasswordInitial());
 
-  final AuthService _authService = authService.value;
+  final AuthService _authService;
 
   final formKey = GlobalKey<FormState>();
   final emailController = TextEditingController();
@@ -19,7 +20,7 @@ class ForgetPasswordCubit extends Cubit<ForgetPasswordState> {
     return super.close();
   }
 
-void clearControllers() {
+  void clearControllers() {
     emailController.clear();
     formKey.currentState?.reset();
   }
@@ -35,5 +36,4 @@ void clearControllers() {
       emit(ForgetPasswordFailure(FirebaseErrorHandler.getMessage(error)));
     }
   }
-
 }
