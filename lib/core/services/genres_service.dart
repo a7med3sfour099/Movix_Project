@@ -3,53 +3,72 @@ import 'package:movixapp/core/constants/api_endpoints.dart';
 import 'package:movixapp/core/network/api_service.dart';
 import 'package:movixapp/core/network/result.dart';
 
-class GenresService extends Cubit<Map<int, String>> {
+typedef GenreMap = Map<int, String>;
+typedef GenresState = Map<String, GenreMap>;
+
+class GenresService extends Cubit<GenresState> {
   GenresService._() : super(const {});
+
   static final GenresService instance = GenresService._();
 
-  final Map<int, String> _cache = {};
-  final Map<String, Map<int, String>> _byType = {};
+  final Map<String, GenreMap> _byType = {};
   bool _loaded = false;
+  Future<Result<void>>? _loadingFuture;
 
-  Future<Result<void>> ensureLoaded() async {
-    if (_loaded) return const Success(null);
+  Future<Result<void>> ensureLoaded() {
+    if (_loaded) {
+      return Future.value(const Success(null));
+    }
 
-    final movieResult = await ApiService.instance.get<Map<int, String>>(
+    return _loadingFuture ??= _loadGenres().whenComplete(() {
+      _loadingFuture = null;
+    });
+  }
+
+  Future<Result<void>> _loadGenres() async {
+    final movieResult = await ApiService.instance.get<GenreMap>(
       ApiEndpoints.movieGenres,
-      parser: (json) => _parse(json),
-    );
-    final tvResult = await ApiService.instance.get<Map<int, String>>(
-      ApiEndpoints.tvGenres,
-      parser: (json) => _parse(json),
+      parser: _parse,
     );
 
     if (movieResult case Failure(:final exception)) {
       return Failure(exception);
     }
+
+    final tvResult = await ApiService.instance.get<GenreMap>(
+      ApiEndpoints.tvGenres,
+      parser: _parse,
+    );
+
     if (tvResult case Failure(:final exception)) {
       return Failure(exception);
     }
 
-    final movies = (movieResult as Success<Map<int, String>>).data;
-    final tv = (tvResult as Success<Map<int, String>>).data;
+    final movies = (movieResult as Success<GenreMap>).data;
+    final tv = (tvResult as Success<GenreMap>).data;
 
-    _byType['movie'] = movies;
-    _byType['tv'] = tv;
-    _cache
-      ..addAll(movies)
-      ..addAll(tv);
+    _byType
+      ..['movie'] = Map.unmodifiable(movies)
+      ..['tv'] = Map.unmodifiable(tv);
+
     _loaded = true;
+
+    emit(Map.unmodifiable({'movie': _byType['movie']!, 'tv': _byType['tv']!}));
+
     return const Success(null);
   }
 
-  Map<int, String> _parse(dynamic json) => {
-    for (final g in (json as Map<String, dynamic>)['genres'] as List)
-      g['id'] as int: g['name'] as String,
+  GenreMap _parse(dynamic json) => {
+    for (final genre in (json as Map<String, dynamic>)['genres'] as List)
+      genre['id'] as int: genre['name'] as String,
   };
 
-  Map<int, String> forType(String type) {
-    return Map.unmodifiable(_byType[type] ?? const {});
+  GenreMap forType(String type) {
+    return _byType[type] ?? const {};
   }
 
-  String? nameFor(int? id) => id == null ? null : _cache[id];
+  String? nameFor(String type, int? id) {
+    if (id == null) return null;
+    return _byType[type]?[id];
+  }
 }

@@ -40,11 +40,20 @@ class LoggingInterceptor extends Interceptor {
   }
 
   dynamic _sanitizeRequestBody(dynamic data) {
-  if (data is Map || data is List) {
-    return _sanitize(data);
+    if (data is Map || data is List) {
+      return _sanitize(data);
+    }
+
+    return '[Request body omitted]';
   }
-  return '[Request body omitted]';
-}
+
+  dynamic _sanitizeErrorBody(dynamic data) {
+    if (data is Map || data is List) {
+      return _sanitize(data);
+    }
+
+    return '[Error response omitted]';
+  }
 
   Map<String, dynamic> _sanitizeHeaders(Map<String, dynamic> headers) {
     return headers.map((key, value) {
@@ -56,39 +65,63 @@ class LoggingInterceptor extends Interceptor {
     });
   }
 
-  /// Print request options and data object
+  Uri _sanitizeUri(Uri uri) {
+    final queryParameters = uri.queryParametersAll;
+
+    if (queryParameters.isEmpty) {
+      return uri;
+    }
+
+    final sanitizedParameters = <String, List<String>>{};
+
+    queryParameters.forEach((key, values) {
+      sanitizedParameters[key] = _sensitiveFields.contains(key.toLowerCase())
+          ? ['***']
+          : values;
+    });
+
+    return uri.replace(queryParameters: sanitizedParameters);
+  }
+
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     if (kDebugMode) {
-      debugPrint('→ ${options.method} ${options.uri}');
+      debugPrint('→ ${options.method} ${_sanitizeUri(options.uri)}');
       debugPrint('  headers: ${_sanitizeHeaders(options.headers)}');
+
       if (options.data != null) {
         debugPrint('  body: ${_sanitizeRequestBody(options.data)}');
       }
     }
+
     handler.next(options);
   }
 
-  /// Print response status code
   @override
   void onResponse(Response response, ResponseInterceptorHandler handler) {
     if (kDebugMode) {
-      debugPrint('← ${response.statusCode} ${response.requestOptions.uri}');
+      debugPrint(
+        '← ${response.statusCode} '
+        '${_sanitizeUri(response.requestOptions.uri)}',
+      );
     }
+
     handler.next(response);
   }
 
-  /// Print error status code
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
     if (kDebugMode) {
       debugPrint(
-        '✖ ${err.response?.statusCode ?? err.type} ${err.requestOptions.uri}',
+        '✖ ${err.response?.statusCode ?? err.type} '
+        '${_sanitizeUri(err.requestOptions.uri)}',
       );
+
       if (err.response?.data != null) {
-        debugPrint('  error: ${_sanitize(err.response!.data)}');
+        debugPrint('  error: ${_sanitizeErrorBody(err.response!.data)}');
       }
     }
+
     handler.next(err);
   }
 }

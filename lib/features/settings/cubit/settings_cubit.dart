@@ -5,13 +5,21 @@ import 'package:movixapp/core/services/notification_service.dart';
 import 'package:movixapp/features/profile/data/profile_database.dart';
 
 class SettingsCubit extends Cubit<bool> {
-  SettingsCubit() : super(true) {
+  SettingsCubit({
+    NotificationService? notificationService,
+    ProfileDatabase? database,
+    FirebaseAuth? firebaseAuth,
+  }) : _notificationService =
+           notificationService ?? NotificationService.instance,
+       _database = database ?? ProfileDatabase(),
+       _firebaseAuth = firebaseAuth ?? FirebaseAuth.instance,
+       super(true) {
     _loadNotificationSetting();
   }
 
-  final NotificationService _notificationService = NotificationService.instance;
-
-  final ProfileDatabase _database = ProfileDatabase();
+  final NotificationService _notificationService;
+  final ProfileDatabase _database;
+  final FirebaseAuth _firebaseAuth;
 
   int _toggleGeneration = 0;
 
@@ -56,7 +64,7 @@ class SettingsCubit extends Cubit<bool> {
     if (value) {
       try {
         final permissionGranted = await _notificationService
-        .requestNotificationPermission();
+            .requestNotificationPermission();
 
         if (!permissionGranted) {
           debugPrint('Notification permission was not granted.');
@@ -71,18 +79,18 @@ class SettingsCubit extends Cubit<bool> {
   }
 
   Future<void> _restoreActiveReminders() async {
-    final userId = FirebaseAuth.instance.currentUser?.uid;
+    final userId = _firebaseAuth.currentUser?.uid;
 
     if (userId == null) return;
 
     final reminders = await _database.getReminders(userId);
 
-    if (FirebaseAuth.instance.currentUser?.uid != userId) return;
+    if (_firebaseAuth.currentUser?.uid != userId) return;
 
     for (final reminder in reminders) {
       if (!reminder.isEnabled) continue;
 
-      if (FirebaseAuth.instance.currentUser?.uid != userId) return;
+      if (_firebaseAuth.currentUser?.uid != userId) return;
 
       try {
         await _notificationService.scheduleReminder(

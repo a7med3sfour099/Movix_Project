@@ -1,16 +1,22 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
 import 'package:movixapp/core/network/api_error.dart';
 import 'package:movixapp/core/network/app_exceptions.dart';
 import 'package:movixapp/core/network/dio_client.dart';
 import 'package:movixapp/core/network/result.dart';
 
 class ApiService {
-  ApiService._();
+  ApiService._({Dio? dio}) : _dio = dio ?? DioClient.instance.dio;
 
   static final ApiService instance = ApiService._();
   factory ApiService() => instance;
 
-  final Dio _dio = DioClient.instance.dio;
+  @visibleForTesting
+  factory ApiService.test({required Dio dio}) {
+    return ApiService._(dio: dio);
+  }
+
+  final Dio _dio;
 
   /// CRUD METHODS
   /// get

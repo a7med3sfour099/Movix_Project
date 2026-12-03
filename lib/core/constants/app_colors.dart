@@ -21,6 +21,7 @@ class AppColors {
   static const Color darkSurface = Color(0xFF0B1512);
   static const Color cardSurface = Color(0xFF1B2823);
   static const Color inputSurface = Color(0xFF13221C);
+  static const Color highlLight = Color(0xFF2A3D35);
   static const Color inputFieldBackground = Color(0Xff102B27);
 
   //Stack

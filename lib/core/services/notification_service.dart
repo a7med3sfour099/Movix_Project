@@ -10,14 +10,22 @@ import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 import 'dart:convert';
 import 'package:movixapp/core/services/app_navigation_service.dart';
+import 'package:flutter/foundation.dart';
 
 class NotificationService {
-  NotificationService._();
+  NotificationService._({FlutterLocalNotificationsPlugin? notifications})
+    : _notifications = notifications ?? FlutterLocalNotificationsPlugin();
 
   static final NotificationService instance = NotificationService._();
 
-  final FlutterLocalNotificationsPlugin _notifications =
-      FlutterLocalNotificationsPlugin();
+  @visibleForTesting
+  factory NotificationService.test({
+    required FlutterLocalNotificationsPlugin notifications,
+  }) {
+    return NotificationService._(notifications: notifications);
+  }
+
+  final FlutterLocalNotificationsPlugin _notifications;
 
   static const String _channelId = 'movie_reminders';
   static const String _channelName = 'Movie Reminders';
