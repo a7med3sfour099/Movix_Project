@@ -2,7 +2,10 @@ import 'package:movixapp/features/profile/data/profile_database.dart';
 import 'package:sqflite/sqflite.dart';
 
 class RatingDatabase {
-  final ProfileDatabase _profileDb = ProfileDatabase();
+  RatingDatabase({ProfileDatabase? profileDatabase})
+    : _profileDb = profileDatabase ?? ProfileDatabase();
+
+  final ProfileDatabase _profileDb;
 
   // Called by movix.db when it creates or upgrades
   static Future<void> createTable(Database db) async {
