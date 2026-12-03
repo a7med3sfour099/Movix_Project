@@ -3,7 +3,9 @@ import 'package:movixapp/core/network/dio_client.dart';
 import 'package:movixapp/features/details/data/media_details.dart';
 
 class DetailsApi {
-  final Dio _dio = DioClient.instance.dio;
+  DetailsApi({Dio? dio}) : _dio = dio ?? DioClient.instance.dio;
+
+  final Dio _dio;
 
   /// One request gets everything the details screen needs.
   Future<MediaDetails> getDetails(String type, int id) async {

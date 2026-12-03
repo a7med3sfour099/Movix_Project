@@ -28,11 +28,20 @@ extension MediaDetailsX on MediaDetails {
 
 class MediaActionBar extends StatelessWidget {
   final MediaDetails details;
+  final FirebaseAuth? firebaseAuth;
+  final RatingDatabase? ratingDatabase;
 
-  const MediaActionBar({super.key, required this.details});
+  const MediaActionBar({
+    super.key,
+    required this.details,
+    this.firebaseAuth,
+    this.ratingDatabase,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final auth = firebaseAuth ?? FirebaseAuth.instance;
+    final ratings = ratingDatabase ?? RatingDatabase();
     final libraryCubit = context.watch<LibraryCubit>();
     final isFavorite = libraryCubit.isFavorite(details.id, details.type);
     final isInWatchlist = libraryCubit.isInWatchlist(details.id, details.type);
@@ -52,18 +61,16 @@ class MediaActionBar extends StatelessWidget {
               icon: Symbols.star,
               label: 'Rate Now',
               onTap: () async {
-                final isGuest =
-                    FirebaseAuth.instance.currentUser?.isAnonymous ?? false;
+                final isGuest = auth.currentUser?.isAnonymous ?? false;
 
                 if (isGuest) {
                   Navigator.pushNamed(context, '/guest-mode-error');
                   return;
                 }
-                final userId = FirebaseAuth.instance.currentUser?.uid;
-                final ratingDb = RatingDatabase();
+                final userId = auth.currentUser?.uid;
                 var oldRating = 0;
                 if (userId != null) {
-                  oldRating = await ratingDb.getRating(
+                  oldRating = await ratings.getRating(
                     userId,
                     details.id,
                     details.type,
@@ -82,7 +89,7 @@ class MediaActionBar extends StatelessWidget {
 
                 if (rating == null) return;
                 if (userId != null) {
-                  await ratingDb.saveRating(
+                  await ratings.saveRating(
                     userId,
                     details.id,
                     details.type,
@@ -105,8 +112,7 @@ class MediaActionBar extends StatelessWidget {
               label: 'Watchlist',
               selected: isInWatchlist,
               onTap: () {
-                final isGuest =
-                    FirebaseAuth.instance.currentUser?.isAnonymous ?? false;
+                final isGuest = auth.currentUser?.isAnonymous ?? false;
 
                 if (isGuest) {
                   Navigator.pushNamed(context, '/guest-mode-error');
@@ -170,8 +176,7 @@ class MediaActionBar extends StatelessWidget {
                     ),
                   );
                 } else {
-                  final isGuest =
-                      FirebaseAuth.instance.currentUser?.isAnonymous ?? false;
+                  final isGuest = auth.currentUser?.isAnonymous ?? false;
                   if (isGuest) {
                     Navigator.pushNamed(context, '/guest-mode-error');
                     return;
@@ -189,8 +194,7 @@ class MediaActionBar extends StatelessWidget {
               label: 'Watched',
               selected: isWatched,
               onTap: () {
-                final isGuest =
-                    FirebaseAuth.instance.currentUser?.isAnonymous ?? false;
+                final isGuest = auth.currentUser?.isAnonymous ?? false;
 
                 if (isGuest) {
                   Navigator.pushNamed(context, '/guest-mode-error');

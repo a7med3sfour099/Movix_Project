@@ -5,10 +5,14 @@ import 'media_details_state.dart';
 class MediaDetailsCubit extends Cubit<MediaDetailsState> {
   final String type;
   final int id;
-  final _api = DetailsApi();
+  final DetailsApi _api;
 
-  MediaDetailsCubit({required this.type, required this.id})
-    : super(const MediaDetailsState(loading: true));
+  MediaDetailsCubit({
+    required this.type,
+    required this.id,
+    DetailsApi? api,
+  }) : _api = api ?? DetailsApi(),
+       super(const MediaDetailsState(loading: true));
 
   void selectTab(int index) {
     if (state.selectedTab != index) {
