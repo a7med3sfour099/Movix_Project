@@ -7,21 +7,31 @@ import 'package:movixapp/features/profile/data/profile_database.dart';
 import 'calendar_state.dart';
 
 class CalendarCubit extends Cubit<CalendarState> {
-  CalendarCubit()
-    : super(
-        CalendarState(
-          selectedDate: DateTime.now(),
-          currentMonth: DateTime(DateTime.now().year, DateTime.now().month, 1),
-          reminders: const [],
-        ),
-      ) {
-    _authSubscription = FirebaseAuth.instance.authStateChanges().listen((user) {
+  CalendarCubit({
+    ProfileDatabase? database,
+    NotificationService? notifications,
+    FirebaseAuth? firebaseAuth,
+    Stream<User?>? authStateChanges,
+  }) : _database = database ?? ProfileDatabase(),
+       _notifications = notifications ?? NotificationService.instance,
+       _auth = firebaseAuth ?? FirebaseAuth.instance,
+       super(
+         CalendarState(
+           selectedDate: DateTime.now(),
+           currentMonth: DateTime(DateTime.now().year, DateTime.now().month, 1),
+           reminders: const [],
+         ),
+       ) {
+    _authSubscription = (authStateChanges ?? _auth.authStateChanges()).listen((
+      user,
+    ) {
       unawaited(_handleAuthChange(user));
     });
   }
 
-  final ProfileDatabase _database = ProfileDatabase();
-  final NotificationService _notifications = NotificationService.instance;
+  final ProfileDatabase _database;
+  final NotificationService _notifications;
+  final FirebaseAuth _auth;
 
   late final StreamSubscription<User?> _authSubscription;
 
@@ -89,7 +99,7 @@ class CalendarCubit extends Cubit<CalendarState> {
   bool _isCurrentUser(String userId, int generation) {
     return !isClosed &&
         generation == _authGeneration &&
-        FirebaseAuth.instance.currentUser?.uid == userId;
+        _auth.currentUser?.uid == userId;
   }
 
   Future<void> _persistAndSync(
@@ -104,7 +114,7 @@ class CalendarCubit extends Cubit<CalendarState> {
     await _database.saveReminders(userId, reminders);
 
     if (isClosed ||
-        FirebaseAuth.instance.currentUser?.uid != userId ||
+        _auth.currentUser?.uid != userId ||
         _loadedUserId != userId) {
       return;
     }
@@ -152,7 +162,7 @@ class CalendarCubit extends Cubit<CalendarState> {
   }
 
   Future<bool> _enqueue(Future<void> Function(String userId) action) {
-    final userId = FirebaseAuth.instance.currentUser?.uid;
+    final userId = _auth.currentUser?.uid;
 
     if (userId == null) {
       _setError('Please sign in to manage reminders.');
@@ -162,7 +172,7 @@ class CalendarCubit extends Cubit<CalendarState> {
     final result = _mutationQueue.then((_) async {
       try {
         if (isClosed ||
-            FirebaseAuth.instance.currentUser?.uid != userId ||
+            _auth.currentUser?.uid != userId ||
             _loadedUserId != userId) {
           throw StateError('User changed or reminders are still loading.');
         }

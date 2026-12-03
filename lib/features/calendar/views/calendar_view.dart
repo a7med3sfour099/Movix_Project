@@ -14,157 +14,163 @@ import 'package:movixapp/features/calendar/widgets/calendar_month_card.dart';
 import 'package:movixapp/features/calendar/widgets/reminder_list_section.dart';
 
 class CalendarView extends StatelessWidget {
-  const CalendarView({super.key});
+  const CalendarView({super.key, this.cubit});
+
+  final CalendarCubit? cubit;
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => CalendarCubit(),
-      child: Scaffold(
-        backgroundColor: AppColors.background,
-        body: SafeArea(
-          child: BlocConsumer<CalendarCubit, CalendarState>(
-  listenWhen: (previous, current) =>
-      current.error != null && current.error != previous.error,
-  listener: (context, state) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(state.error!)),
-    );
-    context.read<CalendarCubit>().clearError();
-  },
-            builder: (context, state) {
-              final cubit = context.read<CalendarCubit>();
+    final child = Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: BlocConsumer<CalendarCubit, CalendarState>(
+          listenWhen: (previous, current) =>
+              current.error != null && current.error != previous.error,
+          listener: (context, state) {
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(state.error!)));
+            context.read<CalendarCubit>().clearError();
+          },
+          builder: (context, state) {
+            final cubit = context.read<CalendarCubit>();
 
-              final reminderDays =
-                  CalendarHelpers.calculateReminderDays(state.currentMonth, state.reminders);
+            final reminderDays = CalendarHelpers.calculateReminderDays(
+              state.currentMonth,
+              state.reminders,
+            );
 
-              return Column(
-                children: [
-                  // App Bar
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        const Align(
-                          alignment: Alignment.centerLeft,
-                          child: CustomBackButton(),
-                        ),
-                        const CustomText(
-                          text: 'Calender',
-                          size: 20,
-                          weight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ],
-                    ),
+            return Column(
+              children: [
+                // App Bar
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      const Align(
+                        alignment: Alignment.centerLeft,
+                        child: CustomBackButton(),
+                      ),
+                      const CustomText(
+                        text: 'Calender',
+                        size: 20,
+                        weight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ],
                   ),
-                  // Body content
-                  Expanded(
-                    child: ListView(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      children: [
-                        CalendarMonthCard(
-                          currentMonth: state.currentMonth,
-                          selectedDate: state.selectedDate,
-                          reminderDays: reminderDays,
-                          onSelectDate: (date) => cubit.selectDate(date),
-                          onPreviousMonth: () => cubit.previousMonth(),
-                          onNextMonth: () => cubit.nextMonth(),
-                        ),
-                        const Gap(24),
-                        // SCHEDULED QUEUE Header
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const CustomText(
-                              text: 'SCHEDULED QUEUE',
-                              size: 12,
-                              weight: FontWeight.bold,
-                              color: AppColors.subtleText,
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 6),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF0F261E),
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(
-                                  color: const Color(0xFF1B4033),
-                                ),
-                              ),
-                              child: Row(
-                                children: [
-                                  Container(
-                                    width: 6,
-                                    height: 6,
-                                    decoration: const BoxDecoration(
-                                      color: AppColors.primary,
-                                      shape: BoxShape.circle,
-                                    ),
-                                  ),
-                                  const Gap(6),
-                                  CustomText(
-                                    text:
-                                        '${state.reminders.length} Reminders Scheduled',
-                                    size: 11,
-                                    weight: FontWeight.w600,
-                                    color: AppColors.primary,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                        const Gap(16),
-                        // Reminder List
-                        ReminderListSection(
-                          reminders: state.reminders,
-                          cubit: cubit,
-                        ),
-                        const Gap(16),
-                      ],
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                    child: CustomElevatedbutton(
-                      text: 'Add Reminder',
-                      backgroundColor: AppColors.primary,
-                      isLoading: false,
-                      onPressed: () {
-                        showModalBottomSheet(
-                          context: context,
-                          isScrollControlled: true,
-                          backgroundColor: Colors.transparent,
-                          builder: (_) => AddReminderView(calendarCubit: cubit),
-                        );
-                      },
-                      child: const Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                ),
+                // Body content
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    children: [
+                      CalendarMonthCard(
+                        currentMonth: state.currentMonth,
+                        selectedDate: state.selectedDate,
+                        reminderDays: reminderDays,
+                        onSelectDate: (date) => cubit.selectDate(date),
+                        onPreviousMonth: () => cubit.previousMonth(),
+                        onNextMonth: () => cubit.nextMonth(),
+                      ),
+                      const Gap(24),
+                      // SCHEDULED QUEUE Header
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Icon(
-                            Symbols.notification_add,
-                            size: 22,
-                            color: AppColors.darkSurface,
-                          ),
-                          Gap(8),
-                          CustomText(
-                            text: 'Add Reminder',
-                            size: 16,
+                          const CustomText(
+                            text: 'SCHEDULED QUEUE',
+                            size: 12,
                             weight: FontWeight.bold,
-                            color: AppColors.darkSurface,
+                            color: AppColors.subtleText,
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF0F261E),
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: const Color(0xFF1B4033),
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 6,
+                                  height: 6,
+                                  decoration: const BoxDecoration(
+                                    color: AppColors.primary,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                                const Gap(6),
+                                CustomText(
+                                  text:
+                                      '${state.reminders.length} Reminders Scheduled',
+                                  size: 11,
+                                  weight: FontWeight.w600,
+                                  color: AppColors.primary,
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
+                      const Gap(16),
+                      // Reminder List
+                      ReminderListSection(
+                        reminders: state.reminders,
+                        cubit: cubit,
+                      ),
+                      const Gap(16),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                  child: CustomElevatedbutton(
+                    text: 'Add Reminder',
+                    backgroundColor: AppColors.primary,
+                    isLoading: false,
+                    onPressed: () {
+                      showModalBottomSheet(
+                        context: context,
+                        isScrollControlled: true,
+                        backgroundColor: Colors.transparent,
+                        builder: (_) => AddReminderView(calendarCubit: cubit),
+                      );
+                    },
+                    child: const Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Symbols.notification_add,
+                          size: 22,
+                          color: AppColors.darkSurface,
+                        ),
+                        Gap(8),
+                        CustomText(
+                          text: 'Add Reminder',
+                          size: 16,
+                          weight: FontWeight.bold,
+                          color: AppColors.darkSurface,
+                        ),
+                      ],
                     ),
                   ),
-                ],
-              );
-            },
-          ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
+    return cubit == null
+        ? BlocProvider(create: (_) => CalendarCubit(), child: child)
+        : BlocProvider<CalendarCubit>.value(value: cubit!, child: child);
   }
 }

@@ -42,8 +42,10 @@ class SelectedMediaCard extends StatelessWidget {
                   top: 4,
                   left: 4,
                   child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0x990F1F1A),
                       borderRadius: BorderRadius.circular(6),
@@ -106,11 +108,7 @@ class SelectedMediaCard extends StatelessWidget {
       height: 68,
       color: const Color(0xFF1B2825),
       child: const Center(
-        child: Icon(
-          Symbols.movie,
-          color: AppColors.primary,
-          size: 24,
-        ),
+        child: Icon(Symbols.movie, color: AppColors.primary, size: 24),
       ),
     );
   }

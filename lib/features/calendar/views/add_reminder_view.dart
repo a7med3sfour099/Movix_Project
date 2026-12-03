@@ -23,28 +23,34 @@ class AddReminderView extends StatelessWidget {
     super.key,
     required this.calendarCubit,
     this.initialItem,
+    this.cubit,
   });
+
+  final AddReminderCubit? cubit;
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => AddReminderCubit(initialItem: initialItem),
-      child: Container(
-        decoration: const BoxDecoration(
-          color: AppColors.quaternary,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.viewInsetsOf(context).bottom + 16,
-          left: 18,
-          right: 18,
-          top: 20,
-        ),
-        child: SingleChildScrollView(
-          child: _ReminderForm(calendarCubit: calendarCubit),
-        ),
+    final child = Container(
+      decoration: const BoxDecoration(
+        color: AppColors.quaternary,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.viewInsetsOf(context).bottom + 16,
+        left: 18,
+        right: 18,
+        top: 20,
+      ),
+      child: SingleChildScrollView(
+        child: _ReminderForm(calendarCubit: calendarCubit),
       ),
     );
+    return cubit == null
+        ? BlocProvider(
+            create: (_) => AddReminderCubit(initialItem: initialItem),
+            child: child,
+          )
+        : BlocProvider<AddReminderCubit>.value(value: cubit!, child: child);
   }
 }
 

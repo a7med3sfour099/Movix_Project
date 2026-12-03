@@ -14,7 +14,9 @@ class AddReminderCubit extends Cubit<AddReminderState> {
   final TextEditingController titleController = TextEditingController();
   final TextEditingController searchController = TextEditingController();
 
-  AddReminderCubit({this.initialItem}) : super(const AddReminderState()) {
+  AddReminderCubit({this.initialItem, SearchApi? searchApi})
+    : _searchApi = searchApi ?? SearchApi(),
+      super(const AddReminderState()) {
     if (initialItem != null) {
       titleController.text = initialItem!.title;
       TimeOfDay? parsedTime;
@@ -49,7 +51,7 @@ class AddReminderCubit extends Cubit<AddReminderState> {
     }
   }
 
-  final SearchApi _searchApi = SearchApi();
+  final SearchApi _searchApi;
 
   // Same idea as the main Search page: wait until the user stops typing.
   Timer? _debounce;
