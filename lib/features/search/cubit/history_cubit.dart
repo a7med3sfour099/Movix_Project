@@ -10,11 +10,13 @@ class HistoryState {
 }
 
 class HistoryCubit extends Cubit<HistoryState> {
-  final SearchHistoryDatabase _db = SearchHistoryDatabase();
+  final SearchHistoryDataSource _db;
 
-  HistoryCubit() : super(const HistoryState()) {
-    load();
-  }
+HistoryCubit({SearchHistoryDataSource? db})
+    : _db = db ?? SearchHistoryDatabase(),
+      super(const HistoryState()) {
+  load();
+}
 
   Future<void> load() async {
     final searches = await _db.getSearches();

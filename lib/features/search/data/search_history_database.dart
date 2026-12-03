@@ -3,7 +3,17 @@ import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:movixapp/features/search/data/search_result.dart';
 
-class SearchHistoryDatabase {
+abstract class SearchHistoryDataSource {
+  Future<List<String>> getSearches();
+  Future<List<SearchResult>> getViewed();
+
+  Future<void> addSearch(String text);
+  Future<void> addViewed(SearchResult result);
+
+  Future<void> clearSearches();
+  Future<void> clearViewed();
+}
+class SearchHistoryDatabase implements SearchHistoryDataSource {
   // Guests share one bucket
   String get _userId => FirebaseAuth.instance.currentUser?.uid ?? 'guest';
 

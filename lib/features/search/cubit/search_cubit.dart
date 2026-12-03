@@ -123,17 +123,17 @@ class SearchState {
 }
 
 class SearchCubit extends Cubit<SearchState> {
-  final SearchApi _api;
+  final SearchApiDataSource _api;
   final TextEditingController searchController;
   Timer? _searchDebounce;
   int _requestId = 0;
 
-  SearchCubit({SearchApi? api, String initialQuery = ''})
+  SearchCubit({SearchApiDataSource? api, String initialQuery = ''})
     : _api = api ?? SearchApi(),
       searchController = TextEditingController(text: initialQuery),
       super(const SearchState());
 
-  SearchApi get searchApi => _api;
+  SearchApiDataSource get searchApi => _api;
 
   void initialize(String text) {
     if (text.trim().isNotEmpty) {

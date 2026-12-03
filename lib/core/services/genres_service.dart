@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:movixapp/core/constants/api_endpoints.dart';
 import 'package:movixapp/core/network/api_service.dart';
@@ -7,9 +8,14 @@ typedef GenreMap = Map<int, String>;
 typedef GenresState = Map<String, GenreMap>;
 
 class GenresService extends Cubit<GenresState> {
-  GenresService._() : super(const {});
+  GenresService._({ApiService? api})
+    : _api = api ?? ApiService.instance,
+      super(const {});
 
   static final GenresService instance = GenresService._();
+  factory GenresService.test({required ApiService api}) =>
+    GenresService._(api: api);
+  final ApiService _api;
 
   final Map<String, GenreMap> _byType = {};
   bool _loaded = false;
@@ -26,7 +32,7 @@ class GenresService extends Cubit<GenresState> {
   }
 
   Future<Result<void>> _loadGenres() async {
-    final movieResult = await ApiService.instance.get<GenreMap>(
+    final movieResult = await _api.get<GenreMap>(
       ApiEndpoints.movieGenres,
       parser: _parse,
     );
@@ -35,7 +41,7 @@ class GenresService extends Cubit<GenresState> {
       return Failure(exception);
     }
 
-    final tvResult = await ApiService.instance.get<GenreMap>(
+    final tvResult = await _api.get<GenreMap>(
       ApiEndpoints.tvGenres,
       parser: _parse,
     );
@@ -66,6 +72,17 @@ class GenresService extends Cubit<GenresState> {
   GenreMap forType(String type) {
     return _byType[type] ?? const {};
   }
+  @visibleForTesting
+void setGenresForTesting({
+  required GenreMap movies,
+  required GenreMap tv,
+}) {
+  _byType
+    ..['movie'] = Map.unmodifiable(movies)
+    ..['tv'] = Map.unmodifiable(tv);
+
+  _loaded = true;
+}
 
   String? nameFor(String type, int? id) {
     if (id == null) return null;

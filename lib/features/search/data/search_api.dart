@@ -8,7 +8,22 @@ import 'package:movixapp/features/search/data/search_result.dart';
 
 typedef _SearchPage = ({List<SearchResult> results, int totalPages});
 
-class SearchApi {
+abstract interface class SearchApiDataSource {
+  Future<Result<List<SearchResult>>> search(
+    String query,
+    SearchType type, {
+    int maxPages = 5,
+    CancelToken? cancelToken,
+  });
+
+  Future<Result<List<SearchResult>>> discover(
+    SearchFilters filters, {
+    int maxPages = 5,
+    CancelToken? cancelToken,
+  });
+  Future<Result<List<String>>> genreNames(SearchType type);
+}
+class SearchApi implements SearchApiDataSource {
   SearchApi({ApiService? api, GenresService? genresService})
     : _api = api ?? ApiService.instance,
       _genresService = genresService ?? GenresService.instance;
