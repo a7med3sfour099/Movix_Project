@@ -3,7 +3,10 @@ import 'package:movixapp/features/profile/data/profile_database.dart';
 import 'package:sqflite/sqflite.dart';
 
 class WatchedDatabase {
-  final ProfileDatabase _profileDb = ProfileDatabase();
+  WatchedDatabase({ProfileDatabase? profileDatabase})
+    : _profileDb = profileDatabase ?? ProfileDatabase();
+
+  final ProfileDatabase _profileDb;
 
   // Called by movix.db when it creates or upgrades
   static Future<void> createTable(Database db) async {
@@ -51,22 +54,18 @@ class WatchedDatabase {
   // Same movie again just updates its time
   Future<void> addWatched(String userId, MediaItem item) async {
     final db = await _profileDb.openMyDatabase();
-    await db.insert(
-      'watched',
-      {
-        'user_id': userId,
-        'media_id': item.id,
-        'media_type': item.type,
-        'title': item.title,
-        'year': item.year,
-        'date': item.date,
-        'rating': item.rating,
-        'genre_id': item.genreId,
-        'image': item.image,
-        'watched_at': DateTime.now().millisecondsSinceEpoch,
-      },
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
+    await db.insert('watched', {
+      'user_id': userId,
+      'media_id': item.id,
+      'media_type': item.type,
+      'title': item.title,
+      'year': item.year,
+      'date': item.date,
+      'rating': item.rating,
+      'genre_id': item.genreId,
+      'image': item.image,
+      'watched_at': DateTime.now().millisecondsSinceEpoch,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   Future<void> removeWatched(String userId, int mediaId, String type) async {

@@ -173,15 +173,15 @@ class HistoryCard extends StatelessWidget {
 
                 /// Green = not in favorites yet. Grey "In favorite" = it is
                 /// there, press again to remove it (same as the Library cards).
-
                 SizedBox(
                   width: double.infinity,
                   height: 35,
                   child: ElevatedButton(
                     onPressed: onFavorite,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor:
-                          isFavorite ? AppColors.border : AppColors.primary,
+                      backgroundColor: isFavorite
+                          ? AppColors.border
+                          : AppColors.primary,
                       foregroundColor: isFavorite
                           ? AppColors.tertiary
                           : AppColors.darkSurface,

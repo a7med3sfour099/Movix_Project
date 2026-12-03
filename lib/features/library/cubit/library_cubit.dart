@@ -8,26 +8,38 @@ import 'library_state.dart';
 import 'dart:developer' as developer;
 
 class LibraryCubit extends Cubit<LibraryState> {
-  LibraryCubit() : super(const LibraryState()) {
-    _authSubscription = FirebaseAuth.instance.authStateChanges().listen((
-      user,
-    ) async {
-      if (isClosed) return;
+  LibraryCubit({
+    ProfileDatabase? database,
+    WatchedDatabase? watchedDatabase,
+    FirebaseAuth? firebaseAuth,
+    Stream<User?>? authStateChanges,
+  }) : _database = database ?? ProfileDatabase(),
+       _watchedDatabase = watchedDatabase ?? WatchedDatabase(),
+       _firebaseAuth = firebaseAuth,
+       super(const LibraryState()) {
+    _authSubscription =
+        (authStateChanges ?? FirebaseAuth.instance.authStateChanges()).listen((
+          user,
+        ) async {
+          if (isClosed) return;
 
-      final generation = ++loadGeneration;
+          final generation = ++loadGeneration;
 
-      emit(LibraryState(selectedTab: state.selectedTab));
+          emit(LibraryState(selectedTab: state.selectedTab));
 
-      if (user == null || user.isAnonymous) return;
+          if (user == null || user.isAnonymous) return;
 
-      await _loadLibraryForUser(user.uid, generation);
-    });
+          await _loadLibraryForUser(user.uid, generation);
+        });
   }
 
-  final ProfileDatabase _database = ProfileDatabase();
-  final WatchedDatabase _watchedDatabase = WatchedDatabase();
+  final ProfileDatabase _database;
+  final WatchedDatabase _watchedDatabase;
+  final FirebaseAuth? _firebaseAuth;
   late final StreamSubscription<User?> _authSubscription;
   int loadGeneration = 0;
+
+  FirebaseAuth get _auth => _firebaseAuth ?? FirebaseAuth.instance;
 
   void selectTab(int index) {
     if (state.selectedTab != index) {
@@ -69,7 +81,7 @@ class LibraryCubit extends Cubit<LibraryState> {
 
       if (isClosed ||
           generation != loadGeneration ||
-          FirebaseAuth.instance.currentUser?.uid != userId) {
+          _auth.currentUser?.uid != userId) {
         return;
       }
 
@@ -92,7 +104,7 @@ class LibraryCubit extends Cubit<LibraryState> {
   }
 
   Future<void> _persist() async {
-    final userId = FirebaseAuth.instance.currentUser?.uid;
+    final userId = _auth.currentUser?.uid;
     if (userId == null) return;
     final favorites = List<MediaItem>.unmodifiable(state.favorites);
     final watchlist = List<MediaItem>.unmodifiable(state.watchlist);
@@ -104,7 +116,7 @@ class LibraryCubit extends Cubit<LibraryState> {
   }
 
   Future<void> _saveWatched(MediaItem item) async {
-    final userId = FirebaseAuth.instance.currentUser?.uid;
+    final userId = _auth.currentUser?.uid;
     if (userId == null) return;
     _enqueueWrite(
       'save watched item',
@@ -113,7 +125,7 @@ class LibraryCubit extends Cubit<LibraryState> {
   }
 
   Future<void> _deleteWatched(MediaItem item) async {
-    final userId = FirebaseAuth.instance.currentUser?.uid;
+    final userId = _auth.currentUser?.uid;
     if (userId == null) return;
     _enqueueWrite(
       'delete watched item',
@@ -124,7 +136,7 @@ class LibraryCubit extends Cubit<LibraryState> {
   bool _same(MediaItem item, int id, String type) =>
       item.id == id && item.type == type;
   void toggleFavorite(MediaItem item) {
-    if (FirebaseAuth.instance.currentUser?.isAnonymous ?? true) return;
+    if (_auth.currentUser?.isAnonymous ?? true) return;
 
     final favorites = List<MediaItem>.from(state.favorites);
     final index = favorites.indexWhere(
@@ -142,7 +154,7 @@ class LibraryCubit extends Cubit<LibraryState> {
   }
 
   void removeFromFavorites(MediaItem item) {
-    if (FirebaseAuth.instance.currentUser?.isAnonymous ?? true) return;
+    if (_auth.currentUser?.isAnonymous ?? true) return;
 
     final favorites = List<MediaItem>.from(state.favorites);
     favorites.removeWhere((element) => _same(element, item.id, item.type));
@@ -152,7 +164,7 @@ class LibraryCubit extends Cubit<LibraryState> {
   }
 
   bool toggleWatchlist(MediaItem item) {
-    if (FirebaseAuth.instance.currentUser?.isAnonymous ?? true) return false;
+    if (_auth.currentUser?.isAnonymous ?? true) return false;
 
     if (isWatched(item.id, item.type) && !isInWatchlist(item.id, item.type)) {
       return false;
@@ -175,7 +187,7 @@ class LibraryCubit extends Cubit<LibraryState> {
   }
 
   void removeFromWatchlist(MediaItem item) {
-    if (FirebaseAuth.instance.currentUser?.isAnonymous ?? true) return;
+    if (_auth.currentUser?.isAnonymous ?? true) return;
 
     final watchlist = List<MediaItem>.from(state.watchlist);
     watchlist.removeWhere((element) => _same(element, item.id, item.type));
@@ -183,9 +195,8 @@ class LibraryCubit extends Cubit<LibraryState> {
     _persist();
   }
 
-
   void markWatched(MediaItem item) {
-    if (FirebaseAuth.instance.currentUser?.isAnonymous ?? true) return;
+    if (_auth.currentUser?.isAnonymous ?? true) return;
     if (isWatched(item.id, item.type)) return;
 
     final history = [item, ...state.history];
@@ -200,7 +211,7 @@ class LibraryCubit extends Cubit<LibraryState> {
   }
 
   void removeFromHistory(MediaItem item) {
-    if (FirebaseAuth.instance.currentUser?.isAnonymous ?? true) return;
+    if (_auth.currentUser?.isAnonymous ?? true) return;
 
     final history = state.history
         .where((element) => !_same(element, item.id, item.type))
@@ -210,9 +221,8 @@ class LibraryCubit extends Cubit<LibraryState> {
     _deleteWatched(item);
   }
 
- 
   bool addFavoriteToWatchlist(MediaItem item) {
-    if (FirebaseAuth.instance.currentUser?.isAnonymous ?? true) {
+    if (_auth.currentUser?.isAnonymous ?? true) {
       return false;
     }
 
@@ -227,7 +237,7 @@ class LibraryCubit extends Cubit<LibraryState> {
   }
 
   void addToFavorites(MediaItem item) {
-    if (FirebaseAuth.instance.currentUser?.isAnonymous ?? true) return;
+    if (_auth.currentUser?.isAnonymous ?? true) return;
 
     if (isFavorite(item.id, item.type)) return;
 
