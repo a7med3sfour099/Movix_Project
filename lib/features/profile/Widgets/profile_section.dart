@@ -4,11 +4,7 @@ import 'package:movixapp/Widgets/custom_text.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 
 class ProfileSection extends StatelessWidget {
-  const ProfileSection({
-    super.key,
-    required this.title,
-    required this.cards,
-  });
+  const ProfileSection({super.key, required this.title, required this.cards});
 
   final String title;
   final List<Widget> cards;
@@ -20,22 +16,13 @@ class ProfileSection extends StatelessWidget {
       children: [
         Row(
           children: [
-            const CircleAvatar(
-              backgroundColor: AppColors.primary,
-              radius: 4,
-            ),
+            const CircleAvatar(backgroundColor: AppColors.primary, radius: 4),
             const Gap(8),
-            CustomText(
-              text: title,
-              weight: FontWeight.bold,
-              size: 16,
-            ),
+            CustomText(text: title, weight: FontWeight.bold, size: 16),
           ],
         ),
         const Gap(12),
-        Row(
-          children: cards,
-        ),
+        Row(children: cards),
       ],
     );
   }

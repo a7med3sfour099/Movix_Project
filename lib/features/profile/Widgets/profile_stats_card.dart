@@ -25,7 +25,6 @@ class ProfileStatCard extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-            
           height: 112,
           padding: const EdgeInsets.all(15),
           decoration: BoxDecoration(
@@ -34,7 +33,6 @@ class ProfileStatCard extends StatelessWidget {
             border: Border.all(
               color: AppColors.primary.withValues(alpha: 0.30),
             ),
-            
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -60,14 +58,10 @@ class ProfileStatCard extends StatelessWidget {
                       color: AppColors.inputFieldBackground,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: AppColors.primary.withValues(alpha: 0.3)
-                      )
+                        color: AppColors.primary.withValues(alpha: 0.3),
+                      ),
                     ),
-                    child: Icon(
-                      icon,
-                      color: AppColors.primary,
-                      size: 20,
-                    ),
+                    child: Icon(icon, color: AppColors.primary, size: 20),
                   ),
                 ],
               ),
@@ -82,11 +76,7 @@ class ProfileStatCard extends StatelessWidget {
                     color: AppColors.primary,
                   ),
                   Gap(5),
-                  CustomText(
-                    text: subtitle,
-                    size: 10,
-                    weight: FontWeight.bold,
-                  ),
+                  CustomText(text: subtitle, size: 10, weight: FontWeight.bold),
                 ],
               ),
             ],
