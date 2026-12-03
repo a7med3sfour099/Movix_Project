@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:movixapp/Widgets/media_poster.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
@@ -36,10 +37,9 @@ class MediaCard extends StatelessWidget {
       typeName,
       if (item.year.isNotEmpty) item.year,
     ].join(' \u2022 ');
-    final genre = GenresService.instance.nameFor(item.genreId) ?? '';
     // Only titles that really are not out yet get the banner.
-    final banner = (MediaPoster.isUnreleased(item.date) ||
-            (upcoming && item.date.isEmpty))
+    final banner =
+        (MediaPoster.isUnreleased(item.date) || (upcoming && item.date.isEmpty))
         ? MediaPoster.bannerFor(item.date)
         : null;
 
@@ -50,14 +50,27 @@ class MediaCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            MediaPoster(
-              url: item.image,
-              bannerText: banner,
-              overlays: [
-                if (genre.isNotEmpty)
-                  Positioned(top: 8, left: 8, child: genreLabel(genre)),
-                Positioned(top: 8, right: 8, child: ratingBadge(item.rating)),
-              ],
+            BlocBuilder<GenresService, GenresState>(
+              bloc: GenresService.instance,
+              builder: (context, state) {
+                final genre =
+                    GenresService.instance.nameFor(item.type, item.genreId) ??
+                    '';
+
+                return MediaPoster(
+                  url: item.image,
+                  bannerText: banner,
+                  overlays: [
+                    if (genre.isNotEmpty)
+                      Positioned(top: 8, left: 8, child: genreLabel(genre)),
+                    Positioned(
+                      top: 8,
+                      right: 8,
+                      child: ratingBadge(item.rating),
+                    ),
+                  ],
+                );
+              },
             ),
             const SizedBox(height: 8),
             Text(

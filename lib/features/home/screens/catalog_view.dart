@@ -21,6 +21,7 @@ class CatalogView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final repo = MediaRepository.instance;
+    GenresService.instance.ensureLoaded();
 
     return MultiBlocProvider(
       providers: [
@@ -98,7 +99,7 @@ class _CatalogView extends StatelessWidget {
   Widget _filters(BuildContext context) {
     return BlocBuilder<CatalogFilterCubit, CatalogFilterState>(
       builder: (context, filter) {
-        return BlocBuilder<GenresService, Map<int, String>>(
+        return BlocBuilder<GenresService, GenresState>(
           bloc: GenresService.instance,
           builder: (context, allGenres) {
             final typedGenres = GenresService.instance.forType(type);

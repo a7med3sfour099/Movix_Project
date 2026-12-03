@@ -7,6 +7,7 @@ import 'package:movixapp/features/home/cubit/section_state.dart';
 import 'package:movixapp/features/home/widgets/media_card.dart';
 import 'package:movixapp/features/home/cubit/section_cubit.dart';
 import 'package:movixapp/features/home/data/media_item.dart';
+import 'package:movixapp/features/home/widgets/section_skeleton.dart';
 
 class SectionContainer extends StatelessWidget {
   final String title;
@@ -34,9 +35,7 @@ class SectionContainer extends StatelessWidget {
           BlocBuilder<SectionCubit, SectionState>(
             builder: (context, state) {
               return switch (state) {
-                SectionInitial() || SectionLoading() => messageBox(
-                  const CircularProgressIndicator(),
-                ),
+                SectionInitial() || SectionLoading() => const SectionSkeleton(),
                 SectionLoaded(:final items) =>
                   items.isEmpty
                       ? messageBox(

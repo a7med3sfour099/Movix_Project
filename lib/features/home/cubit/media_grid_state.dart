@@ -28,6 +28,7 @@ class MediaGridLoaded extends MediaGridState {
   final GridSort sort;
   /// True while the user is typing and the search has not started yet.
   final bool searching;
+  final String? loadMoreError;
 
   const MediaGridLoaded({
     required this.items,
@@ -36,6 +37,7 @@ class MediaGridLoaded extends MediaGridState {
     this.query = '',
     this.sort = GridSort.original,
     this.searching = false,
+    this.loadMoreError,
   });
 
   MediaGridLoaded copyWith({
@@ -45,6 +47,8 @@ class MediaGridLoaded extends MediaGridState {
     String? query,
     GridSort? sort,
     bool? searching,
+    String? loadMoreError,
+    bool clearLoadMoreError = false,
   }) =>
       MediaGridLoaded(
         items: items ?? this.items,
@@ -53,6 +57,9 @@ class MediaGridLoaded extends MediaGridState {
         query: query ?? this.query,
         sort: sort ?? this.sort,
         searching: searching ?? this.searching,
+        loadMoreError: clearLoadMoreError
+          ? null
+          : loadMoreError ?? this.loadMoreError,
       );
 
   /// The items after the search text and the sort are applied.

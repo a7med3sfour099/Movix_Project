@@ -4,6 +4,7 @@ import 'package:movixapp/Widgets/custom_text.dart';
 import 'package:movixapp/features/home/cubit/hero_cubit.dart';
 import 'package:movixapp/features/home/cubit/hero_state.dart';
 import 'package:movixapp/features/home/widgets/hero_card.dart';
+import 'package:movixapp/features/home/widgets/hero_skeleton.dart';
 
 class HeroSection extends StatelessWidget {
   const HeroSection({super.key});
@@ -17,7 +18,7 @@ class HeroSection extends StatelessWidget {
           final cubit = context.read<HeroCubit>();
           return switch (state) {
             HeroInitial() ||
-            HeroLoading() => messageBox(const CircularProgressIndicator()),
+            HeroLoading() => const HeroSkeleton(),
             HeroLoaded(:final movie) => HeroCard(movie: movie),
             HeroFailure(:final message) => messageBox(
               Column(
