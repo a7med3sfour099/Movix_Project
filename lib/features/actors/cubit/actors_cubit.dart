@@ -74,10 +74,10 @@ class ActorsCubit extends Cubit<ActorsState> {
       switch (result) {
         case Success<ActorsPage>(:final data):
           _nextPage = data.nextPage;
-
+          final merged = _merge(current.items, data.items);
           emit(
             ActorsState(
-              items: _merge(current.items, data.items),
+              items: merged,
               hasMore: data.hasMore,
             ),
           );

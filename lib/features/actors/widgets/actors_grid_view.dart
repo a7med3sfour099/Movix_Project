@@ -51,40 +51,12 @@ class ActorsGridView extends StatelessWidget {
     return BlocBuilder<ActorsCubit, ActorsState>(
       builder: (context, state) {
         if (state.loading) {
-          return Skeletonizer(
-            enabled: true,
-            child: GridView.builder(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 16,
-                mainAxisExtent: 324,
-              ),
-              itemCount: _skeletonActors.length,
-              itemBuilder: (context, index) {
-                return IgnorePointer(
-                  child: ActorCard(
-                    actor: _skeletonActors[index],
-                    width: double.infinity,
-                  ),
-                );
-              },
-            ),
-          );
+          return _SkeletonGrid();
         }
         if (state.error != null) {
-          return Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(state.error!, style: const TextStyle(color: Colors.white)),
-                TextButton(
-                  onPressed: () => context.read<ActorsCubit>().load(),
-                  child: const Text('Try again'),
-                ),
-              ],
-            ),
+          return _ErrorView(
+            message: state.error!,
+            onRetry: () => context.read<ActorsCubit>().load(),
           );
         }
         if (state.items.isEmpty) {
@@ -103,73 +75,137 @@ class ActorsGridView extends StatelessWidget {
             final cellWidth =
                 (constraints.maxWidth - horizontalPadding * 2 - spacing) / 2;
 
-            return Stack(
-              children: [
-                NotificationListener<ScrollNotification>(
-                  onNotification: (n) {
-                    if (n.metrics.extentAfter < 500) {
-                      context.read<ActorsCubit>().loadMore();
-                    }
-                    return false;
-                  },
-                  child: GridView.builder(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: spacing,
-                      mainAxisSpacing: 16,
-                      mainAxisExtent: cellWidth * 1.5 + 56,
-                    ),
-                    itemCount:
-                        state.items.length +
-                        (state.loadingMore ? _skeletonActors.length : 0),
-                    itemBuilder: (context, index) {
-                      if (index >= state.items.length) {
-                        final skeletonIndex = index - state.items.length;
+            final items = state.items;
+            final showFooter = state.loadingMore;
+            final totalCount =
+                items.length + (showFooter ? _skeletonActors.length : 0);
 
-                        return Skeletonizer(
-                          enabled: true,
-                          child: IgnorePointer(
-                            child: ActorCard(
-                              actor: _skeletonActors[skeletonIndex],
-                              width: double.infinity,
-                            ),
-                          ),
-                        );
-                      }
-                      final actor = state.items[index];
-
-                      return ActorCard(
-                        actor: actor,
-                        width: double.infinity,
-                        onTap: onActorTap == null
-                            ? null
-                            : () => onActorTap!(actor.id),
-                      );
-                    },
-                  ),
+            return NotificationListener<ScrollNotification>(
+              onNotification: (n) {
+                debugPrint('Scroll: extentAfter = ${n.metrics.extentAfter}');
+                if (n.metrics.extentAfter < 400) {
+                  context.read<ActorsCubit>().loadMore();
+                }
+                return false;
+              },
+              child: Skeletonizer(
+                enabled: showFooter,
+                effect: const ShimmerEffect(
+                  baseColor: AppColors.cardSurface,
+                  highlightColor: AppColors.highlLight,
                 ),
-                if (state.loadingMore)
-                  const Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 8,
-                    child: Center(
-                      child: SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                    ),
+                child: GridView.builder(
+                  key: const PageStorageKey('actors_grid'),
+                  padding: const EdgeInsets.fromLTRB(
+                    horizontalPadding,
+                    8,
+                    horizontalPadding,
+                    24,
                   ),
-              ],
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    crossAxisSpacing: spacing,
+                    mainAxisSpacing: 16,
+                    mainAxisExtent: cellWidth * 1.5 + 56,
+                  ),
+                  itemCount: totalCount,
+                  itemBuilder: (context, index) {
+                    // Footer Skeleton
+                    if (index >= items.length) {
+                      final sk =
+                          _skeletonActors[index % _skeletonActors.length];
+                      return Skeletonizer(
+                        enabled: true,
+                        effect: const ShimmerEffect(
+                          baseColor: AppColors.cardSurface,
+                          highlightColor: AppColors.highlLight,
+                        ),
+                        child: IgnorePointer(
+                          child: ActorCard(actor: sk, width: double.infinity),
+                        ),
+                      );
+                    }
+                    // Real items
+                    final actor = items[index];
+                    return ActorCard(
+                      actor: actor,
+                      width: double.infinity,
+                      onTap: onActorTap == null
+                          ? null
+                          : () => onActorTap!(actor.id),
+                    );
+                  },
+                ),
+              ),
             );
           },
         );
       },
+    );
+  }
+}
+
+class _SkeletonGrid extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const horizontalPadding = 16.0;
+        const spacing = 12.0;
+        final cellWidth =
+            (constraints.maxWidth - horizontalPadding * 2 - spacing) / 2;
+        final cellHeight = cellWidth * 1.5 + 56;
+
+        return Skeletonizer(
+          enabled: true,
+          effect: const ShimmerEffect(
+            baseColor: AppColors.cardSurface,
+            highlightColor: AppColors.highlLight,
+          ),
+          child: GridView.builder(
+            padding: const EdgeInsets.fromLTRB(
+              horizontalPadding,
+              8,
+              horizontalPadding,
+              24,
+            ),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: spacing,
+              mainAxisSpacing: 16,
+              mainAxisExtent: cellHeight,
+            ),
+            itemCount: _skeletonActors.length,
+            itemBuilder: (context, index) {
+              return IgnorePointer(
+                child: ActorCard(
+                  actor: _skeletonActors[index],
+                  width: double.infinity,
+                ),
+              );
+            },
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _ErrorView extends StatelessWidget {
+  final String message;
+  final VoidCallback onRetry;
+  const _ErrorView({required this.message, required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(message, style: const TextStyle(color: Colors.white)),
+          TextButton(onPressed: onRetry, child: const Text('Try again')),
+        ],
+      ),
     );
   }
 }

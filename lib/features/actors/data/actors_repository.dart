@@ -49,11 +49,12 @@ class ActorsRepository {
           }
 
           final totalPages = (data['total_pages'] as num?)?.toInt() ?? 1;
+          final currentPage = (data['page'] as num?)?.toInt() ?? current;
 
           return (
             items: actors,
-            hasMore: current < totalPages && current < 500,
-            nextPage: current + 1,
+            hasMore: currentPage < totalPages && currentPage < 500,
+            nextPage: currentPage + 1,
           );
         },
       );
@@ -76,7 +77,11 @@ class ActorsRepository {
       requests++;
     }
 
-    return Success((items: items, hasMore: hasMore && items.isNotEmpty, nextPage: current));
+    return Success((
+      items: items,
+      hasMore: hasMore && items.isNotEmpty,
+      nextPage: current,
+    ));
   }
 
   Future<Result<PersonDetails>> getPerson(int id) {
