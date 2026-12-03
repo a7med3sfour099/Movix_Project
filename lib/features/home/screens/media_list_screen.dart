@@ -7,7 +7,7 @@ import 'package:movixapp/core/data/media_repository.dart';
 import 'package:movixapp/features/home/cubit/media_grid_cubit.dart';
 import 'package:movixapp/features/home/cubit/media_grid_state.dart';
 import 'package:movixapp/features/home/widgets/search_bar_field.dart';
-import 'package:movixapp/features/movies/widgets/media_grid_view.dart';
+import 'package:movixapp/features/home/widgets/media_grid_view.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 
 /// Used for: Popular Movies, Popular TV Shows, Top Movies, Top TV Shows,

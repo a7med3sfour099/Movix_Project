@@ -3,7 +3,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/features/details/data/media_details.dart';
 import 'package:movixapp/features/home/data/media_item.dart';
-import 'package:movixapp/features/movies/data/movies_api.dart';
+import 'package:movixapp/core/services/genres_service.dart';
 import 'package:movixapp/features/onboarding/data/onboarding_data.dart';
 import 'package:movixapp/features/onboarding/widgets/onboarding_parts.dart';
 
@@ -283,7 +283,8 @@ class _TrendingItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final type = item.type == 'tv' ? 'Series' : 'Movie';
     final genre =
-        OnboardingData.genreNames[item.genreId] ?? MoviesApi.genres[item.genreId];
+    OnboardingData.genreNames[item.genreId] ??
+    GenresService.instance.forType(item.type)[item.genreId];
     final subtitle = genre == null ? type : '$type \u00b7 $genre';
 
     return Row(

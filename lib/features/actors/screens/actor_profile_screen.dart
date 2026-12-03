@@ -10,7 +10,7 @@ import 'package:movixapp/features/actors/widgets/actor_about_tab.dart';
 import 'package:movixapp/features/actors/widgets/actor_hero.dart';
 import 'package:movixapp/features/actors/widgets/actor_profile_skeleton.dart';
 import 'package:movixapp/features/actors/widgets/stat_boxes.dart';
-import 'package:movixapp/features/movies/widgets/media_card_grid.dart';
+import 'package:movixapp/features/home/widgets/media_card_grid.dart';
 
 class ActorProfileScreen extends StatelessWidget {
   final int id;

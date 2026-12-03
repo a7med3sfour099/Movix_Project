@@ -16,7 +16,7 @@ import 'package:movixapp/core/bottom_bar.dart';
 import 'package:movixapp/features/search/data/search_filters.dart';
 import 'package:movixapp/features/actors/screens/actors_catalog_screen.dart';
 import 'package:movixapp/features/actors/widgets/actor_section.dart';
-import 'package:movixapp/features/movies/screens/media_list_screen.dart';
+import 'package:movixapp/features/home/screens/media_list_screen.dart';
 import 'package:movixapp/features/settings/views/settings_view.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 

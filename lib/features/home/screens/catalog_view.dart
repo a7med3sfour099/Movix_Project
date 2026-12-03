@@ -10,7 +10,7 @@ import 'package:movixapp/features/home/cubit/catalog_filter_state.dart';
 import 'package:movixapp/features/home/cubit/media_grid_cubit.dart';
 import 'package:movixapp/features/home/cubit/media_grid_state.dart';
 import 'package:movixapp/Widgets/custom_back_button.dart';
-import 'package:movixapp/features/movies/widgets/media_grid_view.dart';
+import 'package:movixapp/features/home/widgets/media_grid_view.dart';
 
 class CatalogView extends StatelessWidget {
   final String title;

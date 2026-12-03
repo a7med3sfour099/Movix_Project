@@ -123,20 +123,17 @@ class AddReminderCubit extends Cubit<AddReminderState> {
     }
 
     emit(state.copyWith(searchQuery: q, isSearching: true));
-    try {
-      // One page (20 results) is enough for a pick-list, and much faster.
-      final results = await _searchApi.search(q, state.type, maxPages: 1);
-      if (id != _requestId || isClosed) return;
-      emit(state.copyWith(searchResults: results, isSearching: false));
-    } catch (_) {
-      if (id != _requestId || isClosed) return;
-      emit(
-        state.copyWith(
-          isSearching: false,
-          error: 'Failed to fetch search results',
-        ),
-      );
-    }
+    final result = await _searchApi.search(q, state.type, maxPages: 1);
+    if (id != _requestId || isClosed) return;
+
+    result.when(
+      success: (results) {
+        emit(state.copyWith(searchResults: results, isSearching: false));
+      },
+      failure: (exception) {
+        emit(state.copyWith(isSearching: false, error: exception.userMessage));
+      },
+    );
   }
 
   void selectMedia(SearchResult result) {
@@ -234,7 +231,8 @@ class AddReminderCubit extends Cubit<AddReminderState> {
         repeat: state.repeat,
         isEnabled: initialItem?.isEnabled ?? true,
         mediaId: media?.id ?? (isSameMediaType ? initialItem?.mediaId : null),
-        mediaType: media?.type ?? (isSameMediaType ? initialItem?.mediaType : null),
+        mediaType:
+            media?.type ?? (isSameMediaType ? initialItem?.mediaType : null),
       );
 
       final bool success = state.isEditing
