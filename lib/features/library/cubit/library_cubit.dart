@@ -16,10 +16,8 @@ class LibraryCubit extends Cubit<LibraryState> {
 
       final generation = ++loadGeneration;
 
-      // Clear previous user's data immediately.
       emit(LibraryState(selectedTab: state.selectedTab));
 
-      // Guest and signed-out users start with an empty library.
       if (user == null || user.isAnonymous) return;
 
       await _loadLibraryForUser(user.uid, generation);
@@ -57,8 +55,6 @@ class LibraryCubit extends Cubit<LibraryState> {
     try {
       final lib = await _database.getLibrary(userId);
 
-      // History lives in its own table (watched). If it fails to load,
-      // favorites and watchlist must still show up.
       var watched = <MediaItem>[];
       try {
         watched = await _watchedDatabase.getWatched(userId);
@@ -95,7 +91,6 @@ class LibraryCubit extends Cubit<LibraryState> {
     }
   }
 
-  /// Saves favorites + watchlist (history is saved item by item).
   Future<void> _persist() async {
     final userId = FirebaseAuth.instance.currentUser?.uid;
     if (userId == null) return;
@@ -126,8 +121,6 @@ class LibraryCubit extends Cubit<LibraryState> {
     );
   }
 
-  // TMDB uses the same id for a movie and a TV show sometimes,
-  // so history always compares id + type.
   bool _same(MediaItem item, int id, String type) =>
       item.id == id && item.type == type;
   void toggleFavorite(MediaItem item) {
@@ -158,9 +151,6 @@ class LibraryCubit extends Cubit<LibraryState> {
     _persist();
   }
 
-  /// Adds / removes from the watchlist.
-  /// Returns false (and changes nothing) when the item is already watched,
-  /// because a watched title can never be in the watchlist.
   bool toggleWatchlist(MediaItem item) {
     if (FirebaseAuth.instance.currentUser?.isAnonymous ?? true) return false;
 
@@ -193,8 +183,7 @@ class LibraryCubit extends Cubit<LibraryState> {
     _persist();
   }
 
-  /// Marks a title as watched: it goes to History (newest first)
-  /// and automatically leaves the Watchlist.
+
   void markWatched(MediaItem item) {
     if (FirebaseAuth.instance.currentUser?.isAnonymous ?? true) return;
     if (isWatched(item.id, item.type)) return;
@@ -221,9 +210,7 @@ class LibraryCubit extends Cubit<LibraryState> {
     _deleteWatched(item);
   }
 
-  /// Favorite -> Watchlist. The title STAYS in Favorites (it is copied, not
-  /// moved). Returns false if it is already watched, because a watched title
-  /// can never be in the Watchlist.
+ 
   bool addFavoriteToWatchlist(MediaItem item) {
     if (FirebaseAuth.instance.currentUser?.isAnonymous ?? true) {
       return false;
@@ -239,7 +226,6 @@ class LibraryCubit extends Cubit<LibraryState> {
     return true;
   }
 
-  /// Adds to favorites only (never removes). Used by the History card.
   void addToFavorites(MediaItem item) {
     if (FirebaseAuth.instance.currentUser?.isAnonymous ?? true) return;
 

@@ -16,11 +16,9 @@ import 'package:movixapp/features/library/widgets/library_card_widget.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 
 class LibraryView extends StatelessWidget {
-  /// Which tab to open first (e.g. from a Profile card).
-  /// null = open the tab that was selected last time.
+
   final LibraryTab? initialTab;
 
-  /// Which Movies / TV filter to start with.
   final MediaFilter initialFilter;
 
   const LibraryView({
@@ -56,7 +54,7 @@ class _LibraryViewBody extends StatelessWidget {
     LibraryTab tab,
   ) {
     final all = switch (tab) {
-      // Newest added first
+  
       LibraryTab.favorites => state.favorites.reversed,
       LibraryTab.watchlist => state.watchlist.reversed,
       LibraryTab.history => state.history,
@@ -120,7 +118,7 @@ class _LibraryViewBody extends StatelessWidget {
                           ],
                         ),
                       ),
-                      // Tabs: Favorites | Watchlist | History
+                    
                       UnderlineTabs(
                         tabs: const ['Favorites', 'Watchlist', 'History'],
                         counts: [
@@ -133,7 +131,6 @@ class _LibraryViewBody extends StatelessWidget {
                             .read<LibraryViewCubit>()
                             .goToTab(_tabs[index]),
                       ),
-                      // Swipe left / right to move between the 3 pages.
                       Expanded(
                         child: PageView(
                           controller: context
@@ -157,8 +154,7 @@ class _LibraryViewBody extends StatelessWidget {
     );
   }
 
-  /// Filter chips (All / Movies / TV Shows). They live INSIDE each page's
-  /// scroll view, so they scroll away with the content.
+
   Widget _filterBar(
     BuildContext context,
     LibraryViewState state,
@@ -194,7 +190,6 @@ class _LibraryViewBody extends StatelessWidget {
         final width = constraints.maxWidth;
         const horizontalPadding = 16.0;
 
-        // History keeps the card from the Figma design.
         final double gap = isHistory ? 18 : 12;
         final columns = !isHistory
             ? 2
@@ -277,7 +272,6 @@ class _LibraryViewBody extends StatelessWidget {
           _snack(context, 'Added to history');
         }
       },
-      // add to Watchlist, or remove it if it is already there
       onToggleWatchlist: () {
         if (cubit.isWatched(item.id, item.type)) {
           _snack(context, 'Already watched, so it can\'t go to the watchlist');

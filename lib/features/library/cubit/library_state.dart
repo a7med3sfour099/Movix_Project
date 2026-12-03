@@ -4,10 +4,8 @@ class LibraryState {
   final List<MediaItem> favorites;
   final List<MediaItem> watchlist;
 
-  /// Everything the user marked as watched (newest first).
   final List<MediaItem> history;
 
-  /// The Library tab that was selected last (0 favorites, 1 watchlist, 2 history).
   final int selectedTab;
 
   const LibraryState({
