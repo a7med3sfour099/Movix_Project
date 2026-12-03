@@ -1,18 +1,25 @@
-
 import 'package:flutter_test/flutter_test.dart';
-import 'package:movixapp/features/movies/data/movies_api.dart';
+import 'package:movixapp/core/data/media_repository.dart';
 
 void main() {
-  test('TMDB API connection test', () async {
-    final api = MoviesApi();
+  group('MediaRepository tests', () {
+    test('upcomingParams returns valid date range and filters', () {
+      final params = MediaRepository.upcomingParams();
 
-    final movies = await api.getTrending('day');
+      expect(params, contains('primary_release_date.gte'));
+      expect(params, contains('primary_release_date.lte'));
+      expect(params['sort_by'], 'popularity.desc');
+      expect(params['with_release_type'], '2|3');
 
-    expect(MoviesApi.genres, isNotEmpty);
-    expect(movies, isA<List>());
+      final startDate = DateTime.parse(
+        params['primary_release_date.gte'] as String,
+      );
 
-    print('TMDB connection successful!');
-    print('Loaded genres: ${MoviesApi.genres.length}');
-    print('Loaded trending items: ${movies.length}');
+      final endDate = DateTime.parse(
+        params['primary_release_date.lte'] as String,
+      );
+
+      expect(endDate.isAfter(startDate), isTrue);
+    });
   });
 }
