@@ -50,6 +50,7 @@ class SearchHistoryDatabase implements SearchHistoryDataSource {
   }
 
   // Search texts, newest first
+  @override
   Future<List<String>> getSearches() async {
     Database db = await openMyDatabase();
     List<Map> rows = await db.query(
@@ -63,6 +64,7 @@ class SearchHistoryDatabase implements SearchHistoryDataSource {
   }
 
   // Same text again replaces the old row, so it moves to the front
+  @override
   Future<void> addSearch(String text) async {
     Database db = await openMyDatabase();
     await db.insert(
@@ -75,11 +77,13 @@ class SearchHistoryDatabase implements SearchHistoryDataSource {
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
   }
+  @override
   Future<void> clearSearches() async {
     Database db = await openMyDatabase();
     await db.delete('searches', where: 'user_id = ?', whereArgs: [_userId]);
   }
   // Viewed movies, shows and actors, newest first
+  @override
   Future<List<SearchResult>> getViewed() async {
     Database db = await openMyDatabase();
     List<Map> rows = await db.query(
@@ -106,6 +110,7 @@ class SearchHistoryDatabase implements SearchHistoryDataSource {
     }).toList();
   }
 
+  @override
   Future<void> addViewed(SearchResult result) async {
     Database db = await openMyDatabase();
     await db.insert(
@@ -126,6 +131,7 @@ class SearchHistoryDatabase implements SearchHistoryDataSource {
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
   }
+  @override
   Future<void> clearViewed() async {
     Database db = await openMyDatabase();
     await db.delete('viewed', where: 'user_id = ?', whereArgs: [_userId]);

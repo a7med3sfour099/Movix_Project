@@ -31,6 +31,7 @@ class SearchApi implements SearchApiDataSource {
   final ApiService _api;
   final GenresService _genresService;
 
+  @override
   Future<Result<List<SearchResult>>> search(
     String query,
     SearchType type, {
@@ -110,6 +111,7 @@ class SearchApi implements SearchApiDataSource {
     return Success(results);
   }
 
+  @override
   Future<Result<List<SearchResult>>> discover(
     SearchFilters filters, {
     int maxPages = 5,
@@ -312,6 +314,7 @@ class SearchApi implements SearchApiDataSource {
     );
   }
 
+  @override
   Future<Result<List<String>>> genreNames(SearchType type) async {
     final loaded = await _genresService.ensureLoaded();
 
