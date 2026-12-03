@@ -11,12 +11,22 @@ class AppNavigationService {
 
   GlobalKey<NavigatorState> get navigatorKey => NavKey.navigatorKey;
 
+  /// Handles pending password reset links
   String? _pendingOobCode;
+  bool get hasPendingPasswordResetLink => _pendingOobCode != null;
   String? _lastHandledOobCode;
   bool _isVerifying = false;
 
+  /// Handles pending email verification links
+  String? _pendingVerificationOobCode;
+  String? _lastHandledVerificationOobCode;
+  bool _isVerifyingEmail = false;
+  bool get hasPendingEmailVerificationLink =>
+      _pendingVerificationOobCode != null;
+
   Map<String, dynamic>? _pendingMedia;
 
+  /// Handles pending notification payload
   void handleNotificationPayload(String? payload) {
     if (payload == null || payload.isEmpty) return;
 
@@ -40,6 +50,7 @@ class AppNavigationService {
     }
   }
 
+  /// Handles pending notification navigation
   void handlePendingNotificationNavigation() {
     final media = _pendingMedia;
     if (media == null) return;
@@ -65,6 +76,66 @@ class AppNavigationService {
     );
   }
 
+  /// Handles pending email verification links
+  Future<void> handleEmailVerificationLink(String oobCode) async {
+    if (_isVerifyingEmail || oobCode == _lastHandledVerificationOobCode) {
+      return;
+    }
+
+    final navigator = navigatorKey.currentState;
+
+    if (navigator == null) {
+      _pendingVerificationOobCode = oobCode;
+      return;
+    }
+
+    _isVerifyingEmail = true;
+    _lastHandledVerificationOobCode = oobCode;
+
+    try {
+      await FirebaseAuth.instance.applyActionCode(oobCode);
+
+      _pendingVerificationOobCode = null;
+
+      navigator.pushNamedAndRemoveUntil('/email-verified', (route) => false);
+
+      debugPrint('Email verification completed successfully');
+    } on FirebaseAuthException catch (e) {
+      _pendingVerificationOobCode = null;
+      _lastHandledVerificationOobCode = null;
+
+      debugPrint('Email verification failed: ${e.code} - ${e.message}');
+
+      navigator.pushNamedAndRemoveUntil('/login', (route) => false);
+    } catch (e) {
+      _pendingVerificationOobCode = null;
+      _lastHandledVerificationOobCode = null;
+
+      debugPrint('Unexpected email verification error: $e');
+    } finally {
+      _isVerifyingEmail = false;
+    }
+  }
+
+  /// Handles pending email verification links when the app is in the background.
+  /// Splash screen is in charge of this.
+  Future<void> handlePendingEmailVerificationLink() async {
+    final oobCode = _pendingVerificationOobCode;
+
+    if (oobCode == null) return;
+
+    if (navigatorKey.currentState == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        handlePendingEmailVerificationLink();
+      });
+      return;
+    }
+
+    _pendingVerificationOobCode = null;
+    await handleEmailVerificationLink(oobCode);
+  }
+
+  /// Handles pending password reset links
   Future<void> handlePasswordResetLink(String oobCode) async {
     final navigator = navigatorKey.currentState;
 

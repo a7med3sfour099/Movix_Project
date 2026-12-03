@@ -5,6 +5,7 @@ import 'package:movixapp/Widgets/custom_outlined_button.dart';
 import 'package:movixapp/Widgets/custom_text.dart';
 import 'package:movixapp/Widgets/custom_text_field.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
+import 'package:movixapp/core/services/app_navigation_service.dart';
 import 'package:movixapp/core/utils/auth_validators.dart';
 import 'package:movixapp/features/auth/widgets/custom_auth_appbar.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -19,9 +20,9 @@ class LoginView extends StatelessWidget {
   Widget build(BuildContext context) {
     final cubit = context.read<AuthCubit>();
     return GestureDetector(
+      behavior: HitTestBehavior.translucent,
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
-        resizeToAvoidBottomInset: false,
         backgroundColor: AppColors.background,
         appBar: CustomAppbar(title: 'Login'),
         body: SafeArea(
@@ -87,7 +88,8 @@ class LoginView extends StatelessWidget {
                     /// Login button
                     BlocConsumer<AuthCubit, AuthState>(
                       listener: (context, state) {
-                        if (state is AuthLoginSuccess||state is AuthSocialLoginSuccess) {
+                        if (state is AuthLoginSuccess ||
+                            state is AuthSocialLoginSuccess) {
                           showCustomSnackBar(
                             context,
                             message: "Login Successful!",
@@ -98,10 +100,18 @@ class LoginView extends StatelessWidget {
                             '/home',
                             (route) => false,
                           );
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            AppNavigationService.instance
+                                .handlePendingNotificationNavigation();
+                          });
                         }
 
                         if (state is AuthFailure) {
-                          showCustomSnackBar(context, message: state.message, isError: true);
+                          showCustomSnackBar(
+                            context,
+                            message: state.message,
+                            isError: true,
+                          );
                         }
                       },
                       builder: (context, state) {

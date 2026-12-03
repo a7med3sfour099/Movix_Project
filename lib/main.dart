@@ -35,9 +35,12 @@ void main() async {
     DeviceOrientation.portraitDown,
   ]);
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  final authStateChangesStream = FirebaseAuth.instance.authStateChanges();
   await NotificationService.instance.initialize();
   await appLinkService.init(
     onPasswordResetLink: AppNavigationService.instance.handlePasswordResetLink,
+    onEmailVerificationLink:
+        AppNavigationService.instance.handleEmailVerificationLink,
   );
   await EnvConfig.init();
   GenresService.instance.ensureLoaded();
@@ -45,17 +48,23 @@ void main() async {
   if (resetOnboarding) await OnboardingPrefs.reset();
 
   final onboardingSeen = await OnboardingPrefs.isSeen();
-  runApp(MyApp(onboardingSeen: onboardingSeen));
-
-  WidgetsBinding.instance.addPostFrameCallback((_) {
-    AppNavigationService.instance.handlePendingPasswordResetLink();
-  });
+  runApp(
+    MyApp(
+      onboardingSeen: onboardingSeen,
+      authStateChangesStream: authStateChangesStream,
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
   final bool onboardingSeen;
+  final Stream<User?> authStateChangesStream;
 
-  const MyApp({super.key, required this.onboardingSeen});
+  const MyApp({
+    super.key,
+    required this.onboardingSeen,
+    required this.authStateChangesStream,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -88,11 +97,19 @@ class MyApp extends StatelessWidget {
               );
             },
             home: SplashScreen(
-              onFinished: AppNavigationService
-                  .instance
-                  .handlePendingNotificationNavigation,
+              onFinished: () async {
+                final navigation = AppNavigationService.instance;
+
+                if (navigation.hasPendingEmailVerificationLink) {
+                  await navigation.handlePendingEmailVerificationLink();
+                } else if (navigation.hasPendingPasswordResetLink) {
+                  await navigation.handlePendingPasswordResetLink();
+                } else {
+                  navigation.handlePendingNotificationNavigation();
+                }
+              },
               next: StreamBuilder<User?>(
-                stream: FirebaseAuth.instance.authStateChanges(),
+                stream: authStateChangesStream,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
                     return const Scaffold(

@@ -39,6 +39,13 @@ class LoggingInterceptor extends Interceptor {
     return data;
   }
 
+  dynamic _sanitizeRequestBody(dynamic data) {
+  if (data is Map || data is List) {
+    return _sanitize(data);
+  }
+  return '[Request body omitted]';
+}
+
   Map<String, dynamic> _sanitizeHeaders(Map<String, dynamic> headers) {
     return headers.map((key, value) {
       if (_sensitiveHeaders.contains(key.toLowerCase())) {
@@ -56,7 +63,7 @@ class LoggingInterceptor extends Interceptor {
       debugPrint('→ ${options.method} ${options.uri}');
       debugPrint('  headers: ${_sanitizeHeaders(options.headers)}');
       if (options.data != null) {
-        debugPrint('  body: ${options.data}');
+        debugPrint('  body: ${_sanitizeRequestBody(options.data)}');
       }
     }
     handler.next(options);

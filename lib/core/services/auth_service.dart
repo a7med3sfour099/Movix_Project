@@ -185,6 +185,13 @@ class AuthService {
       throw Exception('No user is currently signed in');
     }
 
-    await user.sendEmailVerification();
+    final actionCodeSettings = ActionCodeSettings(
+    url: 'https://movix-project-301f5.firebaseapp.com/finishVerify',
+    handleCodeInApp: true,
+    androidPackageName: 'com.example.movixapp',
+    iOSBundleId: 'com.example.movixapp',
+  );
+
+  await user.sendEmailVerification(actionCodeSettings);
   }
 }

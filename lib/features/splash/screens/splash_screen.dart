@@ -12,21 +12,17 @@ class _FinishedCubit extends Cubit<bool> {
 
 class SplashScreen extends StatelessWidget {
   final Widget next;
-  final VoidCallback? onFinished;
+  final Future<void> Function()? onFinished;
 
   const SplashScreen({super.key, required this.next, this.onFinished});
 
-  void _onLoaded(BuildContext context, LottieComposition composition) {
+  Future<void> _onLoaded(BuildContext context, LottieComposition composition) async{
     final finished = context.read<_FinishedCubit>();
-    Future.delayed(composition.duration, () {
+    await Future.delayed(composition.duration);
+      if (!context.mounted) return;
+      await onFinished?.call();
       if (!context.mounted) return;
       finished.finish();
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (context.mounted) {
-          onFinished?.call();
-        }
-      });
-    });
   }
 
   @override

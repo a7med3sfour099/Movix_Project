@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:movixapp/features/auth/cubit/change_password_cubit.dart';
 import 'package:movixapp/features/auth/cubit/forget_password_cubit.dart';
 import 'package:movixapp/features/auth/views/change_password_view.dart';
+import 'package:movixapp/features/auth/views/email_verification_success_view.dart';
 import 'package:movixapp/features/auth/views/forget_password_view.dart';
 import 'package:movixapp/features/auth/views/login_view.dart';
 import 'package:movixapp/features/auth/views/reset_password_view.dart';
@@ -43,5 +44,7 @@ class AppRoutes {
     '/privacy-policy': (context) => const PrivacyPolicyView(),
     '/terms-and-conditions': (context) => const TermsAndConditionsView(),
     '/calendar': (context) => const CalendarView(),
+    '/email-verified': (context) =>
+    const EmailVerificationSuccessView(),
   };
 }

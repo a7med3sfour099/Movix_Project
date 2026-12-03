@@ -55,6 +55,13 @@ class SettingsCubit extends Cubit<bool> {
 
     if (value) {
       try {
+        final permissionGranted = await _notificationService
+        .requestNotificationPermission();
+
+        if (!permissionGranted) {
+          debugPrint('Notification permission was not granted.');
+          return;
+        }
         await _restoreActiveReminders();
       } catch (error, stackTrace) {
         debugPrint('Failed to restore active reminders: $error');
@@ -85,6 +92,8 @@ class SettingsCubit extends Cubit<bool> {
           date: reminder.date,
           repeat: reminder.repeat,
           posterUrl: reminder.posterUrl,
+          mediaId: reminder.mediaId,
+          mediaType: reminder.mediaType,
         );
       } catch (error) {
         debugPrint('Failed to restore reminder ${reminder.id}: $error');

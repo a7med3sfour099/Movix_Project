@@ -16,15 +16,12 @@ class LogoutDialog extends StatelessWidget {
       confirmText: 'Log out',
       confirmIcon: Icons.logout_rounded,
       onConfirm: () async {
-        Navigator.of(context).pop();
-        await context.read<AuthCubit>().logout();
-        if (context.mounted) {
-          Navigator.pushNamedAndRemoveUntil(
-            context,
-            '/login',
-            (route) => false,
-          );
-        }
+        final authCubit = context.read<AuthCubit>();
+        final navigator = Navigator.of(context);
+        navigator.pop();
+        await authCubit.logout();
+        if (!navigator.mounted) return;
+        navigator.pushNamedAndRemoveUntil('/login', (route) => false);
       },
     );
   }
