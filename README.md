@@ -30,6 +30,7 @@ A Flutter mobile app for discovering movies and TV shows, exploring actors, and 
 - [Screenshots](#screenshots)
 - [Architecture](#architecture)
 - [Tech Stack](#tech-stack)
+- [Documentation](#documentation)
 - [Getting Started](#getting-started)
 - [Troubleshooting](#troubleshooting)
 - [Roadmap](#roadmap)
@@ -147,6 +148,19 @@ Each feature is split into `cubit/` (state), `data/` (models and local storage) 
 | UI | `responsive_sizer`, `skeletonizer`, `lottie`, `flutter_svg`, `material_symbols_icons` |
 | Testing | `flutter_test`, `mocktail` |
 | Tooling | Git and GitHub, Figma, Android Studio / VS Code |
+
+---
+
+## Documentation
+
+Full project documentation, system design specifications, and quality assurance reports are available in the [MOVIX Documentation Google Drive Folder](https://drive.google.com/drive/folders/1ebS9kV6_e_lc2F8qct9Ir6sA66jvxqKv):
+
+| Document | Format | Description |
+| --- | --- | --- |
+| 📄 **[System Analysis & Design](https://drive.google.com/drive/folders/1ebS9kV6_e_lc2F8qct9Ir6sA66jvxqKv)** | PDF (`11.8 MB`) | Complete system architecture, design diagrams, data flow, and entity relationships |
+| 📝 **[Project Documentation](https://drive.google.com/drive/folders/1ebS9kV6_e_lc2F8qct9Ir6sA66jvxqKv)** | DOCX (`1.8 MB`) | Software Requirements Specification (SRS), feature breakdown, and technical overview |
+| 🧪 **[Quality Assurance & Testing](https://drive.google.com/drive/folders/1ebS9kV6_e_lc2F8qct9Ir6sA66jvxqKv)** | DOCX (`28 KB`) | Comprehensive QA test plan, test cases, test results, and validation reports |
+| 📊 **[Project Infographic](https://drive.google.com/drive/folders/1ebS9kV6_e_lc2F8qct9Ir6sA66jvxqKv)** | JPEG (`156 KB`) | Visual overview of MOVIX architecture, tech stack, and user flows |
 
 ---
 
