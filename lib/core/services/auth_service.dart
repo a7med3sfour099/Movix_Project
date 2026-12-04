@@ -6,7 +6,10 @@ import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 ValueNotifier<AuthService> authService = ValueNotifier(AuthService());
 
 class AuthService {
-  final FirebaseAuth firebaseAuth = FirebaseAuth.instance;
+  AuthService({FirebaseAuth? firebaseAuth})
+    : firebaseAuth = firebaseAuth ?? FirebaseAuth.instance;
+
+  final FirebaseAuth firebaseAuth;
 
   User? get currentUser => firebaseAuth.currentUser;
   bool get isGuest => currentUser?.isAnonymous ?? false;
@@ -186,12 +189,12 @@ class AuthService {
     }
 
     final actionCodeSettings = ActionCodeSettings(
-    url: 'https://movix-project-301f5.firebaseapp.com/finishVerify',
-    handleCodeInApp: true,
-    androidPackageName: 'com.example.movixapp',
-    iOSBundleId: 'com.example.movixapp',
-  );
+      url: 'https://movix-project-301f5.firebaseapp.com/finishVerify',
+      handleCodeInApp: true,
+      androidPackageName: 'com.example.movixapp',
+      iOSBundleId: 'com.example.movixapp',
+    );
 
-  await user.sendEmailVerification(actionCodeSettings);
+    await user.sendEmailVerification(actionCodeSettings);
   }
 }

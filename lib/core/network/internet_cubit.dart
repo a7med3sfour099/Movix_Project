@@ -1,7 +1,8 @@
 import 'dart:async';
+
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
-import 'package:flutter/widgets.dart';
 
 class InternetState {
   final bool isConnected;
@@ -33,11 +34,18 @@ class InternetState {
 }
 
 class InternetCubit extends Cubit<InternetState> with WidgetsBindingObserver {
-  InternetCubit() : super(const InternetState()) {
+  InternetCubit({
+    InternetConnection? connection,
+    this._checkDelay = const Duration(seconds: 5),
+    this._offlineRetryDelay = const Duration(seconds: 3),
+  }) : _connection = connection ?? InternetConnection(),
+      super(const InternetState()) {
     WidgetsBinding.instance.addObserver(this);
     _checkInitialConnection();
-    _subscription = InternetConnection().onStatusChange.listen((status) {
+
+    _subscription = _connection.onStatusChange.listen((status) {
       if (!_isAppResumed) return;
+
       if (status == InternetStatus.disconnected) {
         _scheduleOfflineCheck();
       } else if (status == InternetStatus.connected) {
@@ -55,9 +63,21 @@ class InternetCubit extends Cubit<InternetState> with WidgetsBindingObserver {
       }
     });
   }
+
+  final InternetConnection _connection;
+  final Duration _checkDelay;
+  final Duration _offlineRetryDelay;
+
+  late final StreamSubscription<InternetStatus> _subscription;
+
+  Timer? _offlineTimer;
+  int _checkId = 0;
+  bool _isAppResumed = true;
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     debugPrint('APP LIFECYCLE: $state');
+
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.inactive ||
         state == AppLifecycleState.hidden) {
@@ -75,11 +95,6 @@ class InternetCubit extends Cubit<InternetState> with WidgetsBindingObserver {
     }
   }
 
-  late final StreamSubscription<InternetStatus> _subscription;
-  Timer? _offlineTimer;
-  int _checkId = 0;
-  bool _isAppResumed = true;
-
   void dismissOfflineScreen() {
     emit(state.copyWith(showOfflineScreen: false));
   }
@@ -88,19 +103,21 @@ class InternetCubit extends Cubit<InternetState> with WidgetsBindingObserver {
     _offlineTimer?.cancel();
     final currentCheck = ++_checkId;
 
-    _offlineTimer = Timer(const Duration(seconds: 5), () async {
+    _offlineTimer = Timer(_checkDelay, () async {
       try {
-        var connected = await InternetConnection().hasInternetAccess;
+        var connected = await _connection.hasInternetAccess;
+
         if (isClosed || currentCheck != _checkId) return;
 
         // Confirm the connection status one more time.
         if (!connected) {
-          await Future.delayed(const Duration(seconds: 3));
+          await Future.delayed(_offlineRetryDelay);
 
           if (isClosed || currentCheck != _checkId) return;
 
-          connected = await InternetConnection().hasInternetAccess;
+          connected = await _connection.hasInternetAccess;
         }
+
         if (isClosed || currentCheck != _checkId) return;
 
         emit(
@@ -128,7 +145,7 @@ class InternetCubit extends Cubit<InternetState> with WidgetsBindingObserver {
   Future<void> _checkInitialConnection() async {
     final checkId = _checkId;
 
-    final connected = await InternetConnection().hasInternetAccess;
+    final connected = await _connection.hasInternetAccess;
 
     if (isClosed || checkId != _checkId) return;
 
@@ -143,11 +160,11 @@ class InternetCubit extends Cubit<InternetState> with WidgetsBindingObserver {
     emit(state.copyWith(isLoading: true, clearError: true));
 
     try {
-      await Future.delayed(const Duration(seconds: 5));
+      await Future.delayed(_checkDelay);
 
       if (isClosed) return;
 
-      final connected = await InternetConnection().hasInternetAccess;
+      final connected = await _connection.hasInternetAccess;
 
       if (isClosed) return;
 
@@ -183,6 +200,7 @@ class InternetCubit extends Cubit<InternetState> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     _offlineTimer?.cancel();
     _subscription.cancel();
+
     return super.close();
   }
 }

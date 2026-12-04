@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:movixapp/features/search/data/search_history_database.dart';
 import 'package:movixapp/features/search/data/search_result.dart';
 import 'package:path/path.dart';
-import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 const movieResult = SearchResult(
