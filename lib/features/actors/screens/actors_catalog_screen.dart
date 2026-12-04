@@ -44,15 +44,16 @@ class ActorsCatalogScreen extends StatelessWidget {
       child: BlocListener<ActorsFiltersCubit, ActorsFiltersState>(
         listenWhen: (prev, next) => prev != next,
         listener: (context, _) => context.read<ActorsCubit>().load(),
-        child: const _CatalogBody(),
+        child: _CatalogBody(title: title),
       ),
     );
   }
 }
 
 class _CatalogBody extends StatelessWidget {
-  const _CatalogBody();
+  final String title;
 
+  const _CatalogBody({required this.title});
   static const _genderLabels = {
     ActorGender.all: 'All Actors',
     ActorGender.female: 'Actresses',
@@ -62,7 +63,10 @@ class _CatalogBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppbar(title: 'Actors', back: true),
+      appBar: CustomAppbar(
+  title: title,
+  back: true,
+),
       bottomNavigationBar: const BottomBar(),
       body: SafeArea(
         child: Column(
