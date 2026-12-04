@@ -7,7 +7,8 @@
       "namespace": "android_app",
       "package_name": "com.example.movixapp",
       "sha256_cert_fingerprints": [
-        "2F:09:B2:1B:70:E5:04:09:B2:83:02:A2:65:9A:59:D5:73:53:F6:E9:22:1A:ED:D2:04:BF:9C:55:31:AD:9A:2A"
+        "2F:09:B2:1B:70:E5:04:09:B2:83:02:A2:65:9A:59:D5:73:53:F6:E9:22:1A:ED:D2:04:BF:9C:55:31:AD:9A:2A",
+        "F1:8C:71:B8:F8:A1:74:6A:58:A8:B3:CC:AE:4C:4D:9E:22:4F:F2:13:BC:D5:F4:8C:EA:7E:03:AE:79:C6:BA:B4"
       ]
     }
   }

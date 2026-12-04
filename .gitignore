@@ -48,3 +48,8 @@ app.*.map.json
 .widget_preview/
 
 env.json
+
+# Android Release Signing
+android/key.properties
+*.jks
+*.keystore

@@ -35,7 +35,7 @@ void main() async {
     DeviceOrientation.portraitDown,
   ]);
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  final authStateChangesStream = FirebaseAuth.instance.authStateChanges();
+  final authStateChangesStream = FirebaseAuth.instance.userChanges();
   await NotificationService.instance.initialize();
   await appLinkService.init(
     onPasswordResetLink: AppNavigationService.instance.handlePasswordResetLink,

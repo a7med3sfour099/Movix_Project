@@ -94,6 +94,7 @@ class AppNavigationService {
 
     try {
       await FirebaseAuth.instance.applyActionCode(oobCode);
+      await FirebaseAuth.instance.currentUser?.reload();
 
       _pendingVerificationOobCode = null;
 
