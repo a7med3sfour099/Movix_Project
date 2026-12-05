@@ -3,19 +3,21 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:movixapp/Widgets/are_you_sure_dialog.dart';
 import 'package:movixapp/features/auth/cubit/auth_cubit.dart';
 import 'package:movixapp/features/auth/cubit/auth_state.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 class LogoutDialog extends StatelessWidget {
   const LogoutDialog({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return AreYouSureDialog(
-      title: 'Log out?',
-      description:
-          'Are you sure you want to log out of your MOVIX account? Locally cached favorites will remain safe.',
+      title: l10n.logoutQuestion,
+      description: l10n.logoutConfirmationDescription,
       icon: Icons.logout_rounded,
-      confirmText: 'Log out',
+      confirmText: l10n.logout,
       confirmIcon: Icons.logout_rounded,
+      cancelText: l10n.cancel,
       onConfirm: () async {
         final navigator = Navigator.of(context, rootNavigator: true);
         final authCubit = context.read<AuthCubit>();

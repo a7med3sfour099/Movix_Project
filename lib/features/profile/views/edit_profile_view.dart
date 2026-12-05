@@ -9,9 +9,11 @@ import 'package:movixapp/Widgets/custom_text.dart';
 import 'package:movixapp/Widgets/custom_text_field.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/features/auth/widgets/custom_auth_appbar.dart';
+import 'package:movixapp/features/auth/widgets/custom_snackbar.dart';
 import 'package:movixapp/features/profile/cubit/edit_profile_cubit.dart';
 import 'package:movixapp/features/profile/cubit/edit_profile_state.dart';
 import 'package:movixapp/features/profile/cubit/profile_cubit.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 class EditProfileView extends StatelessWidget {
   const EditProfileView({super.key, this.firebaseAuth, this.cubit});
@@ -40,10 +42,11 @@ class EditProfileView extends StatelessWidget {
     User? user,
     TextEditingController nameController,
   ) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: CustomAppbar(
-        title: 'Edit profile',
+        title: l10n.editProfile,
         back: true,
         onPressed: () => Navigator.maybePop(context),
       ),
@@ -148,8 +151,8 @@ class EditProfileView extends StatelessWidget {
                   const Gap(32),
                   // Name Field
                   CustomTextfield(
-                    textFieldName: 'Name',
-                    hint: 'Enter your name',
+                    textFieldName: l10n.name,
+                    hint: l10n.enterYourName,
                     isPass: false,
                     controller: nameController,
                     icon: Icons.person_outline_rounded,
@@ -176,15 +179,15 @@ class EditProfileView extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const CustomText(
-                                text: 'Email Address',
+                              CustomText(
+                                text: l10n.emailAddress,
                                 size: 14,
                                 weight: FontWeight.w500,
                                 color: AppColors.secondary,
                               ),
                               const Gap(4),
                               CustomText(
-                                text: user?.email ?? 'No email',
+                                text: user?.email ?? l10n.noEmail,
                                 size: 15,
                                 weight: FontWeight.w600,
                                 color: Colors.white,
@@ -216,8 +219,8 @@ class EditProfileView extends StatelessWidget {
                                       color: AppColors.primary,
                                     ),
                                     const Gap(4),
-                                    const CustomText(
-                                      text: 'Verified',
+                                    CustomText(
+                                      text: l10n.verified,
                                       size: 11,
                                       weight: FontWeight.w600,
                                       color: AppColors.primary,
@@ -235,7 +238,7 @@ class EditProfileView extends StatelessWidget {
                   BlocBuilder<EditProfileCubit, EditProfileState>(
                     builder: (context, state) {
                       return CustomElevatedbutton(
-                        text: 'Save Changes',
+                        text: l10n.saveChanges,
                         backgroundColor: AppColors.primary,
                         onPressed: state.isLoading
                             ? null
@@ -244,18 +247,17 @@ class EditProfileView extends StatelessWidget {
                                   nameController.text,
                                   onSuccess: () {
                                     context.read<ProfileCubit>().loadImage();
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text(
-                                          'Profile updated successfully',
-                                        ),
-                                      ),
+                                    showCustomSnackBar(
+                                      context,
+                                      message: l10n.profileUpdatedSuccessfully,
                                     );
                                     Navigator.maybePop(context);
                                   },
                                   onError: (err) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(content: Text(err)),
+                                    showCustomSnackBar(
+                                      context,
+                                      message: err,
+                                      isError: true,
                                     );
                                   },
                                 );
@@ -278,8 +280,8 @@ class EditProfileView extends StatelessWidget {
                                     color: AppColors.background,
                                   ),
                                   const Gap(8),
-                                  const CustomText(
-                                    text: 'Save Changes',
+                                  CustomText(
+                                    text: l10n.saveChanges,
                                     size: 16,
                                     weight: FontWeight.w700,
                                     color: AppColors.background,

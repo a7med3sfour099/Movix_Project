@@ -18,6 +18,7 @@ class AppToggleSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () => onChanged(!value),
@@ -27,13 +28,17 @@ class AppToggleSwitch extends StatelessWidget {
         width: _width,
         height: _height,
         decoration: BoxDecoration(
-          color: value ? AppColors.primary : Color(0xFF78958E).withValues(alpha: 0.4),
+          color: value
+              ? AppColors.primary
+              : Color(0xFF78958E).withValues(alpha: 0.4),
           borderRadius: BorderRadius.circular(_height),
         ),
         child: AnimatedAlign(
           duration: const Duration(milliseconds: 200),
           curve: Curves.easeInOut,
-          alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+          alignment: value
+              ? (isRtl ? Alignment.centerLeft : Alignment.centerRight)
+              : (isRtl ? Alignment.centerRight : Alignment.centerLeft),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: _padding),
             child: Container(
