@@ -53,3 +53,9 @@ env.json
 android/key.properties
 *.jks
 *.keystore
+
+# Firebase generated cache
+/.firebase/
+
+# Android Gradle generated files
+/android/build/

@@ -58,24 +58,25 @@ class AddReminderCubit extends Cubit<AddReminderState> {
   int _requestId = 0;
 
   void selectType(SearchType type) {
-    if (state.type != type) {
-      _debounce?.cancel();
-      _requestId++;
-      searchController.clear();
-      emit(
-        state.copyWith(
-          type: type,
-          clearSelectedMedia: true,
-          searchResults: const [],
-          isSearching: false,
-          searchQuery: '',
-        ),
-      );
-      // Movies / TV Shows is the only difference from the main search:
-      // search again right away, but only inside the new type.
-      if (state.searchQuery.trim().isNotEmpty) {
-        search(state.searchQuery);
-      }
+    if (state.type == type) return;
+
+    final query = state.searchQuery.trim();
+
+    _debounce?.cancel();
+    _requestId++;
+
+    emit(
+      state.copyWith(
+        type: type,
+        clearSelectedMedia: true,
+        searchResults: const [],
+        isSearching: query.isNotEmpty,
+        searchQuery: query,
+      ),
+    );
+
+    if (query.isNotEmpty) {
+      search(query);
     }
   }
 

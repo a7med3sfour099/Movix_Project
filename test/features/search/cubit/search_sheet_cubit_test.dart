@@ -1,4 +1,3 @@
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movixapp/core/network/result.dart';
 import 'package:movixapp/features/search/cubit/search_sheet_cubit.dart';
@@ -46,9 +45,7 @@ void main() {
     test('changes type and clears selected genres', () async {
       final api = FakeSearchApi();
       final cubit = SearchFilterSheetCubit(
-        initial: const SearchFilters(
-          genres: {'Action'},
-        ),
+        initial: const SearchFilters(genres: {'Action'}),
         api: api,
       );
 
@@ -128,7 +125,11 @@ void main() {
       cubit.reset();
       await Future<void>.delayed(Duration.zero);
 
-      expect(cubit.state.draft, const SearchFilters());
+      expect(cubit.state.draft.type, SearchType.all);
+      expect(cubit.state.draft.genres, isEmpty);
+      expect(cubit.state.draft.minRating, 0);
+      expect(cubit.state.draft.decade, isNull);
+      expect(cubit.state.draft.arabicOnly, false);
       expect(cubit.state.genres, ['Action', 'Comedy', 'Drama']);
       expect(cubit.state.loadingGenres, false);
       expect(api.genreCalls, 1);

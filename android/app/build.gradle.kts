@@ -1,5 +1,6 @@
 
 import java.util.Properties
+import org.gradle.api.GradleException
 
 plugins {
     id("com.android.application")
@@ -10,13 +11,44 @@ plugins {
 val keystoreProperties = Properties()
 val keystorePropertiesFile = rootProject.file("key.properties")
 
-// key.properties is a private file (it is in .gitignore), so many developers
-// do not have it. Without it the app still builds, and release builds are
-// signed with the debug key instead of failing.
-val hasReleaseKey = keystorePropertiesFile.exists()
-
-if (hasReleaseKey) {
+if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(keystorePropertiesFile.inputStream())
+}
+
+val releaseStoreFile = keystoreProperties.getProperty("storeFile").orEmpty()
+val releaseStorePassword = keystoreProperties.getProperty("storePassword").orEmpty()
+val releaseKeyAlias = keystoreProperties.getProperty("keyAlias").orEmpty()
+val releaseKeyPassword = keystoreProperties.getProperty("keyPassword").orEmpty()
+
+tasks.configureEach {
+    if (name.contains("Release", ignoreCase = true)) {
+        doFirst {
+            if (!keystorePropertiesFile.exists()) {
+                throw GradleException(
+                    "Release signing failed: android/key.properties is missing."
+                )
+            }
+
+            val missingProperties = listOf(
+                "storeFile" to releaseStoreFile,
+                "storePassword" to releaseStorePassword,
+                "keyAlias" to releaseKeyAlias,
+                "keyPassword" to releaseKeyPassword
+            ).filter { it.second.isBlank() }.map { it.first }
+
+            if (missingProperties.isNotEmpty()) {
+                throw GradleException(
+                    "Release signing failed. Missing properties: ${missingProperties.joinToString()}"
+                )
+            }
+
+            if (!file(releaseStoreFile).exists()) {
+                throw GradleException(
+                    "Release signing failed: keystore file was not found."
+                )
+            }
+        }
+    }
 }
 
 android {
@@ -40,44 +72,31 @@ android {
     }
 
     signingConfigs {
-        getByName("debug") {
-            storeFile = file("debug.keystore")
-            storePassword = "android"
-            keyAlias = "androiddebugkey"
-            keyPassword = "android"
-        }
-
-        if (hasReleaseKey) {
-            create("release") {
-                keyAlias = keystoreProperties["keyAlias"] as String
-                keyPassword = keystoreProperties["keyPassword"] as String
-                storeFile = file(keystoreProperties["storeFile"] as String)
-                storePassword = keystoreProperties["storePassword"] as String
-            }
+        create("release") {
+            keyAlias = releaseKeyAlias
+            keyPassword = releaseKeyPassword
+            storeFile = file(releaseStoreFile)
+            storePassword = releaseStorePassword
         }
     }
 
     buildTypes {
         release {
-            signingConfig = if (hasReleaseKey) {
-                signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
-            }
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 }
 
-    kotlin {
-        compilerOptions {
-            jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
-        }
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
+}
 
-    flutter {
-        source = "../.."
-    }
+flutter {
+    source = "../.."
+}
 
-    dependencies {
-        coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
-    }
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+}

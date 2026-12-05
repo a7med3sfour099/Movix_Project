@@ -78,16 +78,49 @@ void main() {
       await cubit.close();
     });
 
-    test('selectType clears current search state', () async {
+    test('selectType repeats search using the new type', () async {
+      const tvResult = SearchResult(
+        id: 99,
+        type: 'tv',
+        title: 'Dune: Prophecy',
+        date: '2024-11-17',
+        year: 2024,
+        rating: 7.5,
+        genreIds: [],
+      );
+
+      when(
+        () => searchApi.search('Dune', SearchType.tv, maxPages: 1),
+      ).thenAnswer((_) async => const Success([tvResult]));
+
       final cubit = AddReminderCubit(searchApi: searchApi);
+
+      cubit.searchController.text = 'Dune';
       cubit.onSearchChanged('Dune');
+
+      final resultsFuture = cubit.stream.firstWhere(
+        (state) => state.searchResults.isNotEmpty,
+      );
 
       cubit.selectType(SearchType.tv);
 
-      expect(cubit.state.type, SearchType.tv);
-      expect(cubit.state.searchQuery, '');
-      expect(cubit.state.searchResults, isEmpty);
-      expect(cubit.state.isSearching, isFalse);
+      final updatedState = await resultsFuture;
+
+      expect(updatedState.type, SearchType.tv);
+      expect(updatedState.searchQuery, 'Dune');
+      expect(updatedState.searchResults, [tvResult]);
+      expect(updatedState.isSearching, isFalse);
+
+      expect(cubit.searchController.text, 'Dune');
+
+      verify(
+        () => searchApi.search('Dune', SearchType.tv, maxPages: 1),
+      ).called(1);
+
+      verifyNever(
+        () => searchApi.search('Dune', SearchType.movies, maxPages: 1),
+      );
+
       await cubit.close();
     });
 

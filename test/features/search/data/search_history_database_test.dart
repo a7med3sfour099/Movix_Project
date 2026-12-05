@@ -53,15 +53,15 @@ class FakeFirebasePlatform extends FirebasePlatform {
 
 class FakeFirebaseAppPlatform extends FirebaseAppPlatform {
   FakeFirebaseAppPlatform()
-      : super(
-          defaultFirebaseAppName,
-          const FirebaseOptions(
-            apiKey: 'test',
-            appId: 'test',
-            messagingSenderId: 'test',
-            projectId: 'test',
-          ),
-        );
+    : super(
+        defaultFirebaseAppName,
+        const FirebaseOptions(
+          apiKey: 'test',
+          appId: 'test',
+          messagingSenderId: 'test',
+          projectId: 'test',
+        ),
+      );
 }
 
 void main() async {
@@ -71,9 +71,9 @@ void main() async {
 
   TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
       .setMockMethodCallHandler(
-    const MethodChannel('plugins.flutter.io/firebase_auth'),
-    (call) async => null,
-  );
+        const MethodChannel('plugins.flutter.io/firebase_auth'),
+        (call) async => null,
+      );
 
   sqfliteFfiInit();
   databaseFactory = databaseFactoryFfi;
@@ -102,17 +102,20 @@ void main() async {
       expect(searches, ['interstellar', 'batman']);
     });
 
-    test('addSearch moves duplicate query to the front without duplicating', () async {
-      await database.addSearch('batman');
-      await Future<void>.delayed(const Duration(milliseconds: 5));
-      await database.addSearch('interstellar');
-      await Future<void>.delayed(const Duration(milliseconds: 5));
-      await database.addSearch('batman');
+    test(
+      'addSearch moves duplicate query to the front without duplicating',
+      () async {
+        await database.addSearch('batman');
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+        await database.addSearch('interstellar');
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+        await database.addSearch('batman');
 
-      final searches = await database.getSearches();
+        final searches = await database.getSearches();
 
-      expect(searches, ['batman', 'interstellar']);
-    });
+        expect(searches, ['batman', 'interstellar']);
+      },
+    );
 
     test('getSearches limits results to 15 items', () async {
       for (var i = 1; i <= 18; i++) {
@@ -202,22 +205,80 @@ void main() async {
       expect(await database.getViewed(), isEmpty);
     });
 
-    test('onUpgrade recreates tables when upgrading from version 1', () async {
+    test('onUpgrade preserves v1 history and migrates it to guest', () async {
       final folder = await getDatabasesPath();
       final dbPath = join(folder, 'search_history.db');
 
+      // Create a database using the original v1 schema.
       final oldDb = await openDatabase(
         dbPath,
         version: 1,
         onCreate: (db, version) async {
-          await db.execute('CREATE TABLE searches (text TEXT)');
-          await db.execute('CREATE TABLE viewed (id INTEGER)');
+          await db.execute('''
+        CREATE TABLE searches (
+          text TEXT PRIMARY KEY,
+          time INTEGER
+        )
+      ''');
+
+          await db.execute('''
+        CREATE TABLE viewed (
+          key TEXT PRIMARY KEY,
+          id INTEGER,
+          type TEXT,
+          title TEXT,
+          image TEXT,
+          year INTEGER,
+          rating REAL,
+          department TEXT,
+          gender INTEGER,
+          time INTEGER
+        )
+      ''');
         },
       );
+
+      // Insert existing v1 data.
+      await oldDb.insert('searches', {'text': 'matrix', 'time': 1000});
+
+      await oldDb.insert('viewed', {
+        'key': 'movie_101',
+        'id': 101,
+        'type': 'movie',
+        'title': 'The Matrix',
+        'image': '/matrix.jpg',
+        'year': 1999,
+        'rating': 8.7,
+        'department': '',
+        'gender': 0,
+        'time': 2000,
+      });
+
       await oldDb.close();
 
-      await database.addSearch('matrix');
-      expect(await database.getSearches(), ['matrix']);
+      // Opening the current database should trigger v1 -> v2 migration.
+      final searches = await database.getSearches();
+      final viewed = await database.getViewed();
+
+      expect(searches, ['matrix']);
+
+      expect(viewed, hasLength(1));
+      expect(viewed.first.id, 101);
+      expect(viewed.first.type, 'movie');
+      expect(viewed.first.title, 'The Matrix');
+      expect(viewed.first.year, 1999);
+      expect(viewed.first.rating, 8.7);
+
+      // Verify that the migrated records belong to the guest user.
+      final migratedDb = await openDatabase(dbPath, readOnly: true);
+
+      final searchRows = await migratedDb.query('searches');
+      final viewedRows = await migratedDb.query('viewed');
+
+      expect(searchRows.first['user_id'], 'guest');
+      expect(viewedRows.first['user_id'], 'guest');
+
+      await migratedDb.close();
     });
   });
 }
