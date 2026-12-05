@@ -95,11 +95,6 @@ class LoginView extends StatelessWidget {
                             message: "Login Successful!",
                           );
                           cubit.clearControllers();
-                          Navigator.pushNamedAndRemoveUntil(
-                            context,
-                            '/home',
-                            (route) => false,
-                          );
                           WidgetsBinding.instance.addPostFrameCallback((_) {
                             AppNavigationService.instance
                                 .handlePendingNotificationNavigation();
@@ -241,14 +236,6 @@ class LoginView extends StatelessWidget {
                                   await context
                                       .read<AuthCubit>()
                                       .enterGuestMode();
-
-                                  if (!context.mounted) return;
-
-                                  Navigator.pushNamedAndRemoveUntil(
-                                    context,
-                                    '/home',
-                                    (route) => false,
-                                  );
                                 },
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,

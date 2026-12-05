@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:movixapp/Widgets/are_you_sure_dialog.dart';
 import 'package:movixapp/features/auth/cubit/auth_cubit.dart';
+import 'package:movixapp/features/auth/cubit/auth_state.dart';
 
 class LogoutDialog extends StatelessWidget {
   const LogoutDialog({super.key});
@@ -16,12 +17,16 @@ class LogoutDialog extends StatelessWidget {
       confirmText: 'Log out',
       confirmIcon: Icons.logout_rounded,
       onConfirm: () async {
+        final navigator = Navigator.of(context, rootNavigator: true);
         final authCubit = context.read<AuthCubit>();
-        final navigator = Navigator.of(context);
+        // Close confirmation dialog.
         navigator.pop();
+        // Sign out from Firebase.
         await authCubit.logout();
-        if (!navigator.mounted) return;
-        navigator.pushNamedAndRemoveUntil('/login', (route) => false);
+        // Return to root only if logout succeeded.
+        if (navigator.mounted && authCubit.state is AuthInitial) {
+          navigator.popUntil((route) => route.isFirst);
+        }
       },
     );
   }
