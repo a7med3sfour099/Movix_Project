@@ -205,6 +205,11 @@ class SearchApi implements SearchApiDataSource {
       params['with_genres'] = wanted.join('|');
     }
 
+    // Arabic button: ask TMDB only for titles whose original language is Arabic
+    if (filters.arabicOnly) {
+      params['with_original_language'] = 'ar';
+    }
+
     if (filters.minRating > 0) {
       params['vote_average.gte'] = filters.minRating;
       params['vote_count.gte'] = 50;

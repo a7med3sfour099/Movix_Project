@@ -48,7 +48,7 @@ class SearchState {
   }
 
   /// No search text, but filters are on: the list comes from the filters only.
-  bool get browsing => query.isEmpty && filters.activeCount > 0;
+  bool get browsing => query.isEmpty && filters.hasActive;
 
   /// Genres that really came back from the API.
   List<String> get genreOptions {
@@ -178,7 +178,7 @@ class SearchCubit extends Cubit<SearchState> {
     final id = ++_requestId;
     if (query.isEmpty) {
       // Filters only (no text): show everything that matches them.
-      if (state.filters.activeCount > 0) {
+      if (state.filters.hasActive) {
         await _discover(id);
         return;
       }
@@ -267,6 +267,13 @@ class SearchCubit extends Cubit<SearchState> {
     }
     // Movies / TV Shows use a different endpoint, the rest is filtered locally.
     if (typeChanged) _load(state.query);
+  }
+
+  /// The Arabic button on the Search page: turns the Arabic filter on or off.
+  void toggleArabic() {
+    applyFilters(
+      state.filters.copyWith(arabicOnly: !state.filters.arabicOnly),
+    );
   }
 
   void applySort(SearchSort sort, bool ascending) {

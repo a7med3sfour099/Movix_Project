@@ -67,7 +67,8 @@ class SearchFilterSheetCubit extends Cubit<SearchFilterSheetState> {
   void reset() {
     emit(
       state.copyWith(
-        draft: const SearchFilters(),
+        // Reset clears the sheet's filters, but not the Arabic button
+        draft: SearchFilters(arabicOnly: state.draft.arabicOnly),
         genres: const [],
         loadingGenres: true,
         clearGenreError: true,

@@ -13,6 +13,9 @@ class SearchResult {
   final double rating;
   final List<int> genreIds;
 
+  /// Original language code from TMDB, for example 'ar' or 'en'
+  final String originalLanguage;
+
   /// Persons only
   final String department;
   final int gender;
@@ -25,6 +28,7 @@ class SearchResult {
     required this.date,
     required this.rating,
     required this.genreIds,
+    this.originalLanguage = '',
     this.image,
     this.year,
     this.department = '',
@@ -56,6 +60,7 @@ class SearchResult {
       genreIds: [
         for (final g in (json['genre_ids'] as List? ?? [])) g as int,
       ],
+      originalLanguage: (json['original_language'] ?? '') as String,
       department: (json['known_for_department'] ?? '') as String,
       gender: (json['gender'] as int?) ?? 0,
       knownFor: knownFor,

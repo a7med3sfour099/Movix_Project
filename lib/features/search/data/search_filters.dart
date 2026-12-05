@@ -49,11 +49,15 @@ class SearchFilters {
   final double minRating;
   final int? decade;
 
+  /// The Arabic button: only Arabic movies and TV shows (no people).
+  final bool arabicOnly;
+
   const SearchFilters({
     this.type = SearchType.all,
     this.genres = const {},
     this.minRating = 0,
     this.decade,
+    this.arabicOnly = false,
   });
 
   SearchFilters copyWith({
@@ -62,12 +66,14 @@ class SearchFilters {
     double? minRating,
     int? decade,
     bool clearDecade = false,
+    bool? arabicOnly,
   }) {
     return SearchFilters(
       type: type ?? this.type,
       genres: genres ?? this.genres,
       minRating: minRating ?? this.minRating,
       decade: clearDecade ? null : (decade ?? this.decade),
+      arabicOnly: arabicOnly ?? this.arabicOnly,
     );
   }
 
@@ -77,7 +83,14 @@ class SearchFilters {
       (minRating > 0 ? 1 : 0) +
       (decade != null ? 1 : 0);
 
+  /// Any filter at all, including the Arabic button.
+  /// (activeCount is the number on the Filter button, so it leaves Arabic out.)
+  bool get hasActive => activeCount > 0 || arabicOnly;
+
   bool matches(SearchResult r) {
+    // Arabic button: Arabic movies and TV shows only. People have no language.
+    if (arabicOnly && (r.isPerson || r.originalLanguage != 'ar')) return false;
+
     // People have no genre, rating or release date.
     if (r.isPerson) {
       return genres.isEmpty && minRating == 0 && decade == null;

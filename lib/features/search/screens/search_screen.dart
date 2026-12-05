@@ -117,7 +117,11 @@ class SearchScreen extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-      child: Row(
+      // Wrap: if the three buttons do not fit in one line, the last one
+      // goes to the next line instead of being cut.
+      child: Wrap(
+        spacing: 10,
+        runSpacing: 8,
         children: [
           _chip(
             icon: Symbols.tune,
@@ -125,15 +129,19 @@ class SearchScreen extends StatelessWidget {
             highlighted: active > 0,
             onTap: () => _openFilters(context, state),
           ),
-          const SizedBox(width: 10),
-          Flexible(
-            child: _chip(
-              icon: Symbols.swap_vert,
-              label: sortText,
-              highlighted:
-                  state.sort != SearchSort.popularity || state.ascending,
-              onTap: () => _openSort(context, state),
-            ),
+          _chip(
+            icon: Symbols.swap_vert,
+            label: sortText,
+            highlighted: state.sort != SearchSort.popularity || state.ascending,
+            onTap: () => _openSort(context, state),
+          ),
+          // Arabic button: green = only Arabic movies and TV shows
+          _chip(
+            icon: Symbols.translate,
+            label: 'Arabic',
+            highlighted: state.filters.arabicOnly,
+            selected: state.filters.arabicOnly,
+            onTap: () => context.read<SearchCubit>().toggleArabic(),
           ),
         ],
       ),
@@ -145,6 +153,7 @@ class SearchScreen extends StatelessWidget {
     required String label,
     required bool highlighted,
     required VoidCallback onTap,
+    bool selected = false,
   }) {
     return InkWell(
       onTap: onTap,
@@ -152,7 +161,7 @@ class SearchScreen extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: AppColors.quaternary,
+          color: selected ? AppColors.primary : AppColors.quaternary,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: highlighted ? AppColors.primary : AppColors.subtleBorder,
@@ -161,15 +170,19 @@ class SearchScreen extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 16, color: AppColors.primary),
+            Icon(
+              icon,
+              size: 16,
+              color: selected ? AppColors.darkSurface : AppColors.primary,
+            ),
             const SizedBox(width: 6),
             Flexible(
               child: Text(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: selected ? AppColors.darkSurface : Colors.white,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
