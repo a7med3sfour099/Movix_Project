@@ -11,6 +11,11 @@ dependencies:
 
   flutter:
     sdk: flutter
+
+  flutter_localizations:
+    sdk: flutter
+  intl: any
+
   tmdb_flutter: ^0.1.0
 
   #youtube_player
@@ -67,7 +72,9 @@ dev_dependencies:
   sqflite_common_ffi: ^2.3.6
   webview_flutter_platform_interface: 2.15.1
   firebase_core_platform_interface: 8.1.1
+
 flutter:
+  generate: true
   uses-material-design: true
 
   assets:
