@@ -1,59 +1,65 @@
 import 'package:firebase_auth/firebase_auth.dart';
 
+enum AuthError {
+  emailAlreadyInUse,
+  invalidEmail,
+  weakPassword,
+  operationNotAllowed,
+  userNotFound,
+  invalidCredential,
+  userDisabled,
+  networkRequestFailed,
+  tooManyRequests,
+  requiresRecentLogin,
+  credentialAlreadyInUse,
+  emailNotVerified,
+  unknown, noCurrentUser,
+}
+
 class FirebaseErrorHandler {
-  static String getMessage(Object error) {
+  static AuthError getMessage(Object error) {
     if (error is FirebaseAuthException) {
       switch (error.code) {
-        // Sign up errors
         case 'email-already-in-use':
-          return 'This email is already registered.';
+          return AuthError.emailAlreadyInUse;
 
         case 'invalid-email':
-          return 'Please enter a valid email address.';
+          return AuthError.invalidEmail;
 
         case 'weak-password':
-          return 'Your password is too weak.';
+          return AuthError.weakPassword;
 
         case 'operation-not-allowed':
-          return 'This authentication method is not enabled.';
+          return AuthError.operationNotAllowed;
 
-        // Login errors
         case 'user-not-found':
-          return 'No account found with this email.';
+          return AuthError.userNotFound;
 
         case 'wrong-password':
-          return 'Incorrect email or password.';
-
         case 'invalid-credential':
-          return 'Incorrect email or password.';
+          return AuthError.invalidCredential;
 
         case 'user-disabled':
-          return 'This account has been disabled.';
+          return AuthError.userDisabled;
 
-        // Network and security errors
         case 'network-request-failed':
-          return 'Check your internet connection and try again.';
+          return AuthError.networkRequestFailed;
 
         case 'too-many-requests':
-          return 'Too many attempts. Please try again later.';
+          return AuthError.tooManyRequests;
 
         case 'requires-recent-login':
-          return 'Please log in again to perform this action.';
+          return AuthError.requiresRecentLogin;
 
         case 'credential-already-in-use':
-          return 'This credential is already linked to another account.';
-
         case 'account-exists-with-different-credential':
-          return 'This credential is already linked to another account.';
-
-        case 'guest-user':
-          return 'You are currently logged in as a guest. Please log in with your account to perform this action.';
+          return AuthError.credentialAlreadyInUse;
 
         default:
-          return 'Authentication failed. Please try again.';
+          return AuthError.unknown;
       }
     }
 
-    return 'Something went wrong. Please try again.';
+    return AuthError.unknown;
   }
 }

@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:movixapp/core/network/firebase_error_handler.dart';
 import 'package:movixapp/core/services/auth_service.dart';
 import 'package:movixapp/features/auth/cubit/auth_cubit.dart';
 import 'package:movixapp/features/auth/cubit/auth_state.dart';
@@ -175,7 +176,7 @@ void main() {
       await cubit.signUp(email: email, password: password);
       await expectation;
 
-      expect((cubit.state as AuthFailure).message, isNotEmpty);
+      expect((cubit.state as AuthFailure).message, AuthError.unknown);
     });
 
     test('should emit LoginSuccess when email is verified', () async {
@@ -216,10 +217,7 @@ void main() {
       await cubit.login(email: email, password: password);
       await expectation;
 
-      expect(
-        (cubit.state as AuthFailure).message,
-        'Please verify your email before logging in.',
-      );
+      expect((cubit.state as AuthFailure).message, AuthError.emailNotVerified);
 
       verify(() => mockAuthService.signOut()).called(1);
     });

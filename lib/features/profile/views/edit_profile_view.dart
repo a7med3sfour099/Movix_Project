@@ -152,7 +152,7 @@ class EditProfileView extends StatelessWidget {
                   // Name Field
                   CustomTextfield(
                     textFieldName: l10n.name,
-                    hint: l10n.enterYourName,
+                    hint: 'Enter your name',
                     isPass: false,
                     controller: nameController,
                     icon: Icons.person_outline_rounded,

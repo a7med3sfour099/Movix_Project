@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:movixapp/core/network/firebase_error_handler.dart';
 import 'package:movixapp/core/services/auth_service.dart';
 import 'package:movixapp/features/auth/cubit/forget_password_cubit.dart';
 import 'package:movixapp/features/auth/cubit/forget_password_state.dart';
@@ -50,26 +51,33 @@ void main() {
       ).called(1);
     });
 
-    test('should emit Failure when request throws an exception', () async {
-      when(
-        () =>
-            mockAuthService.sendPasswordResetEmail(email: any(named: 'email')),
-      ).thenThrow(Exception('Network error'));
+    test(
+      'should emit Failure with unknown error when request throws',
+      () async {
+        when(
+          () => mockAuthService.sendPasswordResetEmail(
+            email: any(named: 'email'),
+          ),
+        ).thenThrow(Exception('Network error'));
 
-      final expectation = expectLater(
-        cubit.stream,
-        emitsInOrder([
-          isA<ForgetPasswordLoading>(),
-          isA<ForgetPasswordFailure>(),
-        ]),
-      );
+        final expectation = expectLater(
+          cubit.stream,
+          emitsInOrder([
+            isA<ForgetPasswordLoading>(),
+            isA<ForgetPasswordFailure>(),
+          ]),
+        );
 
-      await cubit.forgetPassword();
-      await expectation;
+        await cubit.forgetPassword();
+        await expectation;
 
-      expect(cubit.state, isA<ForgetPasswordFailure>());
-      expect((cubit.state as ForgetPasswordFailure).message, isNotEmpty);
-    });
+        expect(cubit.state, isA<ForgetPasswordFailure>());
+        expect(
+          (cubit.state as ForgetPasswordFailure).message,
+          AuthError.unknown,
+        );
+      },
+    );
 
     test('should clear email controller', () {
       cubit.emailController.text = 'test@example.com';

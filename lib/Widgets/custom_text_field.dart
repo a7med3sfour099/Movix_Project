@@ -49,94 +49,97 @@ class CustomTextfield extends StatelessWidget {
             padding: const EdgeInsets.only(left: 8.0),
             child: BlocBuilder<PasswordVisibilityCubit, bool>(
               builder: (context, obscureText) {
-                return TextFormField(
-                  onChanged: onChanged,
-                  textInputAction: textInputAction,
-                  maxLines: 1,
-                  style: const TextStyle(color: AppColors.secondary),
-                  keyboardType: isPass
-                      ? TextInputType.visiblePassword
-                      : keyboard,
-                  controller: controller,
-                  cursorColor: AppColors.primary,
-                  cursorHeight: 20,
-                  validator: validator,
-                  obscureText: obscureText,
-                  decoration: InputDecoration(
-                    prefixIcon: icon != null
-                        ? SizedBox(
-                            width: 48,
-                            height: 48,
-                            child: Icon(
-                              icon,
-                              color: AppColors.secondary,
-                              size: 22,
-                            ),
-                          )
-                        : null,
-                    suffixIcon: isPass
-                        ? IconButton(
-                            onPressed: () {
-                              context
-                                  .read<PasswordVisibilityCubit>()
-                                  .toggleVisibility();
-                            },
-                            tooltip: obscureText
-                                ? 'Show password'
-                                : 'Hide password',
-                            icon: Icon(
-                              obscureText
-                                  ? CupertinoIcons.eye_slash_fill
-                                  : CupertinoIcons.eye_fill,
-                              color: AppColors.secondary,
-                            ),
-                          )
-                        : null,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(
-                        color: AppColors.primary,
-                        width: 1,
+                return Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: TextFormField(
+                    onChanged: onChanged,
+                    textInputAction: textInputAction,
+                    maxLines: 1,
+                    style: const TextStyle(color: AppColors.secondary),
+                    keyboardType: isPass
+                        ? TextInputType.visiblePassword
+                        : keyboard,
+                    controller: controller,
+                    cursorColor: AppColors.primary,
+                    cursorHeight: 20,
+                    validator: validator,
+                    obscureText: obscureText,
+                    decoration: InputDecoration(
+                      prefixIcon: icon != null
+                          ? SizedBox(
+                              width: 48,
+                              height: 48,
+                              child: Icon(
+                                icon,
+                                color: AppColors.secondary,
+                                size: 22,
+                              ),
+                            )
+                          : null,
+                      suffixIcon: isPass
+                          ? IconButton(
+                              onPressed: () {
+                                context
+                                    .read<PasswordVisibilityCubit>()
+                                    .toggleVisibility();
+                              },
+                              tooltip: obscureText
+                                  ? 'Show password'
+                                  : 'Hide password',
+                              icon: Icon(
+                                obscureText
+                                    ? CupertinoIcons.eye_slash_fill
+                                    : CupertinoIcons.eye_fill,
+                                color: AppColors.secondary,
+                              ),
+                            )
+                          : null,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: const BorderSide(
+                          color: AppColors.primary,
+                          width: 1,
+                        ),
                       ),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(
-                        color: AppColors.background,
-                        width: 1.5,
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: const BorderSide(
+                          color: AppColors.background,
+                          width: 1.5,
+                        ),
                       ),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(
-                        color: AppColors.primary,
-                        width: 2,
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: const BorderSide(
+                          color: AppColors.primary,
+                          width: 2,
+                        ),
                       ),
-                    ),
-                    errorBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(
-                        color: AppColors.error,
-                        width: 1.5,
+                      errorBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: const BorderSide(
+                          color: AppColors.error,
+                          width: 1.5,
+                        ),
                       ),
-                    ),
-                    focusedErrorBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(
-                        color: AppColors.error,
-                        width: 2,
+                      focusedErrorBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: const BorderSide(
+                          color: AppColors.error,
+                          width: 2,
+                        ),
                       ),
+                      hintText: hint,
+                      labelStyle: const TextStyle(
+                        color: AppColors.secondary,
+                        fontSize: 18,
+                      ),
+                      hintStyle: TextStyle(
+                        color: AppColors.secondary.withValues(alpha: 0.6),
+                      ),
+                      fillColor: AppColors.inputFieldBackground,
+                      filled: true,
                     ),
-                    hintText: hint,
-                    labelStyle: const TextStyle(
-                      color: AppColors.secondary,
-                      fontSize: 18,
-                    ),
-                    hintStyle: TextStyle(
-                      color: AppColors.secondary.withValues(alpha: 0.6),
-                    ),
-                    fillColor: AppColors.inputFieldBackground,
-                    filled: true,
                   ),
                 );
               },

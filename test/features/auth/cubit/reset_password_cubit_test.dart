@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:movixapp/core/network/firebase_error_handler.dart';
 import 'package:movixapp/core/services/auth_service.dart';
 import 'package:movixapp/features/auth/cubit/reset_password_cubit.dart';
 import 'package:movixapp/features/auth/cubit/forget_password_state.dart';
@@ -57,7 +58,7 @@ void main() {
       ).called(1);
     });
 
-    test('should emit Failure when reset throws an exception', () async {
+    test('should emit Failure with unknown error when reset throws', () async {
       when(
         () => mockAuthService.confirmPasswordReset(
           oobCode: any(named: 'oobCode'),
@@ -77,7 +78,7 @@ void main() {
       await expectation;
 
       expect(cubit.state, isA<ResetPasswordFailure>());
-      expect((cubit.state as ResetPasswordFailure).message, isNotEmpty);
+      expect((cubit.state as ResetPasswordFailure).message, AuthError.unknown);
     });
 
     test('should emit ResetPasswordTyping when password changes', () async {

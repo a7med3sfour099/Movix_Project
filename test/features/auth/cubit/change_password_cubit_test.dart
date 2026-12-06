@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:movixapp/core/network/firebase_error_handler.dart';
 import 'package:movixapp/core/services/auth_service.dart';
 import 'package:movixapp/features/auth/cubit/change_password_cubit.dart';
 import 'package:movixapp/features/auth/cubit/change_password_state.dart';
@@ -56,7 +57,7 @@ void main() {
 
       expect(
         (cubit.state as ChangePasswordFailure).message,
-        contains('No user is currently logged in'),
+        AuthError.noCurrentUser,
       );
     });
 
@@ -143,7 +144,7 @@ void main() {
 
       await expectation;
 
-      expect((cubit.state as ChangePasswordFailure).message, isNotEmpty);
+      expect((cubit.state as ChangePasswordFailure).message, AuthError.unknown);
     });
 
     test('should emit ChangePasswordTyping when password changes', () async {

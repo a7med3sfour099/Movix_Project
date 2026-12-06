@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/core/utils/auth_validators.dart';
 import 'package:movixapp/features/auth/cubit/forget_password_state.dart';
+import 'package:movixapp/features/auth/widgets/auth_error_localizer.dart';
 import 'package:movixapp/features/auth/widgets/custom_auth_appbar.dart';
 import 'package:movixapp/Widgets/custom_text.dart';
 import 'package:movixapp/Widgets/custom_text_field.dart';
@@ -10,18 +11,21 @@ import 'package:movixapp/Widgets/custom_elevated_button.dart';
 import 'package:movixapp/features/auth/widgets/custom_snackbar.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:movixapp/features/auth/cubit/forget_password_cubit.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 class ForgetPassword extends StatelessWidget {
   const ForgetPassword({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final cubit = context.read<ForgetPasswordCubit>();
     return Scaffold(
       resizeToAvoidBottomInset: true,
       backgroundColor: AppColors.background,
       appBar: CustomAppbar(
-        title: "Password Reset",
+        title: l10n.forgetPasswordTitle,
         back: true,
         onPressed: () => Navigator.pop(context),
       ),
@@ -36,20 +40,21 @@ class ForgetPassword extends StatelessWidget {
                 children: [
                   /// Email field
                   CustomTextfield(
-                    hint: "Enter your email",
+                    hint: 'example@ex.com',
                     isPass: false,
                     controller: cubit.emailController,
                     icon: Icons.email_outlined,
-                    textFieldName: 'Email',
-                    validator: AuthValidators.validateEmail,
+                    textFieldName: l10n.email,
+                    validator: (value) =>
+                        AuthValidators.validateEmail(value, l10n),
                   ),
                   Gap(12),
                   Padding(
                     padding: const EdgeInsets.only(left: 8.0),
                     child: CustomText(
-                      text: "We will send to you email to reset your password",
+                      text: l10n.forgetPasswordDescription,
                       color: AppColors.secondary,
-                      size: 12,
+                      size: isArabic ? 15 : 12,
                     ),
                   ),
                   Gap(20),
@@ -58,8 +63,7 @@ class ForgetPassword extends StatelessWidget {
                       if (state is ForgetPasswordSuccess) {
                         showCustomSnackBar(
                           context,
-                          message:
-                              "If an account exists with this email, you'll receive a password reset link shortly. Please check your inbox.",
+                          message: l10n.passwordResetEmailSent,
                         );
                         cubit.clearControllers();
                       }
@@ -67,15 +71,18 @@ class ForgetPassword extends StatelessWidget {
                       if (state is ForgetPasswordFailure) {
                         showCustomSnackBar(
                           context,
-                          message: state.message,
+                          message: AuthErrorLocalizer.getMessage(
+                            context,
+                            state.message,
+                          ),
                           isError: true,
                         );
                       }
                     },
                     builder: (context, state) {
                       return CustomElevatedbutton(
-                        text: "Reset Password",
-                        size: 16,
+                        text: l10n.resetPassword,
+                        size: isArabic ? 18 : 16,
                         isLoading: state is ForgetPasswordLoading,
                         onPressed: () {
                           if (cubit.formKey.currentState!.validate()) {

@@ -46,9 +46,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get name => 'Name';
 
   @override
-  String get enterYourName => 'Enter your name';
-
-  @override
   String get emailAddress => 'Email Address';
 
   @override
@@ -207,4 +204,216 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get user => 'User';
+
+  @override
+  String get authComment =>
+      '--------------------Authentication----------------------------';
+
+  @override
+  String get login => 'Login';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get forgotPassword => 'Forgot Password?';
+
+  @override
+  String get loginSuccessful => 'Login Successful!';
+
+  @override
+  String get dontHaveAccount => 'Don\'t have an account?';
+
+  @override
+  String get signUp => 'Sign Up';
+
+  @override
+  String get continueWithGoogle => 'Continue with Google';
+
+  @override
+  String get continueWithFacebook => 'Continue with Facebook';
+
+  @override
+  String get continueWithX => 'Continue with X';
+
+  @override
+  String get continueAsGuest => 'Continue as Guest';
+
+  @override
+  String get guestExploreMessage =>
+      'Explore MOVIX without creating an account.';
+
+  @override
+  String get createAccount => 'Create Account';
+
+  @override
+  String get confirmPassword => 'Password Confirmation';
+
+  @override
+  String get passwordMustMatch => 'Password must match';
+
+  @override
+  String get alreadyHaveAccount => 'Already have an account?';
+
+  @override
+  String get accountCreatedVerifyEmail =>
+      'Account created! Please check your email to verify your account.';
+
+  @override
+  String get passwordMinLength => 'At least 8 characters';
+
+  @override
+  String get passwordUppercase => 'At least one uppercase letter';
+
+  @override
+  String get passwordLowercase => 'At least one lowercase letter';
+
+  @override
+  String get passwordNumberSpecial =>
+      'At least one number and one special character';
+
+  @override
+  String get authEmailAlreadyInUse => 'This email is already registered.';
+
+  @override
+  String get authInvalidEmail => 'Please enter a valid email address.';
+
+  @override
+  String get authWeakPassword => 'Your password is too weak.';
+
+  @override
+  String get authOperationNotAllowed =>
+      'This authentication method is not enabled.';
+
+  @override
+  String get authUserNotFound => 'No account found with this email.';
+
+  @override
+  String get authInvalidCredential => 'Incorrect email or password.';
+
+  @override
+  String get authUserDisabled => 'This account has been disabled.';
+
+  @override
+  String get authNetworkError =>
+      'Check your internet connection and try again.';
+
+  @override
+  String get authTooManyRequests =>
+      'Too many attempts. Please try again later.';
+
+  @override
+  String get authRequiresRecentLogin =>
+      'Please log in again to perform this action.';
+
+  @override
+  String get authCredentialAlreadyInUse =>
+      'This credential is already linked to another account.';
+
+  @override
+  String get authEmailNotVerified =>
+      'Please verify your email before logging in.';
+
+  @override
+  String get authUnknownError => 'Something went wrong. Please try again.';
+
+  @override
+  String get authNoCurrentUser =>
+      'No user is currently logged in. Please log in and try again.';
+
+  @override
+  String get currentPassword => 'Current Password';
+
+  @override
+  String get newPassword => 'New Password';
+
+  @override
+  String get createNewPassword => 'Create New Password';
+
+  @override
+  String get passwordChangedSuccessfully => 'Password changed successfully!';
+
+  @override
+  String get passwordResetSuccessfully => 'Password reset successfully!';
+
+  @override
+  String get forgetPasswordTitle => 'Password Reset';
+
+  @override
+  String get emailRequired => 'Email is required';
+
+  @override
+  String get invalidEmail => 'Invalid email';
+
+  @override
+  String get forgetPasswordDescription =>
+      'We will send you an email to reset your password.';
+
+  @override
+  String get resetPassword => 'Reset Password';
+
+  @override
+  String get passwordResetEmailSent =>
+      'If an account exists with this email, you\'ll receive a password reset link shortly. Please check your inbox.';
+
+  @override
+  String get emailVerifiedTitle => 'Email Verified!';
+
+  @override
+  String get emailVerifiedDescription =>
+      'Your email address has been successfully verified. You can now sign in to your Movix account and enjoy your experience.';
+
+  @override
+  String get continueToLogin => 'Continue to Login';
+
+  @override
+  String get validationNameRequired => 'Name is required';
+
+  @override
+  String get validationNameTooShort => 'Name is too short';
+
+  @override
+  String get validationNameStartsWithNumber =>
+      'Name cannot start with a number';
+
+  @override
+  String get validationEmailRequired => 'Email is required';
+
+  @override
+  String get validationInvalidEmail => 'Invalid email';
+
+  @override
+  String get validationPasswordRequired => 'Password is required';
+
+  @override
+  String get validationPasswordUppercase =>
+      'Password must contain an uppercase letter';
+
+  @override
+  String get validationPasswordLowercase =>
+      'Password must contain a lowercase letter';
+
+  @override
+  String get validationPasswordMinLength =>
+      'Password must be at least 8 characters';
+
+  @override
+  String get validationPasswordNumber => 'Password must contain a number';
+
+  @override
+  String get validationPasswordSpecialCharacter =>
+      'Password must contain a special character';
+
+  @override
+  String get validationConfirmPassword => 'Confirm your password';
+
+  @override
+  String get validationPasswordsMismatch => 'Passwords do not match';
+
+  @override
+  String get validationCurrentPasswordRequired =>
+      'Please enter your current password';
 }
