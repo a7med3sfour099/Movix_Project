@@ -5,7 +5,7 @@ class SettingsTextStyles {
   SettingsTextStyles._();
 
   static const sectionTitle = TextStyle(
-    fontSize: 16,
+    fontSize: 20,
     fontWeight: FontWeight.w600,
     fontVariations: [FontVariation('wget', 600)],
     height: 22 / 16,
@@ -14,7 +14,7 @@ class SettingsTextStyles {
   );
 
   static const tileTitle = TextStyle(
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: FontWeight.w400,
     fontVariations: [FontVariation('wget', 400)],
     height: 15 / 12,
@@ -22,7 +22,7 @@ class SettingsTextStyles {
   );
 
   static const logout = TextStyle(
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: FontWeight.w700,
     fontVariations: [FontVariation('wget', 700)],
     height: 15 / 12,
