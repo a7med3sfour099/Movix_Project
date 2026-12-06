@@ -19,6 +19,7 @@ import 'package:movixapp/features/onboarding/data/onboarding_prefs.dart';
 import 'package:movixapp/features/onboarding/screens/onboarding_screen.dart';
 import 'package:movixapp/features/profile/cubit/profile_cubit.dart';
 import 'package:movixapp/features/library/cubit/library_cubit.dart';
+import 'package:movixapp/features/recommendations/cubit/recommendation_cubit.dart';
 import 'package:movixapp/firebase_options.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:movixapp/features/Errors/offline_error_view.dart';
@@ -84,6 +85,16 @@ class MyApp extends StatelessWidget {
         BlocProvider(create: (context) => BottomBarCubit()),
         BlocProvider(create: (context) => LibraryCubit()),
         BlocProvider(create: (context) => InternetCubit()),
+        BlocProvider(
+          create: (context) {
+            final library = context.read<LibraryCubit>().state;
+            return RecommendationCubit()..loadRecommendations(
+              favorites: library.favorites,
+              watchlist: library.watchlist,
+              history: library.history,
+            );
+          },
+        ),
       ],
       child: ResponsiveSizer(
         builder: (context, orientation, screenType) {

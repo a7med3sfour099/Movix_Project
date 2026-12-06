@@ -47,4 +47,9 @@ class ApiEndpoints {
   static String movieDetails(int movieId) => 'movie/$movieId';
   static String tvDetails(int tvId) => 'tv/$tvId';
   static String actorDetails(int actorId) => 'person/$actorId';
+
+  // Recommendations
+  static String movieRecommendations(int movieId) =>
+      'movie/$movieId/recommendations';
+  static String tvRecommendations(int tvId) => 'tv/$tvId/recommendations';
 }
