@@ -19,6 +19,11 @@ import 'package:movixapp/features/actors/widgets/actor_section.dart';
 import 'package:movixapp/features/home/screens/media_list_screen.dart';
 import 'package:movixapp/features/settings/views/settings_view.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
+import 'package:movixapp/features/library/cubit/library_cubit.dart';
+import 'package:movixapp/features/library/cubit/library_state.dart';
+import 'package:movixapp/features/recommendations/cubit/recommendation_cubit.dart';
+import 'package:movixapp/features/recommendations/widgets/recommendation_section.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -93,7 +98,11 @@ class HomeScreen extends StatelessWidget {
   static const _actorSections = [
     _SectionDef('Popular Actors', ApiEndpoints.popularActors, 'person'),
     _SectionDef('Trending Today', ApiEndpoints.trendingActorsDay, 'person'),
-    _SectionDef('Trending This Week', ApiEndpoints.trendingActorsWeek, 'person'),
+    _SectionDef(
+      'Trending This Week',
+      ApiEndpoints.trendingActorsWeek,
+      'person',
+    ),
   ];
 
   void _openActors(BuildContext context, String title, String path) {
@@ -136,6 +145,10 @@ class HomeScreen extends StatelessWidget {
       children: [
         if (tab == 0) ...[const HeroSection(), const SizedBox(height: 24)],
         if (tab == 0) ...[const ExploreVaults(), const SizedBox(height: 24)],
+        if (tab == 0) ...[
+          const RecommendationSection(),
+          const SizedBox(height: 24),
+        ],
         for (final s in sections) ...[
           SectionContainer(
             key: ValueKey('$tab-${s.title}'),
@@ -164,101 +177,121 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => CountsCubit()..loadCounts(),
-      child: Scaffold(
-        bottomNavigationBar: const BottomBar(),
-        body: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                BlocBuilder<ProfileCubit, String>(
-                  builder: (context, imagePath) {
-                    return HomeHeader(
-                      imagePath: imagePath,
-                      onCalendarTap: () {
-                        final isGuest =
-                            FirebaseAuth.instance.currentUser?.isAnonymous ??
-                            false;
+    debugPrint('HOME: build started');
+    return BlocListener<LibraryCubit, LibraryState>(
+      listenWhen: (previous, current) {
+        return !listEquals(previous.favorites, current.favorites) ||
+            !listEquals(previous.watchlist, current.watchlist) ||
+            !listEquals(previous.history, current.history);
+      },
+      listener: (context, library) {
+        final user = FirebaseAuth.instance.currentUser;
+        if (user == null || user.isAnonymous) {
+          context.read<RecommendationCubit>().clear();
+          return;
+        }
+        context.read<RecommendationCubit>().loadRecommendations(
+          favorites: library.favorites,
+          watchlist: library.watchlist,
+          history: library.history,
+        );
+      },
+      child: BlocProvider(
+        create: (_) => CountsCubit()..loadCounts(),
+        child: Scaffold(
+          bottomNavigationBar: const BottomBar(),
+          body: SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  BlocBuilder<ProfileCubit, String>(
+                    builder: (context, imagePath) {
+                      return HomeHeader(
+                        imagePath: imagePath,
+                        onCalendarTap: () {
+                          final isGuest =
+                              FirebaseAuth.instance.currentUser?.isAnonymous ??
+                              false;
 
-                        if (isGuest) {
-                          Navigator.pushNamed(context, '/guest-mode-error');
-                          return;
-                        }
+                          if (isGuest) {
+                            Navigator.pushNamed(context, '/guest-mode-error');
+                            return;
+                          }
 
-                        Navigator.pushNamed(context, '/calendar');
-                      },
-                      onSettingsTap: () {
-                        final isGuest =
-                            FirebaseAuth.instance.currentUser?.isAnonymous ??
-                            false;
+                          Navigator.pushNamed(context, '/calendar');
+                        },
+                        onSettingsTap: () {
+                          final isGuest =
+                              FirebaseAuth.instance.currentUser?.isAnonymous ??
+                              false;
 
-                        if (isGuest) {
-                          Navigator.pushNamed(context, '/guest-mode-error');
-                          return;
-                        }
+                          if (isGuest) {
+                            Navigator.pushNamed(context, '/guest-mode-error');
+                            return;
+                          }
 
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (_) => SettingsView()),
-                        );
-                      },
-                      onProfileTap: () {
-                        BottomBar.open(context, 3);
-                      },
-                    );
-                  },
-                ),
-                const SizedBox(height: 20),
-                BlocBuilder<HomeTabCubit, int>(
-                  builder: (context, selectedTab) {
-                    const all = 'All';
-                    const movies = 'Movies';
-                    const tvShows = 'TV Shows';
-                    const actors = 'Actors';
-
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        CustomSearchBar(
-                          hint: hints[selectedTab],
-                          // Looks like a field, but a tap opens the Search page
-                          // (blurred Home behind it, keyboard already open).
-                          readOnly: true,
-                          onChanged: (_) {},
-                          onSubmitted: (_) {},
-                          onTap: () => BottomBar.open(
+                          Navigator.push(
                             context,
-                            1,
-                            // Actors tab searches everything until the
-                            // "people" type is added to SearchType.
-                            searchType: switch (selectedTab) {
-                              1 => SearchType.movies,
-                              2 => SearchType.tv,
-                              _ => SearchType.all,
+                            MaterialPageRoute(builder: (_) => SettingsView()),
+                          );
+                        },
+                        onProfileTap: () {
+                          BottomBar.open(context, 3);
+                        },
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 20),
+                  BlocBuilder<HomeTabCubit, int>(
+                    builder: (context, selectedTab) {
+                      const all = 'All';
+                      const movies = 'Movies';
+                      const tvShows = 'TV Shows';
+                      const actors = 'Actors';
+
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          CustomSearchBar(
+                            hint: hints[selectedTab],
+                            // Looks like a field, but a tap opens the Search page
+                            // (blurred Home behind it, keyboard already open).
+                            readOnly: true,
+                            onChanged: (_) {},
+                            onSubmitted: (_) {},
+                            onTap: () => BottomBar.open(
+                              context,
+                              1,
+                              // Actors tab searches everything until the
+                              // "people" type is added to SearchType.
+                              searchType: switch (selectedTab) {
+                                1 => SearchType.movies,
+                                2 => SearchType.tv,
+                                _ => SearchType.all,
+                              },
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          HomeTabs(
+                            tabs: [all, movies, tvShows, actors],
+                            selectedIndex: selectedTab,
+                            onTap: (index) {
+                              context.read<HomeTabCubit>().selectTab(index);
                             },
                           ),
-                        ),
-                        const SizedBox(height: 16),
-                        HomeTabs(
-                          tabs: [all, movies, tvShows, actors],
-                          selectedIndex: selectedTab,
-                          onTap: (index) {
-                            context.read<HomeTabCubit>().selectTab(index);
-                          },
-                        ),
-                      ],
-                    );
-                  },
-                ),
-                const SizedBox(height: 20),
-                BlocBuilder<HomeTabCubit, int>(
-                  builder: (context, selectedTab) =>
-                      _content(context, selectedTab),
-                ),
-              ],
+                        ],
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 20),
+                  BlocBuilder<HomeTabCubit, int>(
+                    builder: (context, selectedTab) =>
+                        _content(context, selectedTab),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
