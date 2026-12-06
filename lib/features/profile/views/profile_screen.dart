@@ -12,6 +12,7 @@ import 'package:movixapp/features/library/cubit/library_cubit.dart';
 import 'package:movixapp/features/library/data/library_filter.dart';
 import 'package:movixapp/features/profile/Widgets/profile_section.dart';
 import 'package:movixapp/features/profile/Widgets/profile_stats_card.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 import '../cubit/profile_cubit.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -21,6 +22,7 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final currentUser = displayName == null
         ? authService.value.currentUser
         : null;
@@ -56,7 +58,7 @@ class ProfileScreen extends StatelessWidget {
 
     return Scaffold(
       bottomNavigationBar: const BottomBar(),
-      appBar: CustomAppbar(title: 'Profile', back: false),
+      appBar: CustomAppbar(title: l10n.profile, back: false),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(15.0),
         child: Column(
@@ -117,9 +119,9 @@ class ProfileScreen extends StatelessWidget {
                                   ),
                           ),
                         ),
-                        Positioned(
+                        PositionedDirectional(
                           bottom: 5,
-                          right: 5,
+                          end: 5,
                           child: Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
@@ -145,7 +147,7 @@ class ProfileScreen extends StatelessWidget {
             ),
             Gap(12),
             CustomText(
-              text: displayName ?? currentUser?.displayName ?? 'User',
+              text: displayName ?? currentUser?.displayName ?? l10n.user,
               weight: FontWeight.bold,
             ),
             Gap(15),
@@ -154,22 +156,22 @@ class ProfileScreen extends StatelessWidget {
               child: Column(
                 children: [
                   ProfileSection(
-                    title: 'Watched History',
+                    title: l10n.watchedHistory,
                     cards: [
                       ProfileStatCard(
-                        title: 'Total Watched Movies',
+                        title: l10n.totalWatchedMovies,
                         icon: Icons.movie_outlined,
                         count: watchedMovies,
-                        subtitle: 'Movies',
+                        subtitle: l10n.movies,
                         onTap: () =>
                             openLibrary(LibraryTab.history, MediaFilter.movies),
                       ),
                       Gap(12),
                       ProfileStatCard(
-                        title: 'Total Watched TV Shows',
+                        title: l10n.totalWatchedTvShows,
                         icon: Icons.tv_outlined,
                         count: watchedTv,
-                        subtitle: 'Series',
+                        subtitle: l10n.series,
                         onTap: () =>
                             openLibrary(LibraryTab.history, MediaFilter.tv),
                       ),
@@ -177,13 +179,13 @@ class ProfileScreen extends StatelessWidget {
                   ),
                   Gap(12),
                   ProfileSection(
-                    title: 'Watchlist',
+                    title: l10n.watchlist,
                     cards: [
                       ProfileStatCard(
-                        title: 'Movies in Watchlist',
+                        title: l10n.moviesInWatchlist,
                         icon: Icons.bookmark_border,
                         count: watchlistMovies,
-                        subtitle: 'Saved',
+                        subtitle: l10n.saved,
                         onTap: () => openLibrary(
                           LibraryTab.watchlist,
                           MediaFilter.movies,
@@ -191,10 +193,10 @@ class ProfileScreen extends StatelessWidget {
                       ),
                       Gap(12),
                       ProfileStatCard(
-                        title: 'Tv Shows in Watchlist',
+                        title: l10n.tvShowsInWatchlist,
                         icon: Icons.bookmark_border,
                         count: watchlistTv,
-                        subtitle: 'saved',
+                        subtitle: l10n.saved,
                         onTap: () =>
                             openLibrary(LibraryTab.watchlist, MediaFilter.tv),
                       ),
@@ -202,13 +204,13 @@ class ProfileScreen extends StatelessWidget {
                   ),
                   Gap(12),
                   ProfileSection(
-                    title: 'All-Time Favorites',
+                    title: l10n.allTimeFavorites,
                     cards: [
                       ProfileStatCard(
-                        title: 'Favorite \nMovies',
+                        title: l10n.favoriteMovies,
                         icon: Icons.favorite,
                         count: favoriteMovies,
-                        subtitle: 'curated',
+                        subtitle: l10n.curated,
                         onTap: () => openLibrary(
                           LibraryTab.favorites,
                           MediaFilter.movies,
@@ -216,10 +218,10 @@ class ProfileScreen extends StatelessWidget {
                       ),
                       Gap(12),
                       ProfileStatCard(
-                        title: 'Favorite TV Shows',
+                        title: l10n.favoriteTvShows,
                         icon: Icons.favorite,
                         count: favoriteTv,
-                        subtitle: 'curated',
+                        subtitle: l10n.curated,
                         onTap: () =>
                             openLibrary(LibraryTab.favorites, MediaFilter.tv),
                       ),

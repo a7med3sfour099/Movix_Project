@@ -7,7 +7,7 @@ import 'package:movixapp/core/bottom_bar_cubit.dart';
 import 'package:movixapp/core/network/internet_cubit.dart';
 import 'package:movixapp/features/library/data/library_filter.dart';
 import 'package:movixapp/features/library/views/library_view.dart';
-import 'package:movixapp/features/profile/screens/profile_screen.dart';
+import 'package:movixapp/features/profile/views/profile_screen.dart';
 import 'package:movixapp/features/search/data/search_filters.dart';
 import 'package:movixapp/features/search/screens/search_screen.dart';
 import 'package:movixapp/core/constants/app_colors.dart';

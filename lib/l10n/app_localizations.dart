@@ -146,11 +146,11 @@ abstract class AppLocalizations {
   /// **'Home'**
   String get home;
 
-  /// No description provided for @comment.
+  /// No description provided for @settingComment.
   ///
   /// In en, this message translates to:
-  /// **'----------------------------------------------'**
-  String get comment;
+  /// **'--------------------Setting-----------------------------'**
+  String get settingComment;
 
   /// No description provided for @profile.
   ///
@@ -323,7 +323,7 @@ abstract class AppLocalizations {
   /// No description provided for @informationWeCollectContent.
   ///
   /// In en, this message translates to:
-  /// **'MOVIX processes strictly minimal metadata to fulfill personal cataloging workflows. We gather optional account credentials (display name, avatar selection) when you create an account. Your curated watchlists, favorites, and custom shelf classifications are stored within local device sandbox allocations and synchronized seamlessly with your private cloud vault.'**
+  /// **'MOVIX uses the information needed to provide account and app features. Account authentication is handled through Firebase Authentication. Your profile image, watchlist, favorites, watched history, ratings, and reminders are stored locally on your device using app storage and SQLite. MOVIX does not currently synchronize this library data across devices or to a cloud database. Clearing app data or uninstalling the app may remove locally stored information.'**
   String get informationWeCollectContent;
 
   /// No description provided for @tmdbApiIntegration.
@@ -359,7 +359,7 @@ abstract class AppLocalizations {
   /// No description provided for @acceptanceOfTermsContent.
   ///
   /// In en, this message translates to:
-  /// **'By launching, indexing, or synchronizing your vault via MOVIX, you explicitly agree to be bound by these legal provisions. MOVIX is designed exclusively for individual, non-commercial media cataloging, curation, and private screening record-keeping. If you do not consent to these parameters, please terminate your local session and disengage client synchronization.'**
+  /// **'By using MOVIX, you agree to these terms. MOVIX is designed for individual, non-commercial media cataloging, curation, and personal viewing records. Your library data is stored locally on your device and is not currently synchronized across devices. Some features require an internet connection to retrieve movie and TV show information. If you do not agree to these terms, please stop using the application.'**
   String get acceptanceOfTermsContent;
 
   /// No description provided for @tmdbDataAndContent.
@@ -383,8 +383,98 @@ abstract class AppLocalizations {
   /// No description provided for @limitationOfLiabilityContent.
   ///
   /// In en, this message translates to:
-  /// **'MOVIX is provisioned on an \"AS IS\" and \"AS AVAILABLE\" basis. While we provide resilient offline metadata caching engines, we disclaim all warranties concerning uninterrupted network transit from upstream third-party databases. Under no circumstances shall MOVIX directors, contractors, or contributors be liable for indirect, incidental, or exemplary damages resulting from data desynchronization or local device alterations.'**
+  /// **'MOVIX is provided on an \"AS IS\" and \"AS AVAILABLE\" basis. We do not guarantee uninterrupted access to third-party services or databases. MOVIX is not responsible for data loss resulting from clearing app data, uninstalling the application, device failure, or changes made to the local device. Users are responsible for maintaining their own backups when needed.'**
   String get limitationOfLiabilityContent;
+
+  /// No description provided for @profileComment.
+  ///
+  /// In en, this message translates to:
+  /// **'--------------------Profile----------------------------'**
+  String get profileComment;
+
+  /// No description provided for @watchedHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Watched History'**
+  String get watchedHistory;
+
+  /// No description provided for @totalWatchedMovies.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Watched Movies'**
+  String get totalWatchedMovies;
+
+  /// No description provided for @totalWatchedTvShows.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Watched TV Shows'**
+  String get totalWatchedTvShows;
+
+  /// No description provided for @movies.
+  ///
+  /// In en, this message translates to:
+  /// **'Movies'**
+  String get movies;
+
+  /// No description provided for @series.
+  ///
+  /// In en, this message translates to:
+  /// **'Series'**
+  String get series;
+
+  /// No description provided for @watchlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Watchlist'**
+  String get watchlist;
+
+  /// No description provided for @moviesInWatchlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Movies in\nWatchlist'**
+  String get moviesInWatchlist;
+
+  /// No description provided for @tvShowsInWatchlist.
+  ///
+  /// In en, this message translates to:
+  /// **'TV Shows in Watchlist'**
+  String get tvShowsInWatchlist;
+
+  /// No description provided for @saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get saved;
+
+  /// No description provided for @allTimeFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'All-Time Favorites'**
+  String get allTimeFavorites;
+
+  /// No description provided for @favoriteMovies.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite Movies'**
+  String get favoriteMovies;
+
+  /// No description provided for @favoriteTvShows.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite TV Shows'**
+  String get favoriteTvShows;
+
+  /// No description provided for @curated.
+  ///
+  /// In en, this message translates to:
+  /// **'Curated'**
+  String get curated;
+
+  /// No description provided for @user.
+  ///
+  /// In en, this message translates to:
+  /// **'User'**
+  String get user;
 }
 
 class _AppLocalizationsDelegate

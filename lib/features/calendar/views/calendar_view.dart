@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import 'package:movixapp/Widgets/custom_back_button.dart';
 import 'package:movixapp/Widgets/custom_elevated_button.dart';
 import 'package:movixapp/Widgets/custom_text.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
+import 'package:movixapp/features/auth/widgets/custom_auth_appbar.dart';
 import 'package:movixapp/features/calendar/cubit/calendar_cubit.dart';
 import 'package:movixapp/features/calendar/cubit/calendar_state.dart';
 import 'package:movixapp/features/calendar/data/calendar_helpers.dart';
@@ -43,24 +43,8 @@ class CalendarView extends StatelessWidget {
             return Column(
               children: [
                 // App Bar
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      const Align(
-                        alignment: Alignment.centerLeft,
-                        child: CustomBackButton(),
-                      ),
-                      const CustomText(
-                        text: 'Calender',
-                        size: 20,
-                        weight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                    ],
-                  ),
-                ),
+                CustomAppbar(title: 'Calender', back: true),
+                const Gap(16),
                 // Body content
                 Expanded(
                   child: ListView(
