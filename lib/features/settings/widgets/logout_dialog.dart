@@ -27,7 +27,7 @@ class LogoutDialog extends StatelessWidget {
         await authCubit.logout();
         // Return to root only if logout succeeded.
         if (navigator.mounted && authCubit.state is AuthInitial) {
-          navigator.popUntil((route) => route.isFirst);
+          navigator.pushNamedAndRemoveUntil('/login', (route) => false);
         }
       },
     );

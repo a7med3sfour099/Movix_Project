@@ -1,3 +1,4 @@
+import 'package:movixapp/core/network/firebase_error_handler.dart';
 abstract class AuthState {}
 
 class AuthInitial extends AuthState {}
@@ -31,7 +32,7 @@ class AuthSignupSuccess extends AuthState {}
 class AuthSocialLoginSuccess extends AuthState {}
 
 class AuthFailure extends AuthState {
-  final String message;
+  final AuthError message;
 
   AuthFailure(this.message);
 }

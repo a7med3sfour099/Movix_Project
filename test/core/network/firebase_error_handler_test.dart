@@ -4,145 +4,127 @@ import 'package:movixapp/core/network/firebase_error_handler.dart';
 
 void main() {
   group('FirebaseErrorHandler', () {
-    test('should return correct message for email-already-in-use', () {
+    test('should return emailAlreadyInUse for email-already-in-use', () {
       final error = FirebaseAuthException(code: 'email-already-in-use');
 
       expect(
         FirebaseErrorHandler.getMessage(error),
-        'This email is already registered.',
+        AuthError.emailAlreadyInUse,
       );
     });
 
-    test('should return correct message for invalid-email', () {
+    test('should return invalidEmail for invalid-email', () {
       final error = FirebaseAuthException(code: 'invalid-email');
 
-      expect(
-        FirebaseErrorHandler.getMessage(error),
-        'Please enter a valid email address.',
-      );
+      expect(FirebaseErrorHandler.getMessage(error), AuthError.invalidEmail);
     });
 
-    test('should return correct message for weak-password', () {
+    test('should return weakPassword for weak-password', () {
       final error = FirebaseAuthException(code: 'weak-password');
 
-      expect(
-        FirebaseErrorHandler.getMessage(error),
-        'Your password is too weak.',
-      );
+      expect(FirebaseErrorHandler.getMessage(error), AuthError.weakPassword);
     });
 
-    test('should return correct message for operation-not-allowed', () {
+    test('should return operationNotAllowed for operation-not-allowed', () {
       final error = FirebaseAuthException(code: 'operation-not-allowed');
 
       expect(
         FirebaseErrorHandler.getMessage(error),
-        'This authentication method is not enabled.',
+        AuthError.operationNotAllowed,
       );
     });
 
-    test('should return correct message for user-not-found', () {
+    test('should return userNotFound for user-not-found', () {
       final error = FirebaseAuthException(code: 'user-not-found');
 
+      expect(FirebaseErrorHandler.getMessage(error), AuthError.userNotFound);
+    });
+
+    test('should return invalidCredential for wrong-password', () {
+      final error = FirebaseAuthException(code: 'wrong-password');
+
       expect(
         FirebaseErrorHandler.getMessage(error),
-        'No account found with this email.',
+        AuthError.invalidCredential,
       );
     });
 
-    test(
-      'should return same message for wrong-password and invalid-credential',
-      () {
-        final wrongPassword = FirebaseAuthException(code: 'wrong-password');
-        final invalidCredential = FirebaseAuthException(
-          code: 'invalid-credential',
-        );
+    test('should return invalidCredential for invalid-credential', () {
+      final error = FirebaseAuthException(code: 'invalid-credential');
 
-        expect(
-          FirebaseErrorHandler.getMessage(wrongPassword),
-          'Incorrect email or password.',
-        );
-        expect(
-          FirebaseErrorHandler.getMessage(invalidCredential),
-          'Incorrect email or password.',
-        );
-      },
-    );
+      expect(
+        FirebaseErrorHandler.getMessage(error),
+        AuthError.invalidCredential,
+      );
+    });
 
-    test('should return correct message for user-disabled', () {
+    test('should return userDisabled for user-disabled', () {
       final error = FirebaseAuthException(code: 'user-disabled');
 
-      expect(
-        FirebaseErrorHandler.getMessage(error),
-        'This account has been disabled.',
-      );
+      expect(FirebaseErrorHandler.getMessage(error), AuthError.userDisabled);
     });
 
-    test('should return correct message for network-request-failed', () {
+    test('should return networkRequestFailed for network-request-failed', () {
       final error = FirebaseAuthException(code: 'network-request-failed');
 
       expect(
         FirebaseErrorHandler.getMessage(error),
-        'Check your internet connection and try again.',
+        AuthError.networkRequestFailed,
       );
     });
 
-    test('should return correct message for too-many-requests', () {
+    test('should return tooManyRequests for too-many-requests', () {
       final error = FirebaseAuthException(code: 'too-many-requests');
 
-      expect(
-        FirebaseErrorHandler.getMessage(error),
-        'Too many attempts. Please try again later.',
-      );
+      expect(FirebaseErrorHandler.getMessage(error), AuthError.tooManyRequests);
     });
 
-    test('should return correct message for requires-recent-login', () {
+    test('should return requiresRecentLogin for requires-recent-login', () {
       final error = FirebaseAuthException(code: 'requires-recent-login');
 
       expect(
         FirebaseErrorHandler.getMessage(error),
-        'Please log in again to perform this action.',
+        AuthError.requiresRecentLogin,
       );
     });
 
-    test('should return same message for linked credential errors', () {
-      final credentialInUse = FirebaseAuthException(
-        code: 'credential-already-in-use',
-      );
-      final differentCredential = FirebaseAuthException(
-        code: 'account-exists-with-different-credential',
-      );
+    test(
+      'should return credentialAlreadyInUse for linked credential errors',
+      () {
+        final credentialInUse = FirebaseAuthException(
+          code: 'credential-already-in-use',
+        );
+        final differentCredential = FirebaseAuthException(
+          code: 'account-exists-with-different-credential',
+        );
 
-      const expected = 'This credential is already linked to another account.';
+        expect(
+          FirebaseErrorHandler.getMessage(credentialInUse),
+          AuthError.credentialAlreadyInUse,
+        );
+        expect(
+          FirebaseErrorHandler.getMessage(differentCredential),
+          AuthError.credentialAlreadyInUse,
+        );
+      },
+    );
 
-      expect(FirebaseErrorHandler.getMessage(credentialInUse), expected);
-      expect(FirebaseErrorHandler.getMessage(differentCredential), expected);
-    });
-
-    test('should return correct message for guest-user', () {
+    test('should return unknown for guest-user', () {
       final error = FirebaseAuthException(code: 'guest-user');
 
-      expect(
-        FirebaseErrorHandler.getMessage(error),
-        'You are currently logged in as a guest. Please log in with your account to perform this action.',
-      );
+      expect(FirebaseErrorHandler.getMessage(error), AuthError.unknown);
     });
 
-    test('should return default authentication message for unknown code', () {
+    test('should return unknown for an unsupported Firebase error code', () {
       final error = FirebaseAuthException(code: 'unknown-error');
 
-      expect(
-        FirebaseErrorHandler.getMessage(error),
-        'Authentication failed. Please try again.',
-      );
+      expect(FirebaseErrorHandler.getMessage(error), AuthError.unknown);
     });
 
-    test('should return generic message for non FirebaseAuthException', () {
+    test('should return unknown for non FirebaseAuthException', () {
       final error = Exception('Unexpected error');
 
-      expect(
-        FirebaseErrorHandler.getMessage(error),
-        'Something went wrong. Please try again.',
-      );
+      expect(FirebaseErrorHandler.getMessage(error), AuthError.unknown);
     });
   });
 }

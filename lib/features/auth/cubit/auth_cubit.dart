@@ -92,7 +92,7 @@ class AuthCubit extends Cubit<AuthState> {
 
         if (isClosed) return;
 
-        emit(AuthFailure('Please verify your email before logging in.'));
+        emit(AuthFailure(AuthError.emailNotVerified));
         return;
       }
 

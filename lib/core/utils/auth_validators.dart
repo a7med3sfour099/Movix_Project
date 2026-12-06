@@ -1,73 +1,88 @@
+import 'package:movixapp/l10n/app_localizations.dart';
+
 class AuthValidators {
   // Name validation
-  static String? validateName(String? value) {
-    if (value == null || value.trim().isEmpty) return 'Name is required';
-    if (value.trim().length < 3) return 'Name is too short';
-    if (RegExp(r'^[0-9]').hasMatch(value.trim())) return 'Name cannot start with a number';
+  static String? validateName(String? value, AppLocalizations l10n) {
+    if (value == null || value.trim().isEmpty) {
+      return l10n.validationNameRequired;
+    }
+    if (value.trim().length < 3) {
+      return l10n.validationNameTooShort;
+    }
+    if (RegExp(r'^[0-9]').hasMatch(value.trim())) {
+      return l10n.validationNameStartsWithNumber;
+    }
     return null;
   }
 
   // Email validation
-  static String? validateEmail(String? value) {
+  static String? validateEmail(String? value, AppLocalizations l10n) {
     if (value == null || value.trim().isEmpty) {
-      return 'Email is required';
+      return l10n.validationEmailRequired;
     }
     if (!RegExp(
       r'^[\w\-\.]+@([\w\-]+\.)+[a-zA-Z]{2,}$',
     ).hasMatch(value.trim())) {
-      return 'Invalid email';
+      return l10n.validationInvalidEmail;
     }
     return null;
   }
 
   // Password validation
-  static String? validateStrongPassword(String? value) {
+  static String? validateStrongPassword(String? value, AppLocalizations l10n) {
     if (value == null || value.trim().isEmpty) {
-      return 'Password is required';
+      return l10n.validationPasswordRequired;
     }
 
     final password = value.trim();
 
     if (!RegExp(r'[A-Z]').hasMatch(password)) {
-      return "Password must contain an uppercase letter";
+      return l10n.validationPasswordUppercase;
     }
-
     if (!RegExp(r'[a-z]').hasMatch(password)) {
-      return "Password must contain a lowercase letter";
+      return l10n.validationPasswordLowercase;
     }
-
     if (password.length < 8) {
-      return 'Password must be at least 8 characters';
+      return l10n.validationPasswordMinLength;
     }
     if (!RegExp(r'[0-9]').hasMatch(password)) {
-      return 'Password must contain a number';
+      return l10n.validationPasswordNumber;
     }
-
     if (!RegExp(r'[^a-zA-Z0-9]').hasMatch(password)) {
-      return 'Password must contain a special character';
+      return l10n.validationPasswordSpecialCharacter;
     }
 
     return null;
   }
 
   // Confirm password validation
-  static String? validateConfirmPassword(String? value, String password) {
-    if (value == null || value.isEmpty) return 'Confirm your password';
-    if (value != password) return 'Passwords do not match';
+  static String? validateConfirmPassword(
+    String? value,
+    String password,
+    AppLocalizations l10n,
+  ) {
+    if (value == null || value.isEmpty) {
+      return l10n.validationConfirmPassword;
+    }
+    if (value != password) {
+      return l10n.validationPasswordsMismatch;
+    }
     return null;
   }
 
   // Current password validation
-static String? validateCurrentPassword(String? value) {
-  if (value == null || value.trim().isEmpty) {
-    return 'Please enter your current password';
+  static String? validateCurrentPassword(String? value, AppLocalizations l10n) {
+    if (value == null || value.trim().isEmpty) {
+      return l10n.validationCurrentPasswordRequired;
+    }
+    return null;
   }
-  return null;
-}
 
   // Login password validation
-    static String? loginPassword(String? value) {
-    if (value == null || value.isEmpty) return 'Password is required';
+  static String? loginPassword(String? value, AppLocalizations l10n) {
+    if (value == null || value.isEmpty) {
+      return l10n.validationPasswordRequired;
+    }
     return null;
   }
 }

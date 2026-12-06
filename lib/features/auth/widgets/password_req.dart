@@ -14,8 +14,9 @@ class PasswordRequirement extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     return Padding(
-      padding: const EdgeInsets.only(left: 4),
+      padding: const EdgeInsetsDirectional.only(start: 4),
       child: Row(
         children: [
           Transform.scale(
@@ -32,15 +33,15 @@ class PasswordRequirement extends StatelessWidget {
             ),
           ),
           Expanded(
-  child: CustomText(
-    text: text,
-    color: AppColors.secondary,
-    size: 12,
-    textAlign: TextAlign.left,
-    maxLines: 2,
-    overflow: TextOverflow.visible,
-  ),
-),
+            child: CustomText(
+              text: text,
+              color: AppColors.secondary,
+              size: isArabic ? 15 : 12,
+              textAlign: TextAlign.start,
+              maxLines: 2,
+              overflow: TextOverflow.visible,
+            ),
+          ),
         ],
       ),
     );

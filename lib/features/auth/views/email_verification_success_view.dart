@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 class EmailVerificationSuccessView extends StatelessWidget {
   const EmailVerificationSuccessView({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -35,8 +37,8 @@ class EmailVerificationSuccessView extends StatelessWidget {
 
                 const SizedBox(height: 32),
 
-                const Text(
-                  'Email Verified!',
+                Text(
+                  l10n.emailVerifiedTitle,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: AppColors.secondary,
@@ -48,10 +50,8 @@ class EmailVerificationSuccessView extends StatelessWidget {
 
                 const SizedBox(height: 16),
 
-                const Text(
-                  'Your email address has been successfully '
-                  'verified. You can now sign in to your '
-                  'Movix account and enjoy your experience.',
+                Text(
+                  l10n.emailVerifiedDescription,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: AppColors.mutedText,
@@ -81,8 +81,8 @@ class EmailVerificationSuccessView extends StatelessWidget {
                         borderRadius: BorderRadius.circular(16),
                       ),
                     ),
-                    child: const Text(
-                      'Continue to Login',
+                    child: Text(
+                      l10n.continueToLogin,
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,

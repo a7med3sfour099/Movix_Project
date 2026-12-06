@@ -1,3 +1,5 @@
+import 'package:movixapp/core/network/firebase_error_handler.dart';
+
 abstract class ForgetPasswordState {}
 
 class ForgetPasswordInitial extends ForgetPasswordState {}
@@ -7,7 +9,7 @@ class ForgetPasswordLoading extends ForgetPasswordState {}
 class ForgetPasswordSuccess extends ForgetPasswordState {}
 
 class ForgetPasswordFailure extends ForgetPasswordState {
-  final String message;
+  final AuthError message;
 
   ForgetPasswordFailure(this.message);
 }
@@ -19,7 +21,7 @@ class ResetPasswordLoading extends ForgetPasswordState {}
 class ResetPasswordSuccess extends ForgetPasswordState {}
 
 class ResetPasswordFailure extends ForgetPasswordState {
-  final String message;
+  final AuthError message;
 
   ResetPasswordFailure(this.message);
 }

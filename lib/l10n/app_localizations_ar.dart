@@ -46,9 +46,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get name => 'الاسم';
 
   @override
-  String get enterYourName => 'أدخل اسمك';
-
-  @override
   String get emailAddress => 'البريد الإلكتروني';
 
   @override
@@ -206,4 +203,211 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get user => 'مستخدم';
+
+  @override
+  String get authComment =>
+      '-------------------Authentication----------------------------';
+
+  @override
+  String get login => 'تسجيل الدخول';
+
+  @override
+  String get email => 'البريد الإلكتروني';
+
+  @override
+  String get password => 'كلمة المرور';
+
+  @override
+  String get forgotPassword => 'هل نسيت كلمة المرور؟';
+
+  @override
+  String get loginSuccessful => 'تم تسجيل الدخول بنجاح!';
+
+  @override
+  String get dontHaveAccount => 'ليس لديك حساب؟';
+
+  @override
+  String get signUp => 'إنشاء حساب';
+
+  @override
+  String get continueWithGoogle => 'المتابعة باستخدام Google';
+
+  @override
+  String get continueWithFacebook => 'المتابعة باستخدام Facebook';
+
+  @override
+  String get continueWithX => 'المتابعة باستخدام X';
+
+  @override
+  String get continueAsGuest => 'المتابعة كضيف';
+
+  @override
+  String get guestExploreMessage => 'استكشف MOVIX دون الحاجة إلى إنشاء حساب.';
+
+  @override
+  String get createAccount => 'إنشاء حساب';
+
+  @override
+  String get confirmPassword => 'تأكيد كلمة المرور';
+
+  @override
+  String get passwordMustMatch => 'يجب أن تتطابق كلمتا المرور';
+
+  @override
+  String get alreadyHaveAccount => 'لديك حساب بالفعل؟';
+
+  @override
+  String get accountCreatedVerifyEmail =>
+      'تم إنشاء الحساب! يُرجى مراجعة بريدك الإلكتروني لتأكيد حسابك.';
+
+  @override
+  String get passwordMinLength => '8 أحرف على الأقل';
+
+  @override
+  String get passwordUppercase => 'حرف كبير واحد على الأقل';
+
+  @override
+  String get passwordLowercase => 'حرف صغير واحد على الأقل';
+
+  @override
+  String get passwordNumberSpecial => 'رقم واحد ورمز خاص على الأقل';
+
+  @override
+  String get authEmailAlreadyInUse => 'هذا البريد الإلكتروني مسجل بالفعل.';
+
+  @override
+  String get authInvalidEmail => 'يرجى إدخال بريد إلكتروني صحيح.';
+
+  @override
+  String get authWeakPassword => 'كلمة المرور ضعيفة جدًا.';
+
+  @override
+  String get authOperationNotAllowed => 'طريقة تسجيل الدخول هذه غير مفعّلة.';
+
+  @override
+  String get authUserNotFound => 'لا يوجد حساب مرتبط بهذا البريد الإلكتروني.';
+
+  @override
+  String get authInvalidCredential =>
+      'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+
+  @override
+  String get authUserDisabled => 'تم تعطيل هذا الحساب.';
+
+  @override
+  String get authNetworkError => 'تحقق من اتصالك بالإنترنت وحاول مرة أخرى.';
+
+  @override
+  String get authTooManyRequests =>
+      'عدد المحاولات كبير جدًا. حاول مرة أخرى لاحقًا.';
+
+  @override
+  String get authRequiresRecentLogin =>
+      'يرجى تسجيل الدخول مرة أخرى لتنفيذ هذا الإجراء.';
+
+  @override
+  String get authCredentialAlreadyInUse =>
+      'بيانات تسجيل الدخول هذه مرتبطة بحساب آخر بالفعل.';
+
+  @override
+  String get authEmailNotVerified =>
+      'يرجى تأكيد بريدك الإلكتروني قبل تسجيل الدخول.';
+
+  @override
+  String get authUnknownError => 'حدث خطأ غير متوقع. حاول مرة أخرى.';
+
+  @override
+  String get authNoCurrentUser =>
+      'لا يوجد مستخدم مسجل الدخول حاليًا. يرجى تسجيل الدخول والمحاولة مرة أخرى.';
+
+  @override
+  String get currentPassword => 'كلمة المرور الحالية';
+
+  @override
+  String get newPassword => 'كلمة المرور الجديدة';
+
+  @override
+  String get createNewPassword => 'أنشئ كلمة مرور جديدة';
+
+  @override
+  String get passwordChangedSuccessfully => 'تم تغيير كلمة المرور بنجاح!';
+
+  @override
+  String get passwordResetSuccessfully => 'تم إعادة تعيين كلمة المرور بنجاح!';
+
+  @override
+  String get forgetPasswordTitle => 'استعادة كلمة المرور';
+
+  @override
+  String get emailRequired => 'البريد الإلكتروني مطلوب';
+
+  @override
+  String get invalidEmail => 'البريد الإلكتروني غير صحيح';
+
+  @override
+  String get forgetPasswordDescription =>
+      'سنرسل إليك رسالة عبر البريد الإلكتروني لإعادة تعيين كلمة المرور.';
+
+  @override
+  String get resetPassword => 'إعادة تعيين كلمة المرور';
+
+  @override
+  String get passwordResetEmailSent =>
+      'إذا كان هناك حساب مرتبط بهذا البريد الإلكتروني، فستصلك رسالة لإعادة تعيين كلمة المرور. يُرجى مراجعة صندوق الوارد.';
+
+  @override
+  String get emailVerifiedTitle => 'تم تأكيد البريد الإلكتروني!';
+
+  @override
+  String get emailVerifiedDescription =>
+      'تم تأكيد بريدك الإلكتروني بنجاح. يمكنك الآن تسجيل الدخول إلى حساب MOVIX والاستمتاع بالتطبيق.';
+
+  @override
+  String get continueToLogin => 'الانتقال إلى تسجيل الدخول';
+
+  @override
+  String get validationNameRequired => 'الاسم مطلوب';
+
+  @override
+  String get validationNameTooShort => 'الاسم قصير جدًا';
+
+  @override
+  String get validationNameStartsWithNumber => 'لا يمكن أن يبدأ الاسم برقم';
+
+  @override
+  String get validationEmailRequired => 'البريد الإلكتروني مطلوب';
+
+  @override
+  String get validationInvalidEmail => 'البريد الإلكتروني غير صحيح';
+
+  @override
+  String get validationPasswordRequired => 'كلمة المرور مطلوبة';
+
+  @override
+  String get validationPasswordUppercase =>
+      'يجب أن تحتوي كلمة المرور على حرف كبير';
+
+  @override
+  String get validationPasswordLowercase =>
+      'يجب أن تحتوي كلمة المرور على حرف صغير';
+
+  @override
+  String get validationPasswordMinLength => 'يجب ألا تقل كلمة المرور عن 8 أحرف';
+
+  @override
+  String get validationPasswordNumber => 'يجب أن تحتوي كلمة المرور على رقم';
+
+  @override
+  String get validationPasswordSpecialCharacter =>
+      'يجب أن تحتوي كلمة المرور على رمز خاص';
+
+  @override
+  String get validationConfirmPassword => 'يرجى تأكيد كلمة المرور';
+
+  @override
+  String get validationPasswordsMismatch => 'كلمتا المرور غير متطابقتين';
+
+  @override
+  String get validationCurrentPasswordRequired =>
+      'يرجى إدخال كلمة المرور الحالية';
 }

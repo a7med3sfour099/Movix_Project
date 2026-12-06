@@ -46,9 +46,7 @@ class ChangePasswordCubit extends Cubit<ChangePasswordState> {
       final user = _authService.currentUser;
       if (user == null || user.email == null) {
         emit(
-          ChangePasswordFailure(
-            'No user is currently logged in. Please log in and try again.',
-          ),
+          ChangePasswordFailure(AuthError.noCurrentUser),
         );
         return;
       }
