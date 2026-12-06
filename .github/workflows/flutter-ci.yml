@@ -33,6 +33,9 @@ jobs:
       - name: Prepare environment file
         run: cp env.example.json env.json
 
+      - name: Check Stateless Architecture
+        run: dart run tool/check_no_stateful.dart
+
       - name: Analyze project
         run: flutter analyze --no-pub
 
