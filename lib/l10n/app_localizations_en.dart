@@ -33,7 +33,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get home => 'Home';
 
   @override
-  String get comment => '----------------------------------------------';
+  String get settingComment =>
+      '--------------------Setting-----------------------------';
 
   @override
   String get profile => 'Profile';
@@ -123,7 +124,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get informationWeCollectContent =>
-      'MOVIX processes strictly minimal metadata to fulfill personal cataloging workflows. We gather optional account credentials (display name, avatar selection) when you create an account. Your curated watchlists, favorites, and custom shelf classifications are stored within local device sandbox allocations and synchronized seamlessly with your private cloud vault.';
+      'MOVIX uses the information needed to provide account and app features. Account authentication is handled through Firebase Authentication. Your profile image, watchlist, favorites, watched history, ratings, and reminders are stored locally on your device using app storage and SQLite. MOVIX does not currently synchronize this library data across devices or to a cloud database. Clearing app data or uninstalling the app may remove locally stored information.';
 
   @override
   String get tmdbApiIntegration => '2. TMDB API INTEGRATION';
@@ -144,7 +145,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get acceptanceOfTermsContent =>
-      'By launching, indexing, or synchronizing your vault via MOVIX, you explicitly agree to be bound by these legal provisions. MOVIX is designed exclusively for individual, non-commercial media cataloging, curation, and private screening record-keeping. If you do not consent to these parameters, please terminate your local session and disengage client synchronization.';
+      'By using MOVIX, you agree to these terms. MOVIX is designed for individual, non-commercial media cataloging, curation, and personal viewing records. Your library data is stored locally on your device and is not currently synchronized across devices. Some features require an internet connection to retrieve movie and TV show information. If you do not agree to these terms, please stop using the application.';
 
   @override
   String get tmdbDataAndContent => '2. TMDB DATA & CONTENT';
@@ -159,5 +160,51 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get limitationOfLiabilityContent =>
-      'MOVIX is provisioned on an \"AS IS\" and \"AS AVAILABLE\" basis. While we provide resilient offline metadata caching engines, we disclaim all warranties concerning uninterrupted network transit from upstream third-party databases. Under no circumstances shall MOVIX directors, contractors, or contributors be liable for indirect, incidental, or exemplary damages resulting from data desynchronization or local device alterations.';
+      'MOVIX is provided on an \"AS IS\" and \"AS AVAILABLE\" basis. We do not guarantee uninterrupted access to third-party services or databases. MOVIX is not responsible for data loss resulting from clearing app data, uninstalling the application, device failure, or changes made to the local device. Users are responsible for maintaining their own backups when needed.';
+
+  @override
+  String get profileComment =>
+      '--------------------Profile----------------------------';
+
+  @override
+  String get watchedHistory => 'Watched History';
+
+  @override
+  String get totalWatchedMovies => 'Total Watched Movies';
+
+  @override
+  String get totalWatchedTvShows => 'Total Watched TV Shows';
+
+  @override
+  String get movies => 'Movies';
+
+  @override
+  String get series => 'Series';
+
+  @override
+  String get watchlist => 'Watchlist';
+
+  @override
+  String get moviesInWatchlist => 'Movies in\nWatchlist';
+
+  @override
+  String get tvShowsInWatchlist => 'TV Shows in Watchlist';
+
+  @override
+  String get saved => 'Saved';
+
+  @override
+  String get allTimeFavorites => 'All-Time Favorites';
+
+  @override
+  String get favoriteMovies => 'Favorite Movies';
+
+  @override
+  String get favoriteTvShows => 'Favorite TV Shows';
+
+  @override
+  String get curated => 'Curated';
+
+  @override
+  String get user => 'User';
 }

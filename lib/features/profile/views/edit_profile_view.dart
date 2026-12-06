@@ -122,9 +122,9 @@ class EditProfileView extends StatelessWidget {
                                         ),
                                 ),
                               ),
-                              Positioned(
+                              PositionedDirectional(
                                 bottom: 5,
-                                right: 5,
+                                end: 5,
                                 child: Container(
                                   padding: const EdgeInsets.all(8),
                                   decoration: BoxDecoration(

@@ -18,7 +18,12 @@ class ProfileSection extends StatelessWidget {
           children: [
             const CircleAvatar(backgroundColor: AppColors.primary, radius: 4),
             const Gap(8),
-            CustomText(text: title, weight: FontWeight.bold, size: 16),
+            CustomText(
+              text: title,
+              weight: FontWeight.bold,
+              size: 16,
+              maxLines: 2,
+            ),
           ],
         ),
         const Gap(12),
