@@ -7,26 +7,22 @@ void main() {
     testWidgets('renders tabs, count pills, and handles tap', (tester) async {
       int selected = 0;
 
-      await tester.pumpWidget(
-        StatefulBuilder(
-          builder: (context, setState) {
-            return MaterialApp(
-              home: Scaffold(
-                body: UnderlineTabs(
-                  tabs: const ['Movies', 'TV Shows'],
-                  counts: const [12, 5],
-                  selectedIndex: selected,
-                  onTap: (index) {
-                    setState(() {
-                      selected = index;
-                    });
-                  },
-                ),
-              ),
-            );
-          },
-        ),
-      );
+      Widget buildWidget() {
+        return MaterialApp(
+          home: Scaffold(
+            body: UnderlineTabs(
+              tabs: const ['Movies', 'TV Shows'],
+              counts: const [12, 5],
+              selectedIndex: selected,
+              onTap: (index) {
+                selected = index;
+              },
+            ),
+          ),
+        );
+      }
+
+      await tester.pumpWidget(buildWidget());
 
       expect(find.text('Movies'), findsOneWidget);
       expect(find.text('TV Shows'), findsOneWidget);
@@ -34,9 +30,10 @@ void main() {
       expect(find.text('5'), findsOneWidget);
 
       await tester.tap(find.text('TV Shows'));
-      await tester.pumpAndSettle();
 
       expect(selected, 1);
+
+      await tester.pumpWidget(buildWidget());
     });
   });
 }

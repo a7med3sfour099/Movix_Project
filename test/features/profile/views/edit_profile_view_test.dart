@@ -7,6 +7,7 @@ import 'package:movixapp/features/profile/cubit/edit_profile_cubit.dart';
 import 'package:movixapp/features/profile/cubit/profile_cubit.dart';
 import 'package:movixapp/features/profile/data/profile_database.dart';
 import 'package:movixapp/features/profile/views/edit_profile_view.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 class MockFirebaseAuth extends Mock implements FirebaseAuth {}
 
@@ -38,6 +39,9 @@ void main() {
       MultiBlocProvider(
         providers: [BlocProvider<ProfileCubit>.value(value: profileCubit)],
         child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('en'),
           home: EditProfileView(firebaseAuth: firebaseAuth, cubit: editCubit),
         ),
       ),

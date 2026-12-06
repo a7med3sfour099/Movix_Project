@@ -4,39 +4,37 @@ import 'package:movixapp/Widgets/custom_toggle_switch.dart';
 
 void main() {
   group('AppToggleSwitch', () {
-    testWidgets('renders on and off states and triggers onChanged', (tester) async {
+    testWidgets('renders on and off states and triggers onChanged', (
+      tester,
+    ) async {
       bool currentValue = false;
 
-      await tester.pumpWidget(
-        StatefulBuilder(
-          builder: (context, setState) {
-            return MaterialApp(
-              home: Scaffold(
-                body: AppToggleSwitch(
-                  value: currentValue,
-                  onChanged: (val) {
-                    setState(() {
-                      currentValue = val;
-                    });
-                  },
-                ),
-              ),
-            );
-          },
-        ),
-      );
+      Widget buildWidget() {
+        return MaterialApp(
+          home: Scaffold(
+            body: AppToggleSwitch(
+              value: currentValue,
+              onChanged: (value) {
+                currentValue = value;
+              },
+            ),
+          ),
+        );
+      }
+
+      await tester.pumpWidget(buildWidget());
 
       expect(currentValue, isFalse);
 
       await tester.tap(find.byType(AppToggleSwitch));
-      await tester.pumpAndSettle();
-
       expect(currentValue, isTrue);
 
-      await tester.tap(find.byType(AppToggleSwitch));
-      await tester.pumpAndSettle();
+      await tester.pumpWidget(buildWidget());
 
+      await tester.tap(find.byType(AppToggleSwitch));
       expect(currentValue, isFalse);
+
+      await tester.pumpWidget(buildWidget());
     });
   });
 }

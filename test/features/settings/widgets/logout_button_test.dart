@@ -2,22 +2,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:movixapp/features/settings/widgets/logout_button.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 void main() {
-  Widget createWidget({VoidCallback? onPressed}) {
-    return MaterialApp(
-      home: Scaffold(
-        body: Center(child: LogoutButton(onPressed: onPressed)),
-      ),
-    );
-  }
+Widget createWidget({VoidCallback? onPressed}) {
+  return MaterialApp(
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    locale: const Locale('en'),
+    home: Scaffold(
+      body: Center(child: LogoutButton(onPressed: onPressed)),
+    ),
+  );
+}
 
   group('LogoutButton', () {
-    testWidgets('displays the logout text', (tester) async {
-      await tester.pumpWidget(createWidget());
+testWidgets('displays the logout text', (tester) async {
+  await tester.pumpWidget(createWidget());
 
-      expect(find.text('LOG OUT'), findsOneWidget);
-    });
+  expect(find.text('Log Out'), findsOneWidget);
+});
 
     testWidgets('displays an OutlinedButton', (tester) async {
       await tester.pumpWidget(createWidget());
