@@ -39,7 +39,7 @@ void main() {
 
         final output = result.when(
           success: (data) => 'Success: $data',
-          failure: (exception) => 'Failure: ${exception.userMessage}',
+          failure: (exception) => 'Failure: $exception',
         );
 
         expect(output, 'Success: 42');

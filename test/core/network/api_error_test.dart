@@ -32,34 +32,36 @@ void main() {
         final result = ApiError.map(createDioException(statusCode: 401));
 
         expect(result, isA<UnauthorizedException>());
+        expect(result.type, AppErrorType.unauthorized);
       });
 
       test('Should map 403 to ForbiddenException', () {
         final result = ApiError.map(createDioException(statusCode: 403));
 
         expect(result, isA<ForbiddenException>());
+        expect(result.type, AppErrorType.forbidden);
       });
 
       test('Should map 404 to NotFoundException', () {
         final result = ApiError.map(createDioException(statusCode: 404));
 
         expect(result, isA<NotFoundException>());
+        expect(result.type, AppErrorType.notFound);
       });
 
       test('Should map 429 to RateLimitException', () {
         final result = ApiError.map(createDioException(statusCode: 429));
 
         expect(result, isA<RateLimitException>());
+        expect(result.type, AppErrorType.rateLimit);
       });
 
       test('Should map 500 to ServerException', () {
         final result = ApiError.map(createDioException(statusCode: 500));
 
         expect(result, isA<ServerException>());
-        expect(
-          result.userMessage,
-          'Something went wrong on the server. Please try again later.',
-        );
+        expect(result.type, AppErrorType.server);
+        expect(result.debugMessage, 'HTTP Status: 500');
       });
 
       test('Should extract server message from status_message', () {
@@ -107,6 +109,7 @@ void main() {
         );
 
         expect(result, isA<ServerException>());
+        expect(result.type, AppErrorType.server);
         expect(result.debugMessage, 'Internal server error');
       });
 
@@ -119,10 +122,8 @@ void main() {
         );
 
         expect(result, isA<ServerException>());
-        expect(
-          result.userMessage,
-          'Server responded with an error. Please try again.',
-        );
+        expect(result.type, AppErrorType.server);
+        expect(result.debugMessage, 'Status 502: null');
       });
     });
 
@@ -133,6 +134,7 @@ void main() {
         );
 
         expect(result, isA<RequestTimeoutException>());
+        expect(result.type, AppErrorType.timeout);
       });
 
       test('Should map send timeout to RequestTimeoutException', () {
@@ -141,6 +143,7 @@ void main() {
         );
 
         expect(result, isA<RequestTimeoutException>());
+        expect(result.type, AppErrorType.timeout);
       });
 
       test('Should map receive timeout to RequestTimeoutException', () {
@@ -149,6 +152,7 @@ void main() {
         );
 
         expect(result, isA<RequestTimeoutException>());
+        expect(result.type, AppErrorType.timeout);
       });
 
       test('Should map connection error to NetworkException', () {
@@ -157,6 +161,7 @@ void main() {
         );
 
         expect(result, isA<NetworkException>());
+        expect(result.type, AppErrorType.network);
       });
 
       test('Should map cancel to RequestCancelledException', () {
@@ -165,6 +170,7 @@ void main() {
         );
 
         expect(result, isA<RequestCancelledException>());
+        expect(result.type, AppErrorType.cancelled);
       });
 
       test('Should map bad response to ServerException', () {
@@ -176,10 +182,8 @@ void main() {
         );
 
         expect(result, isA<ServerException>());
-        expect(
-          result.userMessage,
-          'Server responded with an error. Please try again.',
-        );
+        expect(result.type, AppErrorType.server);
+        expect(result.debugMessage, 'Status 502: null');
       });
 
       test('Should map unknown errors to UnknownException', () {
@@ -191,6 +195,7 @@ void main() {
         );
 
         expect(result, isA<UnknownException>());
+        expect(result.type, AppErrorType.unknown);
         expect(result.debugMessage, 'Unexpected error');
       });
     });
@@ -214,7 +219,7 @@ void main() {
           createDioException(statusCode: 404, responseData: {'message': ''}),
         );
 
-        expect(result.debugMessage, '404 Not Found');
+        expect(result.debugMessage, 'HTTP Status: 404');
       });
 
       test('Should ignore non-string server messages', () {
@@ -222,7 +227,7 @@ void main() {
           createDioException(statusCode: 404, responseData: {'message': 123}),
         );
 
-        expect(result.debugMessage, '404 Not Found');
+        expect(result.debugMessage, 'HTTP Status: 404');
       });
     });
   });

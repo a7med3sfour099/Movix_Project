@@ -3,110 +3,75 @@ import 'package:movixapp/core/network/app_exceptions.dart';
 
 void main() {
   group('AppException', () {
-    test('should store userMessage, debugMessage, and cause', () {
+    test('should store type, debugMessage, and cause', () {
       final cause = Exception('Original error');
 
-      const exception = NetworkException(
-        userMessage: 'Custom message',
-        debugMessage: 'Debug details',
-      );
+      const exception = NetworkException(debugMessage: 'Debug details');
 
-      expect(exception.userMessage, 'Custom message');
+      expect(exception.type, AppErrorType.network);
       expect(exception.debugMessage, 'Debug details');
       expect(exception.cause, isNull);
       expect(exception.toString(), 'Debug details');
 
       final exceptionWithCause = NetworkException(cause: cause);
+
       expect(exceptionWithCause.cause, same(cause));
     });
 
-    test('toString should return userMessage when debugMessage is null', () {
-      const exception = NetworkException(userMessage: 'Network error');
+    test('toString should return type name when debugMessage is null', () {
+      const exception = NetworkException();
 
-      expect(exception.toString(), 'Network error');
+      expect(exception.toString(), 'network');
     });
   });
 
-  group('Exception default messages', () {
+  group('Exception types', () {
     test('NetworkException', () {
-      expect(
-        const NetworkException().userMessage,
-        'No internet connection. Please check your network.',
-      );
+      expect(const NetworkException().type, AppErrorType.network);
     });
 
     test('RequestCancelledException', () {
-      expect(
-        const RequestCancelledException().userMessage,
-        'Request was cancelled.',
-      );
+      expect(const RequestCancelledException().type, AppErrorType.cancelled);
     });
 
     test('RequestTimeoutException', () {
-      expect(
-        const RequestTimeoutException().userMessage,
-        'The request took too long. Please try again.',
-      );
+      expect(const RequestTimeoutException().type, AppErrorType.timeout);
     });
 
     test('UnauthorizedException', () {
-      expect(
-        const UnauthorizedException().userMessage,
-        'Session expired. Please sign in again.',
-      );
+      expect(const UnauthorizedException().type, AppErrorType.unauthorized);
     });
 
     test('ForbiddenException', () {
-      expect(
-        const ForbiddenException().userMessage,
-        "You don't have permission to do that.",
-      );
+      expect(const ForbiddenException().type, AppErrorType.forbidden);
     });
 
     test('NotFoundException', () {
-      expect(
-        const NotFoundException().userMessage,
-        'The requested item was not found.',
-      );
+      expect(const NotFoundException().type, AppErrorType.notFound);
     });
 
     test('RateLimitException', () {
-      expect(
-        const RateLimitException().userMessage,
-        'Too many requests. Please try again later.',
-      );
+      expect(const RateLimitException().type, AppErrorType.rateLimit);
     });
 
     test('ServerException', () {
-      expect(
-        const ServerException().userMessage,
-        'Something went wrong on the server. Please try again.',
-      );
+      expect(const ServerException().type, AppErrorType.server);
     });
 
     test('ParsingException', () {
-      expect(
-        const ParsingException().userMessage,
-        'Unexpected response format.',
-      );
+      expect(const ParsingException().type, AppErrorType.parsing);
     });
 
     test('UnknownException', () {
-      expect(
-        const UnknownException().userMessage,
-        'An unexpected error occurred. Please try again.',
-      );
+      expect(const UnknownException().type, AppErrorType.unknown);
     });
   });
 
-  group('Custom messages', () {
-    test('should allow overriding default messages', () {
-      const exception = UnauthorizedException(
-        userMessage: 'Please login again',
-        debugMessage: '401 Unauthorized',
-      );
+  group('Custom debug messages', () {
+    test('should allow overriding debugMessage', () {
+      const exception = UnauthorizedException(debugMessage: '401 Unauthorized');
 
-      expect(exception.userMessage, 'Please login again');
+      expect(exception.type, AppErrorType.unauthorized);
       expect(exception.debugMessage, '401 Unauthorized');
       expect(exception.toString(), '401 Unauthorized');
     });

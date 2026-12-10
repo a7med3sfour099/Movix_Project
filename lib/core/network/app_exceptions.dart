@@ -1,17 +1,30 @@
-sealed class AppException implements Exception {
-  const AppException({required this.userMessage, this.debugMessage, this.cause});
+enum AppErrorType {
+  network,
+  cancelled,
+  timeout,
+  unauthorized,
+  forbidden,
+  notFound,
+  rateLimit,
+  server,
+  parsing,
+  unknown,
+}
 
-  final String userMessage;
+sealed class AppException implements Exception {
+  const AppException({required this.type, this.debugMessage, this.cause});
+
+  final AppErrorType type;
   final String? debugMessage;
   final Object? cause;
 
   @override
-  String toString() => debugMessage ?? userMessage;
+  String toString() => debugMessage ?? type.name;
 }
 
 class NetworkException extends AppException {
   const NetworkException({
-    super.userMessage = 'No internet connection. Please check your network.',
+    super.type = AppErrorType.network,
     super.debugMessage,
     super.cause,
   });
@@ -19,7 +32,7 @@ class NetworkException extends AppException {
 
 class RequestCancelledException extends AppException {
   const RequestCancelledException({
-    super.userMessage = 'Request was cancelled.',
+    super.type = AppErrorType.cancelled,
     super.debugMessage,
     super.cause,
   });
@@ -27,7 +40,7 @@ class RequestCancelledException extends AppException {
 
 class RequestTimeoutException extends AppException {
   const RequestTimeoutException({
-    super.userMessage = 'The request took too long. Please try again.',
+    super.type = AppErrorType.timeout,
     super.debugMessage,
     super.cause,
   });
@@ -35,7 +48,7 @@ class RequestTimeoutException extends AppException {
 
 class UnauthorizedException extends AppException {
   const UnauthorizedException({
-    super.userMessage = 'Session expired. Please sign in again.',
+    super.type = AppErrorType.unauthorized,
     super.debugMessage,
     super.cause,
   });
@@ -43,7 +56,7 @@ class UnauthorizedException extends AppException {
 
 class ForbiddenException extends AppException {
   const ForbiddenException({
-    super.userMessage = "You don't have permission to do that.",
+    super.type = AppErrorType.forbidden,
     super.debugMessage,
     super.cause,
   });
@@ -51,7 +64,7 @@ class ForbiddenException extends AppException {
 
 class NotFoundException extends AppException {
   const NotFoundException({
-    super.userMessage = 'The requested item was not found.',
+    super.type = AppErrorType.notFound,
     super.debugMessage,
     super.cause,
   });
@@ -59,7 +72,7 @@ class NotFoundException extends AppException {
 
 class RateLimitException extends AppException {
   const RateLimitException({
-    super.userMessage = 'Too many requests. Please try again later.',
+    super.type = AppErrorType.rateLimit,
     super.debugMessage,
     super.cause,
   });
@@ -67,7 +80,7 @@ class RateLimitException extends AppException {
 
 class ServerException extends AppException {
   const ServerException({
-    super.userMessage = 'Something went wrong on the server. Please try again.',
+    super.type = AppErrorType.server,
     super.debugMessage,
     super.cause,
   });
@@ -75,7 +88,7 @@ class ServerException extends AppException {
 
 class ParsingException extends AppException {
   const ParsingException({
-    super.userMessage = 'Unexpected response format.',
+    super.type = AppErrorType.parsing,
     super.debugMessage,
     super.cause,
   });
@@ -83,7 +96,7 @@ class ParsingException extends AppException {
 
 class UnknownException extends AppException {
   const UnknownException({
-    super.userMessage = 'An unexpected error occurred. Please try again.',
+    super.type = AppErrorType.unknown,
     super.debugMessage,
     super.cause,
   });
