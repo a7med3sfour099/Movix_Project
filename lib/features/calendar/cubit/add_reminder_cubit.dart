@@ -134,9 +134,19 @@ class AddReminderCubit extends Cubit<AddReminderState> {
         emit(state.copyWith(searchResults: results, isSearching: false));
       },
       failure: (exception) {
-        emit(state.copyWith(isSearching: false, error: exception.userMessage));
+        emit(
+          state.copyWith(
+            isSearching: false,
+            error: exception,
+            clearValidationMessage: true,
+          ),
+        );
       },
     );
+  }
+
+  void clearValidationMessage() {
+    emit(state.copyWith(clearValidationMessage: true));
   }
 
   void selectMedia(SearchResult result) {
@@ -175,16 +185,18 @@ class AddReminderCubit extends Cubit<AddReminderState> {
     if (state.isSaving) return false;
     if (state.selectedMedia == null && state.reminderTitle.trim().isEmpty) {
       emit(
-        state.copyWith(error: 'Please select a movie/show or enter a title'),
+        state.copyWith(
+          validationMessage: AddReminderValidationMessage.mediaOrTitleRequired,
+        ),
       );
       return false;
     }
     if (state.selectedDate == null) {
-      emit(state.copyWith(error: 'Please select a date'));
+      emit(state.copyWith(validationMessage: AddReminderValidationMessage.dateRequired));
       return false;
     }
     if (state.selectedTime == null) {
-      emit(state.copyWith(error: 'Please select a time'));
+      emit(state.copyWith(validationMessage: AddReminderValidationMessage.timeRequired));
       return false;
     }
     emit(state.copyWith(isSaving: true));
@@ -244,14 +256,20 @@ class AddReminderCubit extends Cubit<AddReminderState> {
 
       if (!success) {
         emit(
-          state.copyWith(error: 'Failed to save reminder. Please try again.'),
+          state.copyWith(
+            validationMessage: AddReminderValidationMessage.saveFailed,
+          ),
         );
         emit(state.copyWith(isSaving: false));
         return false;
       }
       return true;
     } catch (_) {
-      emit(state.copyWith(error: 'Failed to save reminder. Please try again.'));
+      emit(
+        state.copyWith(
+          validationMessage: AddReminderValidationMessage.saveFailed,
+        ),
+      );
       emit(state.copyWith(isSaving: false));
       return false;
     }

@@ -25,17 +25,28 @@ void main() {
   }
 
   group('CalendarMonthCard', () {
-    testWidgets('shows month, year, and week headings', (tester) async {
+    testWidgets('shows localized month, year, and week headings', (
+      tester,
+    ) async {
       await tester.pumpWidget(buildCard());
 
-      expect(find.text('May'), findsOneWidget);
-      expect(find.text('2026'), findsOneWidget);
-      expect(find.text('S'), findsNWidgets(2));
-      expect(find.text('F'), findsOneWidget);
+      final context = tester.element(find.byType(CalendarMonthCard));
+      final localizations = MaterialLocalizations.of(context);
+
+      final monthName = localizations.formatMonthYear(DateTime(2026, 5));
+
+      expect(find.text(monthName), findsOneWidget);
+
+      for (var index = 0; index < 7; index++) {
+        final dayIndex = (localizations.firstDayOfWeekIndex + index) % 7;
+
+        expect(find.text(localizations.narrowWeekdays[dayIndex]), findsWidgets);
+      }
     });
 
     testWidgets('selects a date in the displayed month', (tester) async {
       DateTime? selected;
+
       await tester.pumpWidget(
         buildCard(onSelectDate: (date) => selected = date),
       );
@@ -48,6 +59,7 @@ void main() {
     testWidgets('calls month navigation callbacks', (tester) async {
       var previous = false;
       var next = false;
+
       await tester.pumpWidget(
         buildCard(
           onPreviousMonth: () => previous = true,

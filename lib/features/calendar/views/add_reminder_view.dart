@@ -5,6 +5,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:movixapp/Widgets/custom_elevated_button.dart';
 import 'package:movixapp/Widgets/custom_text.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
+import 'package:movixapp/core/network/app_exception_localizer.dart';
 import 'package:movixapp/features/calendar/cubit/add_reminder_cubit.dart';
 import 'package:movixapp/features/calendar/cubit/add_reminder_state.dart';
 import 'package:movixapp/features/calendar/cubit/calendar_cubit.dart';
@@ -14,6 +15,7 @@ import 'package:movixapp/features/calendar/widgets/reminder_search_section.dart'
 import 'package:movixapp/features/calendar/widgets/reminder_type_card.dart';
 import 'package:movixapp/features/calendar/widgets/schedule_picker_card.dart';
 import 'package:movixapp/features/search/data/search_filters.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 class AddReminderView extends StatelessWidget {
   final CalendarCubit calendarCubit;
@@ -63,12 +65,37 @@ class _ReminderForm extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocConsumer<AddReminderCubit, AddReminderState>(
       listenWhen: (previous, current) =>
-          current.error != null && current.error != previous.error,
+          (current.error != null && current.error != previous.error) ||
+          (current.validationMessage != null &&
+              current.validationMessage != previous.validationMessage),
       listener: (context, state) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(state.error!)));
-        context.read<AddReminderCubit>().clearError();
+        final l10n = AppLocalizations.of(context)!;
+        if (state.error != null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                AppExceptionLocalizer.getMessage(l10n, state.error!),
+              ),
+            ),
+          );
+          context.read<AddReminderCubit>().clearError();
+        }
+        if (state.validationMessage != null) {
+          final message = switch (state.validationMessage!) {
+            AddReminderValidationMessage.mediaOrTitleRequired =>
+              l10n.selectMediaOrEnterTitle,
+            AddReminderValidationMessage.dateRequired => l10n.pleaseSelectDate,
+            AddReminderValidationMessage.timeRequired => l10n.pleaseSelectTime,
+            AddReminderValidationMessage.saveFailed =>
+              l10n.failedToSaveReminder,
+          };
+
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(message)));
+
+          context.read<AddReminderCubit>().clearValidationMessage();
+        }
       },
       // Typing in the search box must NOT rebuild the whole sheet.
       // The search part has its own BlocBuilder (_SearchSection).
@@ -80,15 +107,14 @@ class _ReminderForm extends StatelessWidget {
           previous.isEditing != current.isEditing ||
           previous.isSaving != current.isSaving,
       builder: (context, state) {
+        final l10n = AppLocalizations.of(context)!;
         final cubit = context.read<AddReminderCubit>();
 
-        String formattedDate = 'Enter a date';
-        if (state.selectedDate != null) {
-          final d = state.selectedDate!;
-          final m = d.month.toString().padLeft(2, '0');
-          final day = d.day.toString().padLeft(2, '0');
-          formattedDate = '$m/$day/${d.year}';
-        }
+        final formattedDate = state.selectedDate != null
+            ? MaterialLocalizations.of(
+                context,
+              ).formatMediumDate(state.selectedDate!)
+            : l10n.enterDate;
 
         return Column(
           mainAxisSize: MainAxisSize.min,
@@ -101,8 +127,8 @@ class _ReminderForm extends StatelessWidget {
             const Gap(16),
 
             // Reminder Type
-            const CustomText(
-              text: 'Reminder Type',
+            CustomText(
+              text: l10n.reminderType,
               size: 14,
               weight: FontWeight.bold,
               color: Colors.white,
@@ -113,7 +139,7 @@ class _ReminderForm extends StatelessWidget {
                 Expanded(
                   child: ReminderTypeCard(
                     icon: Symbols.local_activity,
-                    title: 'Movie',
+                    title: l10n.movie,
                     isSelected: state.type == SearchType.movies,
                     onTap: () => cubit.selectType(SearchType.movies),
                   ),
@@ -122,7 +148,7 @@ class _ReminderForm extends StatelessWidget {
                 Expanded(
                   child: ReminderTypeCard(
                     icon: Symbols.smart_display,
-                    title: 'Tv Show',
+                    title: l10n.tvShow,
                     isSelected: state.type == SearchType.tv,
                     onTap: () => cubit.selectType(SearchType.tv),
                   ),
@@ -133,8 +159,8 @@ class _ReminderForm extends StatelessWidget {
 
             CustomText(
               text: state.type == SearchType.movies
-                  ? 'Select a movie'
-                  : 'Select a show',
+                  ? l10n.selectMovie
+                  : l10n.selectShow,
               size: 14,
               weight: FontWeight.bold,
               color: Colors.white,
@@ -144,8 +170,8 @@ class _ReminderForm extends StatelessWidget {
             const Gap(20),
 
             // Reminder Title
-            const CustomText(
-              text: 'Reminder Title',
+            CustomText(
+              text: l10n.reminderTitle,
               size: 14,
               weight: FontWeight.bold,
               color: Colors.white,
@@ -162,8 +188,8 @@ class _ReminderForm extends StatelessWidget {
                 controller: cubit.titleController,
                 onChanged: (val) => cubit.updateTitle(val),
                 style: const TextStyle(color: Colors.white, fontSize: 14),
-                decoration: const InputDecoration(
-                  hintText: 'Enter a title',
+                decoration: InputDecoration(
+                  hintText: l10n.enterTitle,
                   hintStyle: TextStyle(color: Color(0xFF5C6C66), fontSize: 14),
                   border: InputBorder.none,
                 ),
@@ -172,8 +198,8 @@ class _ReminderForm extends StatelessWidget {
             const Gap(20),
 
             // Reminder Schedule
-            const CustomText(
-              text: 'Reminder Schedule',
+            CustomText(
+              text: l10n.reminderSchedule,
               size: 14,
               weight: FontWeight.bold,
               color: Colors.white,
@@ -216,7 +242,7 @@ class _ReminderForm extends StatelessWidget {
                   child: SchedulePickerCard(
                     text: state.selectedTime != null
                         ? state.selectedTime!.format(context)
-                        : 'Enter a time',
+                        : l10n.enterTime,
                     isSelected: state.selectedTime != null,
                     onTap: () async {
                       final picked = await showTimePicker(
@@ -247,8 +273,8 @@ class _ReminderForm extends StatelessWidget {
             const Gap(20),
 
             // Repeat Frequency
-            const CustomText(
-              text: 'Repeat Frequency',
+            CustomText(
+              text: l10n.repeatFrequency,
               size: 14,
               weight: FontWeight.bold,
               color: Colors.white,
@@ -259,7 +285,7 @@ class _ReminderForm extends StatelessWidget {
                 Expanded(
                   child: ReminderTypeCard(
                     icon: Symbols.event,
-                    title: 'None',
+                    title: l10n.none,
                     isSelected: state.repeat == 'none',
                     onTap: () => cubit.selectRepeat('none'),
                   ),
@@ -268,7 +294,7 @@ class _ReminderForm extends StatelessWidget {
                 Expanded(
                   child: ReminderTypeCard(
                     icon: Symbols.update,
-                    title: 'Daily',
+                    title: l10n.daily,
                     isSelected: state.repeat == 'daily',
                     onTap: () => cubit.selectRepeat('daily'),
                   ),
@@ -277,7 +303,7 @@ class _ReminderForm extends StatelessWidget {
                 Expanded(
                   child: ReminderTypeCard(
                     icon: Symbols.date_range,
-                    title: 'Weekly',
+                    title: l10n.weekly,
                     isSelected: state.repeat == 'weekly',
                     onTap: () => cubit.selectRepeat('weekly'),
                   ),
@@ -288,7 +314,7 @@ class _ReminderForm extends StatelessWidget {
 
             // Save Button
             CustomElevatedbutton(
-              text: state.isEditing ? 'Save changes' : 'Save reminder',
+              text: state.isEditing ? l10n.saveChanges : l10n.saveReminder,
               backgroundColor: AppColors.primary,
               isLoading: state.isSaving,
               onPressed: state.isSaving
@@ -314,7 +340,9 @@ class _ReminderForm extends StatelessWidget {
                   ),
                   const Gap(8),
                   CustomText(
-                    text: state.isEditing ? 'Save changes' : 'Save reminder',
+                    text: state.isEditing
+                        ? l10n.saveChanges
+                        : l10n.saveReminder,
                     size: 16,
                     weight: FontWeight.bold,
                     color: AppColors.darkSurface,

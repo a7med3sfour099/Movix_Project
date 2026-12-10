@@ -7,12 +7,14 @@ import 'package:movixapp/features/calendar/cubit/add_reminder_cubit.dart';
 import 'package:movixapp/features/calendar/cubit/add_reminder_state.dart';
 import 'package:movixapp/features/calendar/widgets/selected_media_card.dart';
 import 'package:movixapp/features/search/data/search_filters.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 class ReminderSearchSection extends StatelessWidget {
   const ReminderSearchSection({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cubit = context.read<AddReminderCubit>();
 
     return BlocBuilder<AddReminderCubit, AddReminderState>(
@@ -49,8 +51,8 @@ class ReminderSearchSection extends StatelessWidget {
                       style: const TextStyle(color: Colors.white, fontSize: 14),
                       decoration: InputDecoration(
                         hintText: state.type == SearchType.movies
-                            ? 'Search movies...'
-                            : 'Search TV shows...',
+                            ? l10n.searchMovies
+                            : l10n.searchTvShows,
                         hintStyle: const TextStyle(
                           color: Color(0xFF5C6C66),
                           fontSize: 14,

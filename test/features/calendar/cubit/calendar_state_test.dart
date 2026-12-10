@@ -29,21 +29,21 @@ void main() {
         selectedDate: date,
         currentMonth: date,
         reminders: [reminder],
-        error: 'Error',
+        error: CalendarErrorMessage.failedToLoadReminders,
       );
       final updated = state.copyWith(selectedDate: DateTime(2026, 5, 11));
 
       expect(updated.selectedDate, DateTime(2026, 5, 11));
       expect(updated.currentMonth, date);
       expect(updated.reminders, [reminder]);
-      expect(updated.error, 'Error');
+      expect(updated.error, CalendarErrorMessage.failedToLoadReminders);
     });
 
     test('clearError removes existing error', () {
       final state = CalendarState(
         selectedDate: date,
         currentMonth: date,
-        error: 'Error',
+        error: CalendarErrorMessage.failedToLoadReminders,
       );
 
       expect(state.copyWith(clearError: true).error, isNull);

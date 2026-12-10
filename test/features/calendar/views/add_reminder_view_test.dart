@@ -1,11 +1,13 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:movixapp/features/calendar/cubit/add_reminder_cubit.dart';
 import 'package:movixapp/features/calendar/cubit/calendar_cubit.dart';
 import 'package:movixapp/features/calendar/data/reminder_item.dart';
 import 'package:movixapp/features/calendar/views/add_reminder_view.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 import 'package:movixapp/features/search/data/search_api.dart';
+
+import '../../../helpers/test_app.dart';
 
 class MockCalendarCubit extends Mock implements CalendarCubit {}
 
@@ -16,20 +18,22 @@ void main() {
     final addCubit = AddReminderCubit(searchApi: MockSearchApi());
 
     await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: AddReminderView(
-            calendarCubit: MockCalendarCubit(),
-            cubit: addCubit,
-          ),
+      buildTestApp(
+        child: AddReminderView(
+          calendarCubit: MockCalendarCubit(),
+          cubit: addCubit,
         ),
       ),
     );
 
-    expect(find.text('App Reminder'), findsOneWidget);
-    expect(find.text('Reminder Type'), findsOneWidget);
-    expect(find.text('Reminder Title'), findsOneWidget);
-    expect(find.text('Save reminder'), findsWidgets);
+    final context = tester.element(find.byType(AddReminderView));
+    final l10n = AppLocalizations.of(context)!;
+
+    expect(find.text(l10n.appReminder), findsOneWidget);
+    expect(find.text(l10n.reminderType), findsOneWidget);
+    expect(find.text(l10n.reminderTitle), findsOneWidget);
+    expect(find.text(l10n.saveReminder), findsWidgets);
+
     await addCubit.close();
   });
 
@@ -43,26 +47,29 @@ void main() {
       posterUrl: '',
       date: DateTime(2026, 12, 5),
     );
+
     final addCubit = AddReminderCubit(
       initialItem: item,
       searchApi: MockSearchApi(),
     );
 
     await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: AddReminderView(
-            calendarCubit: MockCalendarCubit(),
-            initialItem: item,
-            cubit: addCubit,
-          ),
+      buildTestApp(
+        child: AddReminderView(
+          calendarCubit: MockCalendarCubit(),
+          initialItem: item,
+          cubit: addCubit,
         ),
       ),
     );
 
-    expect(find.text('Edit Reminder'), findsOneWidget);
-    expect(find.text('Save changes'), findsWidgets);
+    final context = tester.element(find.byType(AddReminderView));
+    final l10n = AppLocalizations.of(context)!;
+
+    expect(find.text(l10n.editReminder), findsOneWidget);
+    expect(find.text(l10n.saveChanges), findsWidgets);
     expect(find.text('Saved Movie'), findsOneWidget);
+
     await addCubit.close();
   });
 }

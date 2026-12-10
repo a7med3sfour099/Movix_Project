@@ -125,5 +125,168 @@
   "validationPasswordSpecialCharacter": "Password must contain a special character",
   "validationConfirmPassword": "Confirm your password",
   "validationPasswordsMismatch": "Passwords do not match",
-  "validationCurrentPasswordRequired": "Please enter your current password"
+  "validationCurrentPasswordRequired": "Please enter your current password",
+  "homeComment": "--------------------Home----------------------------",
+  "all": "All",
+  "actors": "Actors",
+  "tvShows": "TV Shows",
+  "searchAllHint": "Search movies, TV shows, actors...",
+  "searchMoviesHint": "Search movies...",
+  "searchTvShowsHint": "Search TV shows...",
+  "searchActorsHint": "Search actors...",
+  "trendingToday": "Trending Today",
+  "trendingThisWeek": "Trending This Week",
+  "discover": "Discover",
+  "topMovies": "Top Movies",
+  "topTvShows": "Top TV Shows",
+  "popularMovies": "Popular Movies",
+  "popularTvShows": "Popular TV Shows",
+  "nowPlaying": "Now Playing",
+  "upcoming": "Upcoming",
+  "onTheAir": "On The Air",
+  "airingToday": "Airing Today",
+  "popularActors": "Popular Actors",
+  "nothingHereYet": "Nothing here yet",
+  "tryAgain": "Try again",
+  "seeMore": "See More",
+  "allActors": "All Actors",
+  "actresses": "Actresses",
+  "maleActors": "Actors (Male)",
+  "filter": "Filter",
+  "show": "Show",
+  "allGenres": "All Genres",
+  "sort": "Sort",
+  "genres": "Genres",
+  "apply": "Apply",
+  "sortBy": "Sort by",
+  "mostPopular": "Most popular",
+  "topRated": "Top rated",
+  "newest": "Newest",
+  "genre": "Genre",
+  "selectedGenresCount": "{count} Genres",
+  "@selectedGenresCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchIn": "Search in {title}",
+  "@searchIn": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "defaultSort": "Default",
+  "sortAZ": "A → Z",
+  "noResultsFor": "No results for \"{query}\"",
+  "@noResultsFor": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "loadMore": "Load more",
+  "retry": "Retry",
+  "failedToLoadMoreItems": "Failed to load more items",
+  "exploreVaults": "Explore Vaults",
+  "itemsCount": "{count} items",
+  "@itemsCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "genericError": "Error",
+  "watchTrailer": "Watch Trailer",
+  "removeFromWatchlistTitle": "Remove from watchlist?",
+  "removeMovieFromWatchlistConfirmation": "Are you sure you want to remove this movie from your watchlist? It will no longer appear in your saved library.",
+  "remove": "Remove",
+  "alreadyWatchedCannotAddToWatchlist": "Already watched, so it can't go to the watchlist",
+  "premiere": "PREMIERE",
+  "movieType": "MOVIE",
+  "tvType": "TV",
+  "noMoviesFound": "No movies found",
+  "noTvShowsFound": "No TV shows found",
+  "noRecommendationsAvailableYet": "No recommendations available yet.",
+  "actorProfile": "Actor Profile",
+  "age": "Age",
+  "ageAtDeath": "Age at death",
+  "years": "Years",
+  "born": "Born",
+  "birthplace": "Birthplace",
+  "recommendations": "Recommendations",
+  "recommendedForYou": "Recommended For You",
+  "networkError": "No internet connection. Please check your network.",
+  "requestCancelled": "The request was cancelled.",
+  "requestTimeout": "The request took too long. Please try again.",
+  "sessionExpired": "Your session has expired. Please sign in again.",
+  "permissionDenied": "You don't have permission to perform this action.",
+  "requestedItemNotFound": "The requested item was not found.",
+  "tooManyRequests": "Too many requests. Please try again later.",
+  "serverError": "Something went wrong on the server. Please try again.",
+  "unexpectedResponseFormat": "The server returned an unexpected response.",
+  "unexpectedError": "An unexpected error occurred. Please try again.",
+  "calendarComment": "--------------------Calendar----------------------------",
+  "reminderType": "Reminder Type",
+  "movie": "Movie",
+  "tvShow": "TV Show",
+  "selectMovie": "Select a movie",
+  "selectShow": "Select a show",
+  "reminderTitle": "Reminder Title",
+  "enterTitle": "Enter a title",
+  "reminderSchedule": "Reminder Schedule",
+  "enterDate": "Enter a date",
+  "enterTime": "Enter a time",
+  "repeatFrequency": "Repeat Frequency",
+  "none": "None",
+  "daily": "Daily",
+  "weekly": "Weekly",
+  "saveReminder": "Save reminder",
+  "selectMediaOrEnterTitle": "Please select a movie/show or enter a title",
+  "pleaseSelectDate": "Please select a date",
+  "pleaseSelectTime": "Please select a time",
+  "failedToSaveReminder": "Failed to save reminder. Please try again.",
+  "editReminder": "Edit Reminder",
+  "appReminder": "App Reminder",
+  "scheduleAlertsDescription": "Schedule alerts for upcoming premieres",
+  "searchMovies": "Search movies...",
+  "searchTvShows": "Search TV shows...",
+  "removeReminderTitle": "Remove Reminder?",
+  "removeReminderConfirmation": "Are you sure you want to remove this reminder for \"{title}\"?",
+  "@removeReminderConfirmation": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "moviePremiere": "MOVIE PREMIERE",
+  "tvShowCategory": "TV SHOW",
+  "showPremiere": "SHOW PREMIERE",
+  "scheduledPremiere": "Scheduled Premiere",
+  "customAlert": "Custom Alert",
+  "remindersLoadedWithNotificationErrors": "Reminders loaded, but some notifications could not be scheduled.",
+  "failedToLoadReminders": "Failed to load reminders. Please try again.",
+  "notificationPermissionNotGranted": "Reminder saved, but notification permission was not granted.",
+  "notificationUpdateFailed": "Reminder saved, but its notification could not be updated.",
+  "signInRequired": "Please sign in to manage reminders.",
+  "remindersScheduled": "{count} Reminders Scheduled",
+  "@remindersScheduled": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendar": "Calendar",
+  "scheduledQueue": "SCHEDULED QUEUE",
+  "addReminder": "Add Reminder",
+  "today": "Today",
+  "tomorrow": "Tomorrow",
+  "noRemindersScheduled": "No reminders scheduled yet"
 }

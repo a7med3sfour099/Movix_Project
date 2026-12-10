@@ -3,6 +3,7 @@ import 'package:gap/gap.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:movixapp/Widgets/custom_text.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 class ReminderFormHeader extends StatelessWidget {
   final bool isEditing;
@@ -11,6 +12,7 @@ class ReminderFormHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -18,14 +20,14 @@ class ReminderFormHeader extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             CustomText(
-              text: isEditing ? 'Edit Reminder' : 'App Reminder',
+              text: isEditing ? l10n.editReminder : l10n.appReminder,
               size: 22,
               weight: FontWeight.bold,
               color: Colors.white,
             ),
             const Gap(4),
-            const CustomText(
-              text: 'Schedule alerts for upcoming premiers',
+            CustomText(
+              text: l10n.scheduleAlertsDescription,
               size: 13,
               color: AppColors.subtleText,
             ),

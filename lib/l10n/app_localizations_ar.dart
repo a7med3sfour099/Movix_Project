@@ -410,4 +410,391 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get validationCurrentPasswordRequired =>
       'يرجى إدخال كلمة المرور الحالية';
+
+  @override
+  String get homeComment =>
+      '-------------------Home----------------------------';
+
+  @override
+  String get all => 'الكل';
+
+  @override
+  String get actors => 'الممثلون';
+
+  @override
+  String get tvShows => 'المسلسلات';
+
+  @override
+  String get searchAllHint => 'ابحث عن الأفلام والمسلسلات والممثلين...';
+
+  @override
+  String get searchMoviesHint => 'ابحث عن الأفلام...';
+
+  @override
+  String get searchTvShowsHint => 'ابحث عن المسلسلات...';
+
+  @override
+  String get searchActorsHint => 'ابحث عن الممثلين...';
+
+  @override
+  String get trendingToday => 'الأكثر رواجًا اليوم';
+
+  @override
+  String get trendingThisWeek => 'الأكثر رواجًا هذا الأسبوع';
+
+  @override
+  String get discover => 'اكتشف';
+
+  @override
+  String get topMovies => 'أفضل الأفلام';
+
+  @override
+  String get topTvShows => 'أفضل المسلسلات';
+
+  @override
+  String get popularMovies => 'الأفلام الشائعة';
+
+  @override
+  String get popularTvShows => 'المسلسلات الشائعة';
+
+  @override
+  String get nowPlaying => 'يُعرض حاليًا';
+
+  @override
+  String get upcoming => 'قريبًا';
+
+  @override
+  String get onTheAir => 'يُعرض على التلفزيون';
+
+  @override
+  String get airingToday => 'يُعرض اليوم';
+
+  @override
+  String get popularActors => 'الممثلون الأكثر شهرة';
+
+  @override
+  String get nothingHereYet => 'لا يوجد شيء هنا حاليًا';
+
+  @override
+  String get tryAgain => 'حاول مرة أخرى';
+
+  @override
+  String get seeMore => 'عرض المزيد';
+
+  @override
+  String get allActors => 'كل الممثلين';
+
+  @override
+  String get actresses => 'الممثلات';
+
+  @override
+  String get maleActors => 'الممثلون';
+
+  @override
+  String get filter => 'تصفية';
+
+  @override
+  String get show => 'عرض';
+
+  @override
+  String get allGenres => 'كل التصنيفات';
+
+  @override
+  String get sort => 'ترتيب';
+
+  @override
+  String get genres => 'التصنيفات';
+
+  @override
+  String get apply => 'تطبيق';
+
+  @override
+  String get sortBy => 'ترتيب حسب';
+
+  @override
+  String get mostPopular => 'الأكثر شعبية';
+
+  @override
+  String get topRated => 'الأعلى تقييمًا';
+
+  @override
+  String get newest => 'الأحدث';
+
+  @override
+  String get genre => 'تصنيف';
+
+  @override
+  String selectedGenresCount(int count) {
+    return '$count تصنيفات';
+  }
+
+  @override
+  String searchIn(String title) {
+    return 'ابحث في $title';
+  }
+
+  @override
+  String get defaultSort => 'الافتراضي';
+
+  @override
+  String get sortAZ => 'أ إلى ي';
+
+  @override
+  String noResultsFor(String query) {
+    return 'لا توجد نتائج لـ \"$query\"';
+  }
+
+  @override
+  String get loadMore => 'تحميل المزيد';
+
+  @override
+  String get retry => 'إعادة المحاولة';
+
+  @override
+  String get failedToLoadMoreItems => 'فشل تحميل المزيد من العناصر';
+
+  @override
+  String get exploreVaults => 'استكشف الأقسام';
+
+  @override
+  String itemsCount(String count) {
+    return '$count عنصر';
+  }
+
+  @override
+  String get genericError => 'حدث خطأ';
+
+  @override
+  String get watchTrailer => 'مشاهدة الإعلان';
+
+  @override
+  String get removeFromWatchlistTitle => 'إزالة من قائمة المشاهدة؟';
+
+  @override
+  String get removeMovieFromWatchlistConfirmation =>
+      'هل أنت متأكد أنك تريد إزالة هذا الفيلم من قائمة المشاهدة؟ لن يظهر بعد ذلك في مكتبتك المحفوظة.';
+
+  @override
+  String get remove => 'إزالة';
+
+  @override
+  String get alreadyWatchedCannotAddToWatchlist =>
+      'لقد شاهدت هذا الفيلم بالفعل، لذلك لا يمكن إضافته إلى قائمة المشاهدة';
+
+  @override
+  String get premiere => 'العرض الأول';
+
+  @override
+  String get movieType => 'فيلم';
+
+  @override
+  String get tvType => 'مسلسل';
+
+  @override
+  String get noMoviesFound => 'لم يتم العثور على أفلام';
+
+  @override
+  String get noTvShowsFound => 'لم يتم العثور على مسلسلات';
+
+  @override
+  String get noRecommendationsAvailableYet => 'لا توجد ترشيحات متاحة حاليًا.';
+
+  @override
+  String get actorProfile => 'الملف الشخصي للممثل';
+
+  @override
+  String get age => 'العمر';
+
+  @override
+  String get ageAtDeath => 'العمر عند الوفاة';
+
+  @override
+  String get years => 'سنة';
+
+  @override
+  String get born => 'تاريخ الميلاد';
+
+  @override
+  String get birthplace => 'مكان الميلاد';
+
+  @override
+  String get recommendations => 'الترشيحات';
+
+  @override
+  String get recommendedForYou => 'مقترحة لك';
+
+  @override
+  String get networkError =>
+      'لا يوجد اتصال بالإنترنت. يُرجى التحقق من اتصالك بالشبكة.';
+
+  @override
+  String get requestCancelled => 'تم إلغاء الطلب.';
+
+  @override
+  String get requestTimeout =>
+      'استغرق الطلب وقتًا طويلًا. يُرجى المحاولة مرة أخرى.';
+
+  @override
+  String get sessionExpired =>
+      'انتهت صلاحية الجلسة. يُرجى تسجيل الدخول مرة أخرى.';
+
+  @override
+  String get permissionDenied => 'ليس لديك صلاحية لتنفيذ هذا الإجراء.';
+
+  @override
+  String get requestedItemNotFound => 'العنصر المطلوب غير موجود.';
+
+  @override
+  String get tooManyRequests =>
+      'عدد كبير جدًا من الطلبات. يُرجى المحاولة لاحقًا.';
+
+  @override
+  String get serverError => 'حدث خطأ في الخادم. يُرجى المحاولة مرة أخرى.';
+
+  @override
+  String get unexpectedResponseFormat => 'استجاب الخادم بتنسيق غير متوقع.';
+
+  @override
+  String get unexpectedError => 'حدث خطأ غير متوقع. يُرجى المحاولة مرة أخرى.';
+
+  @override
+  String get calendarComment =>
+      '-------------------Calendar----------------------------';
+
+  @override
+  String get reminderType => 'نوع التذكير';
+
+  @override
+  String get movie => 'فيلم';
+
+  @override
+  String get tvShow => 'مسلسل';
+
+  @override
+  String get selectMovie => 'اختر فيلمًا';
+
+  @override
+  String get selectShow => 'اختر مسلسلًا';
+
+  @override
+  String get reminderTitle => 'عنوان التذكير';
+
+  @override
+  String get enterTitle => 'أدخل العنوان';
+
+  @override
+  String get reminderSchedule => 'موعد التذكير';
+
+  @override
+  String get enterDate => 'أدخل التاريخ';
+
+  @override
+  String get enterTime => 'أدخل الوقت';
+
+  @override
+  String get repeatFrequency => 'تكرار التذكير';
+
+  @override
+  String get none => 'بدون تكرار';
+
+  @override
+  String get daily => 'يوميًا';
+
+  @override
+  String get weekly => 'أسبوعيًا';
+
+  @override
+  String get saveReminder => 'حفظ التذكير';
+
+  @override
+  String get selectMediaOrEnterTitle =>
+      'يرجى اختيار فيلم أو مسلسل أو إدخال عنوان';
+
+  @override
+  String get pleaseSelectDate => 'يرجى اختيار التاريخ';
+
+  @override
+  String get pleaseSelectTime => 'يرجى اختيار الوقت';
+
+  @override
+  String get failedToSaveReminder => 'فشل حفظ التذكير. حاول مرة أخرى.';
+
+  @override
+  String get editReminder => 'تعديل التذكير';
+
+  @override
+  String get appReminder => 'تذكيرات التطبيق';
+
+  @override
+  String get scheduleAlertsDescription => 'جدول تنبيهات العروض القادمة';
+
+  @override
+  String get searchMovies => 'ابحث عن الأفلام...';
+
+  @override
+  String get searchTvShows => 'ابحث عن المسلسلات...';
+
+  @override
+  String get removeReminderTitle => 'حذف التذكير؟';
+
+  @override
+  String removeReminderConfirmation(String title) {
+    return 'هل أنت متأكد أنك تريد حذف هذا التذكير الخاص بـ \"$title\"؟';
+  }
+
+  @override
+  String get moviePremiere => 'عرض فيلم';
+
+  @override
+  String get tvShowCategory => 'مسلسل تلفزيوني';
+
+  @override
+  String get showPremiere => 'عرض مسلسل';
+
+  @override
+  String get scheduledPremiere => 'عرض مجدول';
+
+  @override
+  String get customAlert => 'تنبيه مخصص';
+
+  @override
+  String get remindersLoadedWithNotificationErrors =>
+      'تم تحميل التذكيرات، لكن تعذّر جدولة بعض الإشعارات.';
+
+  @override
+  String get failedToLoadReminders => 'فشل تحميل التذكيرات. حاول مرة أخرى.';
+
+  @override
+  String get notificationPermissionNotGranted =>
+      'تم حفظ التذكير، لكن لم يتم منح إذن الإشعارات.';
+
+  @override
+  String get notificationUpdateFailed =>
+      'تم حفظ التذكير، لكن تعذّر تحديث الإشعار الخاص به.';
+
+  @override
+  String get signInRequired => 'يرجى تسجيل الدخول لإدارة التذكيرات.';
+
+  @override
+  String remindersScheduled(int count) {
+    return 'تم جدولة $count تذكير';
+  }
+
+  @override
+  String get calendar => 'التقويم';
+
+  @override
+  String get scheduledQueue => 'التذكيرات المجدولة';
+
+  @override
+  String get addReminder => 'إضافة تذكير';
+
+  @override
+  String get today => 'اليوم';
+
+  @override
+  String get tomorrow => 'غدًا';
+
+  @override
+  String get noRemindersScheduled => 'لا توجد تذكيرات مجدولة حتى الآن';
 }

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:movixapp/core/services/notification_service.dart';
 import 'package:movixapp/features/calendar/cubit/calendar_cubit.dart';
+import 'package:movixapp/features/calendar/cubit/calendar_state.dart';
 import 'package:movixapp/features/calendar/data/reminder_item.dart';
 import 'package:movixapp/features/profile/data/profile_database.dart';
 
@@ -161,7 +162,7 @@ void main() {
 
       expect(added, isFalse);
       expect(cubit.state.reminders, [item]);
-      expect(cubit.state.error, 'Failed to save reminder. Please try again.');
+      expect(cubit.state.error, CalendarErrorMessage.failedToSaveReminder);
       await cubit.close();
     });
 
@@ -170,7 +171,7 @@ void main() {
       final cubit = createCubit();
 
       expect(await cubit.addReminder(item), isFalse);
-      expect(cubit.state.error, 'Please sign in to manage reminders.');
+      expect(cubit.state.error, CalendarErrorMessage.signInRequired);
       await cubit.close();
     });
 

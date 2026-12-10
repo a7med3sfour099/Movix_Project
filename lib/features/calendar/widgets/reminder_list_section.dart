@@ -6,6 +6,7 @@ import 'package:movixapp/features/calendar/cubit/calendar_cubit.dart';
 import 'package:movixapp/features/calendar/data/reminder_item.dart';
 import 'package:movixapp/features/calendar/views/add_reminder_view.dart';
 import 'package:movixapp/features/calendar/widgets/reminder_card_widget.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 class ReminderListSection extends StatelessWidget {
   final List<ReminderItem> reminders;
@@ -17,57 +18,35 @@ class ReminderListSection extends StatelessWidget {
     required this.cubit,
   });
 
-  String _formatDateHeader(DateTime date) {
-    const months = [
-      'January',
-      'February',
-      'March',
-      'April',
-      'May',
-      'June',
-      'July',
-      'August',
-      'September',
-      'October',
-      'November',
-      'December',
-    ];
-    const weekDaysFull = [
-      'Sunday',
-      'Monday',
-      'Tuesday',
-      'Wednesday',
-      'Thursday',
-      'Friday',
-      'Saturday',
-    ];
+  String _formatDateHeader(BuildContext context, DateTime date) {
+    final l10n = AppLocalizations.of(context)!;
+    final materialLocalizations = MaterialLocalizations.of(context);
 
     final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
+    final today = DateUtils.dateOnly(now);
     final tomorrow = today.add(const Duration(days: 1));
-    final target = DateTime(date.year, date.month, date.day);
+    final target = DateUtils.dateOnly(date);
 
-    final monthName = months[date.month - 1];
-    final dayStr = '$monthName ${date.day}';
+    final formattedDate = materialLocalizations.formatMediumDate(date);
 
-    if (target.isAtSameMomentAs(today)) {
-      return 'Today • $dayStr';
-    } else if (target.isAtSameMomentAs(tomorrow)) {
-      return 'Tomorrow • $dayStr';
+    if (target == today) {
+      return '${l10n.today} • $formattedDate';
+    } else if (target == tomorrow) {
+      return '${l10n.tomorrow} • $formattedDate';
     } else {
-      final dayOfWeek = weekDaysFull[date.weekday % 7];
-      return '$dayOfWeek • $dayStr';
+      return materialLocalizations.formatFullDate(date);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     if (reminders.isEmpty) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.symmetric(vertical: 32),
         child: Center(
           child: CustomText(
-            text: 'No reminders scheduled yet',
+            text: l10n.noRemindersScheduled,
             size: 14,
             color: AppColors.subtleText,
           ),
@@ -89,7 +68,7 @@ class ReminderListSection extends StatelessWidget {
       children: grouped.entries.map((entry) {
         final items = entry.value;
         final date = items.first.date;
-        final headerText = _formatDateHeader(date);
+        final headerText = _formatDateHeader(context, date);
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,

@@ -1,10 +1,19 @@
 import 'package:movixapp/features/calendar/data/reminder_item.dart';
 
+enum CalendarErrorMessage {
+  remindersLoadedWithNotificationErrors,
+  failedToLoadReminders,
+  notificationPermissionNotGranted,
+  notificationUpdateFailed,
+  signInRequired,
+  failedToSaveReminder,
+}
+
 class CalendarState {
   final DateTime selectedDate;
   final DateTime currentMonth;
   final List<ReminderItem> reminders;
-  final String? error;
+  final CalendarErrorMessage? error;
 
   const CalendarState({
     required this.selectedDate,
@@ -17,7 +26,7 @@ class CalendarState {
     DateTime? selectedDate,
     DateTime? currentMonth,
     List<ReminderItem>? reminders,
-    String? error,
+    CalendarErrorMessage? error,
     bool clearError = false,
   }) {
     return CalendarState(

@@ -5,6 +5,7 @@ import 'package:movixapp/Widgets/are_you_sure_dialog.dart';
 import 'package:movixapp/Widgets/custom_text.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/features/calendar/data/reminder_item.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 class ReminderCardWidget extends StatelessWidget {
   final ReminderItem item;
@@ -22,9 +23,26 @@ class ReminderCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final repeatLabel = item.repeat == 'daily'
-        ? 'Daily'
-        : (item.repeat == 'weekly' ? 'Weekly' : null);
+    final l10n = AppLocalizations.of(context)!;
+
+    final repeatLabel = switch (item.repeat) {
+      'daily' => l10n.daily,
+      'weekly' => l10n.weekly,
+      _ => null,
+    };
+
+    final categoryLabel = switch (item.category) {
+      'MOVIE PREMIERE' => l10n.moviePremiere,
+      'TV SHOW' => l10n.tvShowCategory,
+      'SHOW PREMIERE' => l10n.showPremiere,
+      _ => item.category,
+    };
+
+    final subtitleLabel = switch (item.subtitle) {
+      'Scheduled Premiere' => l10n.scheduledPremiere,
+      'Custom Alert' => l10n.customAlert,
+      _ => item.subtitle,
+    };
 
     return Container(
       padding: const EdgeInsets.all(12),
@@ -60,7 +78,7 @@ class ReminderCardWidget extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     CustomText(
-                      text: item.category,
+                      text: categoryLabel,
                       size: 12,
                       weight: FontWeight.bold,
                       color: AppColors.primary,
@@ -81,13 +99,15 @@ class ReminderCardWidget extends StatelessWidget {
                             showDialog(
                               context: context,
                               builder: (dialogContext) => AreYouSureDialog(
-                                title: 'Remove Reminder?',
-                                description:
-                                    'Are you sure you want to remove this reminder for "${item.title}"?',
+                                title: l10n.removeReminderTitle,
+                                description: l10n.removeReminderConfirmation(
+                                  item.title,
+                                ),
                                 icon: Symbols.notifications_off,
                                 iconColor: AppColors.danger,
                                 iconBackgroundColor: AppColors.dangerBackground,
-                                confirmText: 'Remove',
+                                confirmText: l10n.remove,
+                                cancelText: l10n.cancel,
                                 confirmIcon: Symbols.delete,
                                 confirmColor: const Color(0xFF990000),
                                 onConfirm: () {
@@ -118,7 +138,7 @@ class ReminderCardWidget extends StatelessWidget {
                 ),
                 const Gap(2),
                 CustomText(
-                  text: item.subtitle,
+                  text: subtitleLabel,
                   size: 12,
                   weight: FontWeight.w400,
                   color: AppColors.subtleText,

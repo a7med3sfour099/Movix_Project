@@ -21,26 +21,15 @@ class CalendarMonthCard extends StatelessWidget {
     required this.onNextMonth,
   });
 
-  static const _weekDays = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
-  static const _months = [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-  ];
-
   @override
   Widget build(BuildContext context) {
-    final monthName = _months[currentMonth.month - 1];
+    final materialLocalizations = MaterialLocalizations.of(context);
+
+    final monthName = materialLocalizations.formatMonthYear(currentMonth);
     final yearName = '${currentMonth.year}';
+
+    final weekDays = materialLocalizations.narrowWeekdays;
+    final firstDayOfWeek = materialLocalizations.firstDayOfWeekIndex;
 
     final firstDayOfMonth = DateTime(currentMonth.year, currentMonth.month, 1);
     final daysInMonth = DateTime(
@@ -48,7 +37,7 @@ class CalendarMonthCard extends StatelessWidget {
       currentMonth.month + 1,
       0,
     ).day;
-    final startingWeekday = firstDayOfMonth.weekday % 7;
+    final startingWeekday = (firstDayOfMonth.weekday - 1 - firstDayOfWeek) % 7;
 
     final prevMonthDays = DateTime(
       currentMonth.year,
@@ -105,20 +94,20 @@ class CalendarMonthCard extends StatelessWidget {
           const Gap(16),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: _weekDays
-                .map(
-                  (day) => SizedBox(
-                    width: 32,
-                    child: CustomText(
-                      text: day,
-                      size: 13,
-                      weight: FontWeight.w600,
-                      color: const Color(0xFF6B7C76),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                )
-                .toList(),
+            children: List.generate(7, (index) {
+              final dayIndex = (firstDayOfWeek + index) % 7;
+
+              return SizedBox(
+                width: 32,
+                child: CustomText(
+                  text: weekDays[dayIndex],
+                  size: 13,
+                  weight: FontWeight.w600,
+                  color: const Color(0xFF6B7C76),
+                  textAlign: TextAlign.center,
+                ),
+              );
+            }),
           ),
           const Gap(12),
           GridView.builder(

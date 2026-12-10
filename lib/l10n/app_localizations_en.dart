@@ -416,4 +416,397 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get validationCurrentPasswordRequired =>
       'Please enter your current password';
+
+  @override
+  String get homeComment =>
+      '--------------------Home----------------------------';
+
+  @override
+  String get all => 'All';
+
+  @override
+  String get actors => 'Actors';
+
+  @override
+  String get tvShows => 'TV Shows';
+
+  @override
+  String get searchAllHint => 'Search movies, TV shows, actors...';
+
+  @override
+  String get searchMoviesHint => 'Search movies...';
+
+  @override
+  String get searchTvShowsHint => 'Search TV shows...';
+
+  @override
+  String get searchActorsHint => 'Search actors...';
+
+  @override
+  String get trendingToday => 'Trending Today';
+
+  @override
+  String get trendingThisWeek => 'Trending This Week';
+
+  @override
+  String get discover => 'Discover';
+
+  @override
+  String get topMovies => 'Top Movies';
+
+  @override
+  String get topTvShows => 'Top TV Shows';
+
+  @override
+  String get popularMovies => 'Popular Movies';
+
+  @override
+  String get popularTvShows => 'Popular TV Shows';
+
+  @override
+  String get nowPlaying => 'Now Playing';
+
+  @override
+  String get upcoming => 'Upcoming';
+
+  @override
+  String get onTheAir => 'On The Air';
+
+  @override
+  String get airingToday => 'Airing Today';
+
+  @override
+  String get popularActors => 'Popular Actors';
+
+  @override
+  String get nothingHereYet => 'Nothing here yet';
+
+  @override
+  String get tryAgain => 'Try again';
+
+  @override
+  String get seeMore => 'See More';
+
+  @override
+  String get allActors => 'All Actors';
+
+  @override
+  String get actresses => 'Actresses';
+
+  @override
+  String get maleActors => 'Actors (Male)';
+
+  @override
+  String get filter => 'Filter';
+
+  @override
+  String get show => 'Show';
+
+  @override
+  String get allGenres => 'All Genres';
+
+  @override
+  String get sort => 'Sort';
+
+  @override
+  String get genres => 'Genres';
+
+  @override
+  String get apply => 'Apply';
+
+  @override
+  String get sortBy => 'Sort by';
+
+  @override
+  String get mostPopular => 'Most popular';
+
+  @override
+  String get topRated => 'Top rated';
+
+  @override
+  String get newest => 'Newest';
+
+  @override
+  String get genre => 'Genre';
+
+  @override
+  String selectedGenresCount(int count) {
+    return '$count Genres';
+  }
+
+  @override
+  String searchIn(String title) {
+    return 'Search in $title';
+  }
+
+  @override
+  String get defaultSort => 'Default';
+
+  @override
+  String get sortAZ => 'A → Z';
+
+  @override
+  String noResultsFor(String query) {
+    return 'No results for \"$query\"';
+  }
+
+  @override
+  String get loadMore => 'Load more';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get failedToLoadMoreItems => 'Failed to load more items';
+
+  @override
+  String get exploreVaults => 'Explore Vaults';
+
+  @override
+  String itemsCount(String count) {
+    return '$count items';
+  }
+
+  @override
+  String get genericError => 'Error';
+
+  @override
+  String get watchTrailer => 'Watch Trailer';
+
+  @override
+  String get removeFromWatchlistTitle => 'Remove from watchlist?';
+
+  @override
+  String get removeMovieFromWatchlistConfirmation =>
+      'Are you sure you want to remove this movie from your watchlist? It will no longer appear in your saved library.';
+
+  @override
+  String get remove => 'Remove';
+
+  @override
+  String get alreadyWatchedCannotAddToWatchlist =>
+      'Already watched, so it can\'t go to the watchlist';
+
+  @override
+  String get premiere => 'PREMIERE';
+
+  @override
+  String get movieType => 'MOVIE';
+
+  @override
+  String get tvType => 'TV';
+
+  @override
+  String get noMoviesFound => 'No movies found';
+
+  @override
+  String get noTvShowsFound => 'No TV shows found';
+
+  @override
+  String get noRecommendationsAvailableYet =>
+      'No recommendations available yet.';
+
+  @override
+  String get actorProfile => 'Actor Profile';
+
+  @override
+  String get age => 'Age';
+
+  @override
+  String get ageAtDeath => 'Age at death';
+
+  @override
+  String get years => 'Years';
+
+  @override
+  String get born => 'Born';
+
+  @override
+  String get birthplace => 'Birthplace';
+
+  @override
+  String get recommendations => 'Recommendations';
+
+  @override
+  String get recommendedForYou => 'Recommended For You';
+
+  @override
+  String get networkError =>
+      'No internet connection. Please check your network.';
+
+  @override
+  String get requestCancelled => 'The request was cancelled.';
+
+  @override
+  String get requestTimeout => 'The request took too long. Please try again.';
+
+  @override
+  String get sessionExpired =>
+      'Your session has expired. Please sign in again.';
+
+  @override
+  String get permissionDenied =>
+      'You don\'t have permission to perform this action.';
+
+  @override
+  String get requestedItemNotFound => 'The requested item was not found.';
+
+  @override
+  String get tooManyRequests => 'Too many requests. Please try again later.';
+
+  @override
+  String get serverError =>
+      'Something went wrong on the server. Please try again.';
+
+  @override
+  String get unexpectedResponseFormat =>
+      'The server returned an unexpected response.';
+
+  @override
+  String get unexpectedError =>
+      'An unexpected error occurred. Please try again.';
+
+  @override
+  String get calendarComment =>
+      '--------------------Calendar----------------------------';
+
+  @override
+  String get reminderType => 'Reminder Type';
+
+  @override
+  String get movie => 'Movie';
+
+  @override
+  String get tvShow => 'TV Show';
+
+  @override
+  String get selectMovie => 'Select a movie';
+
+  @override
+  String get selectShow => 'Select a show';
+
+  @override
+  String get reminderTitle => 'Reminder Title';
+
+  @override
+  String get enterTitle => 'Enter a title';
+
+  @override
+  String get reminderSchedule => 'Reminder Schedule';
+
+  @override
+  String get enterDate => 'Enter a date';
+
+  @override
+  String get enterTime => 'Enter a time';
+
+  @override
+  String get repeatFrequency => 'Repeat Frequency';
+
+  @override
+  String get none => 'None';
+
+  @override
+  String get daily => 'Daily';
+
+  @override
+  String get weekly => 'Weekly';
+
+  @override
+  String get saveReminder => 'Save reminder';
+
+  @override
+  String get selectMediaOrEnterTitle =>
+      'Please select a movie/show or enter a title';
+
+  @override
+  String get pleaseSelectDate => 'Please select a date';
+
+  @override
+  String get pleaseSelectTime => 'Please select a time';
+
+  @override
+  String get failedToSaveReminder =>
+      'Failed to save reminder. Please try again.';
+
+  @override
+  String get editReminder => 'Edit Reminder';
+
+  @override
+  String get appReminder => 'App Reminder';
+
+  @override
+  String get scheduleAlertsDescription =>
+      'Schedule alerts for upcoming premieres';
+
+  @override
+  String get searchMovies => 'Search movies...';
+
+  @override
+  String get searchTvShows => 'Search TV shows...';
+
+  @override
+  String get removeReminderTitle => 'Remove Reminder?';
+
+  @override
+  String removeReminderConfirmation(String title) {
+    return 'Are you sure you want to remove this reminder for \"$title\"?';
+  }
+
+  @override
+  String get moviePremiere => 'MOVIE PREMIERE';
+
+  @override
+  String get tvShowCategory => 'TV SHOW';
+
+  @override
+  String get showPremiere => 'SHOW PREMIERE';
+
+  @override
+  String get scheduledPremiere => 'Scheduled Premiere';
+
+  @override
+  String get customAlert => 'Custom Alert';
+
+  @override
+  String get remindersLoadedWithNotificationErrors =>
+      'Reminders loaded, but some notifications could not be scheduled.';
+
+  @override
+  String get failedToLoadReminders =>
+      'Failed to load reminders. Please try again.';
+
+  @override
+  String get notificationPermissionNotGranted =>
+      'Reminder saved, but notification permission was not granted.';
+
+  @override
+  String get notificationUpdateFailed =>
+      'Reminder saved, but its notification could not be updated.';
+
+  @override
+  String get signInRequired => 'Please sign in to manage reminders.';
+
+  @override
+  String remindersScheduled(int count) {
+    return '$count Reminders Scheduled';
+  }
+
+  @override
+  String get calendar => 'Calendar';
+
+  @override
+  String get scheduledQueue => 'SCHEDULED QUEUE';
+
+  @override
+  String get addReminder => 'Add Reminder';
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String get tomorrow => 'Tomorrow';
+
+  @override
+  String get noRemindersScheduled => 'No reminders scheduled yet';
 }

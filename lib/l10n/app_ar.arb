@@ -125,5 +125,168 @@
   "validationPasswordSpecialCharacter": "يجب أن تحتوي كلمة المرور على رمز خاص",
   "validationConfirmPassword": "يرجى تأكيد كلمة المرور",
   "validationPasswordsMismatch": "كلمتا المرور غير متطابقتين",
-  "validationCurrentPasswordRequired": "يرجى إدخال كلمة المرور الحالية"
+  "validationCurrentPasswordRequired": "يرجى إدخال كلمة المرور الحالية",
+  "homeComment": "-------------------Home----------------------------",
+  "all": "الكل",
+  "actors": "الممثلون",
+  "tvShows": "المسلسلات",
+  "searchAllHint": "ابحث عن الأفلام والمسلسلات والممثلين...",
+  "searchMoviesHint": "ابحث عن الأفلام...",
+  "searchTvShowsHint": "ابحث عن المسلسلات...",
+  "searchActorsHint": "ابحث عن الممثلين...",
+  "trendingToday": "الأكثر رواجًا اليوم",
+  "trendingThisWeek": "الأكثر رواجًا هذا الأسبوع",
+  "discover": "اكتشف",
+  "topMovies": "أفضل الأفلام",
+  "topTvShows": "أفضل المسلسلات",
+  "popularMovies": "الأفلام الشائعة",
+  "popularTvShows": "المسلسلات الشائعة",
+  "nowPlaying": "يُعرض حاليًا",
+  "upcoming": "قريبًا",
+  "onTheAir": "يُعرض على التلفزيون",
+  "airingToday": "يُعرض اليوم",
+  "popularActors": "الممثلون الأكثر شهرة",
+  "nothingHereYet": "لا يوجد شيء هنا حاليًا",
+  "tryAgain": "حاول مرة أخرى",
+  "seeMore": "عرض المزيد",
+  "allActors": "كل الممثلين",
+  "actresses": "الممثلات",
+  "maleActors": "الممثلون",
+  "filter": "تصفية",
+  "show": "عرض",
+  "sortBy": "ترتيب حسب",
+  "mostPopular": "الأكثر شعبية",
+  "allGenres": "كل التصنيفات",
+  "sort": "ترتيب",
+  "genres": "التصنيفات",
+  "apply": "تطبيق",
+  "topRated": "الأعلى تقييمًا",
+  "newest": "الأحدث",
+  "genre": "تصنيف",
+  "selectedGenresCount": "{count} تصنيفات",
+  "@selectedGenresCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchIn": "ابحث في {title}",
+  "@searchIn": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "defaultSort": "الافتراضي",
+  "sortAZ": "أ إلى ي",
+  "noResultsFor": "لا توجد نتائج لـ \"{query}\"",
+  "@noResultsFor": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "loadMore": "تحميل المزيد",
+  "retry": "إعادة المحاولة",
+  "failedToLoadMoreItems": "فشل تحميل المزيد من العناصر",
+  "exploreVaults": "استكشف الأقسام",
+  "itemsCount": "{count} عنصر",
+  "@itemsCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "genericError": "حدث خطأ",
+  "watchTrailer": "مشاهدة الإعلان",
+  "removeFromWatchlistTitle": "إزالة من قائمة المشاهدة؟",
+  "removeMovieFromWatchlistConfirmation": "هل أنت متأكد أنك تريد إزالة هذا الفيلم من قائمة المشاهدة؟ لن يظهر بعد ذلك في مكتبتك المحفوظة.",
+  "remove": "إزالة",
+  "alreadyWatchedCannotAddToWatchlist": "لقد شاهدت هذا الفيلم بالفعل، لذلك لا يمكن إضافته إلى قائمة المشاهدة",
+  "premiere": "العرض الأول",
+  "movieType": "فيلم",
+  "tvType": "مسلسل",
+  "noMoviesFound": "لم يتم العثور على أفلام",
+  "noTvShowsFound": "لم يتم العثور على مسلسلات",
+  "noRecommendationsAvailableYet": "لا توجد ترشيحات متاحة حاليًا.",
+  "actorProfile": "الملف الشخصي للممثل",
+  "age": "العمر",
+  "ageAtDeath": "العمر عند الوفاة",
+  "years": "سنة",
+  "born": "تاريخ الميلاد",
+  "birthplace": "مكان الميلاد",
+  "recommendations": "الترشيحات",
+  "recommendedForYou": "مقترحة لك",
+  "networkError": "لا يوجد اتصال بالإنترنت. يُرجى التحقق من اتصالك بالشبكة.",
+  "requestCancelled": "تم إلغاء الطلب.",
+  "requestTimeout": "استغرق الطلب وقتًا طويلًا. يُرجى المحاولة مرة أخرى.",
+  "sessionExpired": "انتهت صلاحية الجلسة. يُرجى تسجيل الدخول مرة أخرى.",
+  "permissionDenied": "ليس لديك صلاحية لتنفيذ هذا الإجراء.",
+  "requestedItemNotFound": "العنصر المطلوب غير موجود.",
+  "tooManyRequests": "عدد كبير جدًا من الطلبات. يُرجى المحاولة لاحقًا.",
+  "serverError": "حدث خطأ في الخادم. يُرجى المحاولة مرة أخرى.",
+  "unexpectedResponseFormat": "استجاب الخادم بتنسيق غير متوقع.",
+  "unexpectedError": "حدث خطأ غير متوقع. يُرجى المحاولة مرة أخرى.",
+  "calendarComment": "-------------------Calendar----------------------------",
+  "reminderType": "نوع التذكير",
+  "movie": "فيلم",
+  "tvShow": "مسلسل",
+  "selectMovie": "اختر فيلمًا",
+  "selectShow": "اختر مسلسلًا",
+  "reminderTitle": "عنوان التذكير",
+  "enterTitle": "أدخل العنوان",
+  "reminderSchedule": "موعد التذكير",
+  "enterDate": "أدخل التاريخ",
+  "enterTime": "أدخل الوقت",
+  "repeatFrequency": "تكرار التذكير",
+  "none": "بدون تكرار",
+  "daily": "يوميًا",
+  "weekly": "أسبوعيًا",
+  "saveReminder": "حفظ التذكير",
+  "selectMediaOrEnterTitle": "يرجى اختيار فيلم أو مسلسل أو إدخال عنوان",
+  "pleaseSelectDate": "يرجى اختيار التاريخ",
+  "pleaseSelectTime": "يرجى اختيار الوقت",
+  "failedToSaveReminder": "فشل حفظ التذكير. حاول مرة أخرى.",
+  "editReminder": "تعديل التذكير",
+  "appReminder": "تذكيرات التطبيق",
+  "scheduleAlertsDescription": "جدول تنبيهات العروض القادمة",
+  "searchMovies": "ابحث عن الأفلام...",
+  "searchTvShows": "ابحث عن المسلسلات...",
+  "removeReminderTitle": "حذف التذكير؟",
+  "removeReminderConfirmation": "هل أنت متأكد أنك تريد حذف هذا التذكير الخاص بـ \"{title}\"؟",
+  "@removeReminderConfirmation": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "moviePremiere": "عرض فيلم",
+  "tvShowCategory": "مسلسل تلفزيوني",
+  "showPremiere": "عرض مسلسل",
+  "scheduledPremiere": "عرض مجدول",
+  "customAlert": "تنبيه مخصص",
+  "remindersLoadedWithNotificationErrors": "تم تحميل التذكيرات، لكن تعذّر جدولة بعض الإشعارات.",
+  "failedToLoadReminders": "فشل تحميل التذكيرات. حاول مرة أخرى.",
+  "notificationPermissionNotGranted": "تم حفظ التذكير، لكن لم يتم منح إذن الإشعارات.",
+  "notificationUpdateFailed": "تم حفظ التذكير، لكن تعذّر تحديث الإشعار الخاص به.",
+  "signInRequired": "يرجى تسجيل الدخول لإدارة التذكيرات.",
+  "remindersScheduled": "تم جدولة {count} تذكير",
+  "@remindersScheduled": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendar": "التقويم",
+  "scheduledQueue": "التذكيرات المجدولة",
+  "addReminder": "إضافة تذكير",
+  "today": "اليوم",
+  "tomorrow": "غدًا",
+  "noRemindersScheduled": "لا توجد تذكيرات مجدولة حتى الآن"
 }

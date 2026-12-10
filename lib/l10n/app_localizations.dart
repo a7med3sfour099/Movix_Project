@@ -853,6 +853,732 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please enter your current password'**
   String get validationCurrentPasswordRequired;
+
+  /// No description provided for @homeComment.
+  ///
+  /// In en, this message translates to:
+  /// **'--------------------Home----------------------------'**
+  String get homeComment;
+
+  /// No description provided for @all.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get all;
+
+  /// No description provided for @actors.
+  ///
+  /// In en, this message translates to:
+  /// **'Actors'**
+  String get actors;
+
+  /// No description provided for @tvShows.
+  ///
+  /// In en, this message translates to:
+  /// **'TV Shows'**
+  String get tvShows;
+
+  /// No description provided for @searchAllHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search movies, TV shows, actors...'**
+  String get searchAllHint;
+
+  /// No description provided for @searchMoviesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search movies...'**
+  String get searchMoviesHint;
+
+  /// No description provided for @searchTvShowsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search TV shows...'**
+  String get searchTvShowsHint;
+
+  /// No description provided for @searchActorsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search actors...'**
+  String get searchActorsHint;
+
+  /// No description provided for @trendingToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Trending Today'**
+  String get trendingToday;
+
+  /// No description provided for @trendingThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Trending This Week'**
+  String get trendingThisWeek;
+
+  /// No description provided for @discover.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover'**
+  String get discover;
+
+  /// No description provided for @topMovies.
+  ///
+  /// In en, this message translates to:
+  /// **'Top Movies'**
+  String get topMovies;
+
+  /// No description provided for @topTvShows.
+  ///
+  /// In en, this message translates to:
+  /// **'Top TV Shows'**
+  String get topTvShows;
+
+  /// No description provided for @popularMovies.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular Movies'**
+  String get popularMovies;
+
+  /// No description provided for @popularTvShows.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular TV Shows'**
+  String get popularTvShows;
+
+  /// No description provided for @nowPlaying.
+  ///
+  /// In en, this message translates to:
+  /// **'Now Playing'**
+  String get nowPlaying;
+
+  /// No description provided for @upcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get upcoming;
+
+  /// No description provided for @onTheAir.
+  ///
+  /// In en, this message translates to:
+  /// **'On The Air'**
+  String get onTheAir;
+
+  /// No description provided for @airingToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Airing Today'**
+  String get airingToday;
+
+  /// No description provided for @popularActors.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular Actors'**
+  String get popularActors;
+
+  /// No description provided for @nothingHereYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet'**
+  String get nothingHereYet;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tryAgain;
+
+  /// No description provided for @seeMore.
+  ///
+  /// In en, this message translates to:
+  /// **'See More'**
+  String get seeMore;
+
+  /// No description provided for @allActors.
+  ///
+  /// In en, this message translates to:
+  /// **'All Actors'**
+  String get allActors;
+
+  /// No description provided for @actresses.
+  ///
+  /// In en, this message translates to:
+  /// **'Actresses'**
+  String get actresses;
+
+  /// No description provided for @maleActors.
+  ///
+  /// In en, this message translates to:
+  /// **'Actors (Male)'**
+  String get maleActors;
+
+  /// No description provided for @filter.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get filter;
+
+  /// No description provided for @show.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get show;
+
+  /// No description provided for @allGenres.
+  ///
+  /// In en, this message translates to:
+  /// **'All Genres'**
+  String get allGenres;
+
+  /// No description provided for @sort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get sort;
+
+  /// No description provided for @genres.
+  ///
+  /// In en, this message translates to:
+  /// **'Genres'**
+  String get genres;
+
+  /// No description provided for @apply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get apply;
+
+  /// No description provided for @sortBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get sortBy;
+
+  /// No description provided for @mostPopular.
+  ///
+  /// In en, this message translates to:
+  /// **'Most popular'**
+  String get mostPopular;
+
+  /// No description provided for @topRated.
+  ///
+  /// In en, this message translates to:
+  /// **'Top rated'**
+  String get topRated;
+
+  /// No description provided for @newest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest'**
+  String get newest;
+
+  /// No description provided for @genre.
+  ///
+  /// In en, this message translates to:
+  /// **'Genre'**
+  String get genre;
+
+  /// No description provided for @selectedGenresCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Genres'**
+  String selectedGenresCount(int count);
+
+  /// No description provided for @searchIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Search in {title}'**
+  String searchIn(String title);
+
+  /// No description provided for @defaultSort.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get defaultSort;
+
+  /// No description provided for @sortAZ.
+  ///
+  /// In en, this message translates to:
+  /// **'A → Z'**
+  String get sortAZ;
+
+  /// No description provided for @noResultsFor.
+  ///
+  /// In en, this message translates to:
+  /// **'No results for \"{query}\"'**
+  String noResultsFor(String query);
+
+  /// No description provided for @loadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get loadMore;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @failedToLoadMoreItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load more items'**
+  String get failedToLoadMoreItems;
+
+  /// No description provided for @exploreVaults.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore Vaults'**
+  String get exploreVaults;
+
+  /// No description provided for @itemsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items'**
+  String itemsCount(String count);
+
+  /// No description provided for @genericError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get genericError;
+
+  /// No description provided for @watchTrailer.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch Trailer'**
+  String get watchTrailer;
+
+  /// No description provided for @removeFromWatchlistTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from watchlist?'**
+  String get removeFromWatchlistTitle;
+
+  /// No description provided for @removeMovieFromWatchlistConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to remove this movie from your watchlist? It will no longer appear in your saved library.'**
+  String get removeMovieFromWatchlistConfirmation;
+
+  /// No description provided for @remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
+  /// No description provided for @alreadyWatchedCannotAddToWatchlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Already watched, so it can\'t go to the watchlist'**
+  String get alreadyWatchedCannotAddToWatchlist;
+
+  /// No description provided for @premiere.
+  ///
+  /// In en, this message translates to:
+  /// **'PREMIERE'**
+  String get premiere;
+
+  /// No description provided for @movieType.
+  ///
+  /// In en, this message translates to:
+  /// **'MOVIE'**
+  String get movieType;
+
+  /// No description provided for @tvType.
+  ///
+  /// In en, this message translates to:
+  /// **'TV'**
+  String get tvType;
+
+  /// No description provided for @noMoviesFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No movies found'**
+  String get noMoviesFound;
+
+  /// No description provided for @noTvShowsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No TV shows found'**
+  String get noTvShowsFound;
+
+  /// No description provided for @noRecommendationsAvailableYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No recommendations available yet.'**
+  String get noRecommendationsAvailableYet;
+
+  /// No description provided for @actorProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Actor Profile'**
+  String get actorProfile;
+
+  /// No description provided for @age.
+  ///
+  /// In en, this message translates to:
+  /// **'Age'**
+  String get age;
+
+  /// No description provided for @ageAtDeath.
+  ///
+  /// In en, this message translates to:
+  /// **'Age at death'**
+  String get ageAtDeath;
+
+  /// No description provided for @years.
+  ///
+  /// In en, this message translates to:
+  /// **'Years'**
+  String get years;
+
+  /// No description provided for @born.
+  ///
+  /// In en, this message translates to:
+  /// **'Born'**
+  String get born;
+
+  /// No description provided for @birthplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Birthplace'**
+  String get birthplace;
+
+  /// No description provided for @recommendations.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommendations'**
+  String get recommendations;
+
+  /// No description provided for @recommendedForYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended For You'**
+  String get recommendedForYou;
+
+  /// No description provided for @networkError.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. Please check your network.'**
+  String get networkError;
+
+  /// No description provided for @requestCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'The request was cancelled.'**
+  String get requestCancelled;
+
+  /// No description provided for @requestTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'The request took too long. Please try again.'**
+  String get requestTimeout;
+
+  /// No description provided for @sessionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has expired. Please sign in again.'**
+  String get sessionExpired;
+
+  /// No description provided for @permissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have permission to perform this action.'**
+  String get permissionDenied;
+
+  /// No description provided for @requestedItemNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'The requested item was not found.'**
+  String get requestedItemNotFound;
+
+  /// No description provided for @tooManyRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests. Please try again later.'**
+  String get tooManyRequests;
+
+  /// No description provided for @serverError.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong on the server. Please try again.'**
+  String get serverError;
+
+  /// No description provided for @unexpectedResponseFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'The server returned an unexpected response.'**
+  String get unexpectedResponseFormat;
+
+  /// No description provided for @unexpectedError.
+  ///
+  /// In en, this message translates to:
+  /// **'An unexpected error occurred. Please try again.'**
+  String get unexpectedError;
+
+  /// No description provided for @calendarComment.
+  ///
+  /// In en, this message translates to:
+  /// **'--------------------Calendar----------------------------'**
+  String get calendarComment;
+
+  /// No description provided for @reminderType.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder Type'**
+  String get reminderType;
+
+  /// No description provided for @movie.
+  ///
+  /// In en, this message translates to:
+  /// **'Movie'**
+  String get movie;
+
+  /// No description provided for @tvShow.
+  ///
+  /// In en, this message translates to:
+  /// **'TV Show'**
+  String get tvShow;
+
+  /// No description provided for @selectMovie.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a movie'**
+  String get selectMovie;
+
+  /// No description provided for @selectShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a show'**
+  String get selectShow;
+
+  /// No description provided for @reminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder Title'**
+  String get reminderTitle;
+
+  /// No description provided for @enterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a title'**
+  String get enterTitle;
+
+  /// No description provided for @reminderSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder Schedule'**
+  String get reminderSchedule;
+
+  /// No description provided for @enterDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a date'**
+  String get enterDate;
+
+  /// No description provided for @enterTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a time'**
+  String get enterTime;
+
+  /// No description provided for @repeatFrequency.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat Frequency'**
+  String get repeatFrequency;
+
+  /// No description provided for @none.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get none;
+
+  /// No description provided for @daily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get daily;
+
+  /// No description provided for @weekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get weekly;
+
+  /// No description provided for @saveReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Save reminder'**
+  String get saveReminder;
+
+  /// No description provided for @selectMediaOrEnterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a movie/show or enter a title'**
+  String get selectMediaOrEnterTitle;
+
+  /// No description provided for @pleaseSelectDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a date'**
+  String get pleaseSelectDate;
+
+  /// No description provided for @pleaseSelectTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a time'**
+  String get pleaseSelectTime;
+
+  /// No description provided for @failedToSaveReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to save reminder. Please try again.'**
+  String get failedToSaveReminder;
+
+  /// No description provided for @editReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Reminder'**
+  String get editReminder;
+
+  /// No description provided for @appReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'App Reminder'**
+  String get appReminder;
+
+  /// No description provided for @scheduleAlertsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule alerts for upcoming premieres'**
+  String get scheduleAlertsDescription;
+
+  /// No description provided for @searchMovies.
+  ///
+  /// In en, this message translates to:
+  /// **'Search movies...'**
+  String get searchMovies;
+
+  /// No description provided for @searchTvShows.
+  ///
+  /// In en, this message translates to:
+  /// **'Search TV shows...'**
+  String get searchTvShows;
+
+  /// No description provided for @removeReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove Reminder?'**
+  String get removeReminderTitle;
+
+  /// No description provided for @removeReminderConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to remove this reminder for \"{title}\"?'**
+  String removeReminderConfirmation(String title);
+
+  /// No description provided for @moviePremiere.
+  ///
+  /// In en, this message translates to:
+  /// **'MOVIE PREMIERE'**
+  String get moviePremiere;
+
+  /// No description provided for @tvShowCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'TV SHOW'**
+  String get tvShowCategory;
+
+  /// No description provided for @showPremiere.
+  ///
+  /// In en, this message translates to:
+  /// **'SHOW PREMIERE'**
+  String get showPremiere;
+
+  /// No description provided for @scheduledPremiere.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled Premiere'**
+  String get scheduledPremiere;
+
+  /// No description provided for @customAlert.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Alert'**
+  String get customAlert;
+
+  /// No description provided for @remindersLoadedWithNotificationErrors.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders loaded, but some notifications could not be scheduled.'**
+  String get remindersLoadedWithNotificationErrors;
+
+  /// No description provided for @failedToLoadReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load reminders. Please try again.'**
+  String get failedToLoadReminders;
+
+  /// No description provided for @notificationPermissionNotGranted.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder saved, but notification permission was not granted.'**
+  String get notificationPermissionNotGranted;
+
+  /// No description provided for @notificationUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder saved, but its notification could not be updated.'**
+  String get notificationUpdateFailed;
+
+  /// No description provided for @signInRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in to manage reminders.'**
+  String get signInRequired;
+
+  /// No description provided for @remindersScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Reminders Scheduled'**
+  String remindersScheduled(int count);
+
+  /// No description provided for @calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get calendar;
+
+  /// No description provided for @scheduledQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'SCHEDULED QUEUE'**
+  String get scheduledQueue;
+
+  /// No description provided for @addReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Reminder'**
+  String get addReminder;
+
+  /// No description provided for @today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get today;
+
+  /// No description provided for @tomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get tomorrow;
+
+  /// No description provided for @noRemindersScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'No reminders scheduled yet'**
+  String get noRemindersScheduled;
 }
 
 class _AppLocalizationsDelegate

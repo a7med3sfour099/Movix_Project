@@ -85,13 +85,11 @@ class CalendarCubit extends Cubit<CalendarState> {
         }
       }
       if (notificationSyncFailed && _isCurrentUser(user.uid, generation)) {
-        _setError(
-          'Reminders loaded, but some notifications could not be scheduled.',
-        );
+        _setError(CalendarErrorMessage.remindersLoadedWithNotificationErrors);
       }
     } catch (_) {
       if (_isCurrentUser(user.uid, generation)) {
-        _setError('Failed to load reminders. Please try again.');
+        _setError(CalendarErrorMessage.failedToLoadReminders);
       }
     }
   }
@@ -137,14 +135,12 @@ class CalendarCubit extends Cubit<CalendarState> {
           await _scheduleReminder(changedReminder);
 
           if (!permissionGranted) {
-            _setError(
-              'Reminder saved, but notification permission was not granted.',
-            );
+            _setError(CalendarErrorMessage.notificationPermissionNotGranted);
           }
         }
       }
     } catch (_) {
-      _setError('Reminder saved, but its notification could not be updated.');
+      _setError(CalendarErrorMessage.notificationUpdateFailed);
     }
   }
 
@@ -165,7 +161,7 @@ class CalendarCubit extends Cubit<CalendarState> {
     final userId = _auth.currentUser?.uid;
 
     if (userId == null) {
-      _setError('Please sign in to manage reminders.');
+      _setError(CalendarErrorMessage.signInRequired);
       return Future.value(false);
     }
 
@@ -180,7 +176,7 @@ class CalendarCubit extends Cubit<CalendarState> {
         await action(userId);
         return true;
       } catch (_) {
-        _setError('Failed to save reminder. Please try again.');
+        _setError(CalendarErrorMessage.failedToSaveReminder);
         return false;
       }
     });
@@ -189,7 +185,7 @@ class CalendarCubit extends Cubit<CalendarState> {
     return result;
   }
 
-  void _setError(String message) {
+  void _setError(CalendarErrorMessage message) {
     if (!isClosed) {
       emit(state.copyWith(error: message));
     }

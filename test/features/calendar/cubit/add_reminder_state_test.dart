@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:movixapp/core/network/app_exceptions.dart';
 import 'package:movixapp/features/calendar/cubit/add_reminder_state.dart';
 import 'package:movixapp/features/search/data/search_filters.dart';
 
@@ -22,7 +23,7 @@ void main() {
         searchQuery: 'Batman',
         selectedDate: null,
         selectedTime: TimeOfDay(hour: 20, minute: 30),
-        error: 'Previous error',
+        error: NetworkException(),
       );
 
       final updated = state.copyWith(

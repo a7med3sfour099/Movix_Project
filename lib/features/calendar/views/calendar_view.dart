@@ -6,12 +6,14 @@ import 'package:movixapp/Widgets/custom_elevated_button.dart';
 import 'package:movixapp/Widgets/custom_text.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/features/auth/widgets/custom_auth_appbar.dart';
+import 'package:movixapp/features/auth/widgets/custom_snackbar.dart';
 import 'package:movixapp/features/calendar/cubit/calendar_cubit.dart';
 import 'package:movixapp/features/calendar/cubit/calendar_state.dart';
 import 'package:movixapp/features/calendar/data/calendar_helpers.dart';
 import 'package:movixapp/features/calendar/views/add_reminder_view.dart';
 import 'package:movixapp/features/calendar/widgets/calendar_month_card.dart';
 import 'package:movixapp/features/calendar/widgets/reminder_list_section.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 class CalendarView extends StatelessWidget {
   const CalendarView({super.key, this.cubit});
@@ -20,6 +22,7 @@ class CalendarView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final child = Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -27,9 +30,22 @@ class CalendarView extends StatelessWidget {
           listenWhen: (previous, current) =>
               current.error != null && current.error != previous.error,
           listener: (context, state) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text(state.error!)));
+            if (state.error == null) return;
+
+            final message = switch (state.error!) {
+              CalendarErrorMessage.remindersLoadedWithNotificationErrors =>
+                l10n.remindersLoadedWithNotificationErrors,
+              CalendarErrorMessage.failedToLoadReminders =>
+                l10n.failedToLoadReminders,
+              CalendarErrorMessage.notificationPermissionNotGranted =>
+                l10n.notificationPermissionNotGranted,
+              CalendarErrorMessage.notificationUpdateFailed =>
+                l10n.notificationUpdateFailed,
+              CalendarErrorMessage.signInRequired => l10n.signInRequired,
+              CalendarErrorMessage.failedToSaveReminder =>
+                l10n.failedToSaveReminder,
+            };
+            showCustomSnackBar(context, message: message, isError: true);
             context.read<CalendarCubit>().clearError();
           },
           builder: (context, state) {
@@ -43,7 +59,7 @@ class CalendarView extends StatelessWidget {
             return Column(
               children: [
                 // App Bar
-                CustomAppbar(title: 'Calender', back: true),
+                CustomAppbar(title: l10n.calendar, back: true),
                 const Gap(16),
                 // Body content
                 Expanded(
@@ -63,8 +79,8 @@ class CalendarView extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const CustomText(
-                            text: 'SCHEDULED QUEUE',
+                          CustomText(
+                            text: l10n.scheduledQueue,
                             size: 12,
                             weight: FontWeight.bold,
                             color: AppColors.subtleText,
@@ -93,8 +109,9 @@ class CalendarView extends StatelessWidget {
                                 ),
                                 const Gap(6),
                                 CustomText(
-                                  text:
-                                      '${state.reminders.length} Reminders Scheduled',
+                                  text: l10n.remindersScheduled(
+                                    state.reminders.length,
+                                  ),
                                   size: 11,
                                   weight: FontWeight.w600,
                                   color: AppColors.primary,
@@ -117,7 +134,7 @@ class CalendarView extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                   child: CustomElevatedbutton(
-                    text: 'Add Reminder',
+                    text: l10n.addReminder,
                     backgroundColor: AppColors.primary,
                     isLoading: false,
                     onPressed: () {
@@ -128,7 +145,7 @@ class CalendarView extends StatelessWidget {
                         builder: (_) => AddReminderView(calendarCubit: cubit),
                       );
                     },
-                    child: const Row(
+                    child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(
@@ -138,7 +155,7 @@ class CalendarView extends StatelessWidget {
                         ),
                         Gap(8),
                         CustomText(
-                          text: 'Add Reminder',
+                          text: l10n.addReminder,
                           size: 16,
                           weight: FontWeight.bold,
                           color: AppColors.darkSurface,

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:movixapp/core/network/result.dart';
 import 'package:movixapp/features/calendar/cubit/add_reminder_cubit.dart';
+import 'package:movixapp/features/calendar/cubit/add_reminder_state.dart';
 import 'package:movixapp/features/calendar/cubit/calendar_cubit.dart';
 import 'package:movixapp/features/calendar/data/reminder_item.dart';
 import 'package:movixapp/features/search/data/search_api.dart';
@@ -154,15 +155,24 @@ void main() {
       final cubit = AddReminderCubit(searchApi: searchApi);
 
       expect(await cubit.saveReminder(calendar), isFalse);
-      expect(cubit.state.error, 'Please select a movie/show or enter a title');
+      expect(
+        cubit.state.validationMessage,
+        AddReminderValidationMessage.mediaOrTitleRequired,
+      );
 
       cubit.updateTitle('Custom Reminder');
       expect(await cubit.saveReminder(calendar), isFalse);
-      expect(cubit.state.error, 'Please select a date');
+      expect(
+        cubit.state.validationMessage,
+        AddReminderValidationMessage.dateRequired,
+      );
 
       cubit.selectDate(DateTime(2026, 9, 2));
       expect(await cubit.saveReminder(calendar), isFalse);
-      expect(cubit.state.error, 'Please select a time');
+      expect(
+        cubit.state.validationMessage,
+        AddReminderValidationMessage.timeRequired,
+      );
 
       await cubit.close();
     });
