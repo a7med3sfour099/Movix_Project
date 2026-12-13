@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:movixapp/core/utils/auth_validators.dart';
 import 'package:movixapp/features/auth/cubit/forget_password_state.dart';

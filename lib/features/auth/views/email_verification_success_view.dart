@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/l10n/app_localizations.dart';
@@ -86,9 +85,7 @@ class EmailVerificationSuccessView extends StatelessWidget {
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: primaryColor,
-                      foregroundColor: isDark
-                          ? AppColors.root
-                          : Colors.white,
+                      foregroundColor: isDark ? AppColors.root : Colors.white,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16),

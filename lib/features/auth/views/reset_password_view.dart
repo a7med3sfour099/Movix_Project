@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:movixapp/core/services/app_navigation_service.dart';
@@ -39,126 +38,129 @@ class _ResetPasswordBody extends StatelessWidget {
 
     final theme = Theme.of(context);
 
-    return Scaffold(
-      resizeToAvoidBottomInset: true,
-      backgroundColor: theme.scaffoldBackgroundColor,
-      appBar: CustomAppbar(
-        title: l10n.resetPassword,
-        back: true,
-        onPressed: () {
-          Navigator.pushNamedAndRemoveUntil(
-            context,
-            '/login',
-            (route) => false,
-          );
-        },
-      ),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(15),
-          child: SingleChildScrollView(
-            child: Form(
-              key: cubit.formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  /// New Password field
-                  CustomTextfield(
-                    hint: 'Enter your new password',
-                    isPass: true,
-                    controller: cubit.newPasswordController,
-                    icon: Icons.lock_outlined,
-                    textFieldName: l10n.newPassword,
-                    validator: (value) =>
-                        AuthValidators.validateStrongPassword(value, l10n),
-                    onChanged: (_) => cubit.onPasswordChanged(),
-                  ),
-                  const Gap(15),
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onTap: () => FocusScope.of(context).unfocus(),
+      child: Scaffold(
+        resizeToAvoidBottomInset: true,
+        backgroundColor: theme.scaffoldBackgroundColor,
+        appBar: CustomAppbar(
+          title: l10n.resetPassword,
+          back: true,
+          onPressed: () {
+            Navigator.pushNamedAndRemoveUntil(
+              context,
+              '/login',
+              (route) => false,
+            );
+          },
+        ),
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(15),
+            child: SingleChildScrollView(
+              child: Form(
+                key: cubit.formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    /// New Password field
+                    CustomTextfield(
+                      hint: 'Enter your new password',
+                      isPass: true,
+                      controller: cubit.newPasswordController,
+                      icon: Icons.lock_outlined,
+                      textFieldName: l10n.newPassword,
+                      validator: (value) =>
+                          AuthValidators.validateStrongPassword(value, l10n),
+                      onChanged: (_) => cubit.onPasswordChanged(),
+                    ),
+                    const Gap(15),
 
-                  /// Password Requirements
-                  BlocBuilder<ResetPasswordCubit, ForgetPasswordState>(
-                    builder: (context, state) {
-                      return PasswordChecklist(
-                        password: cubit.newPasswordController.text,
-                      );
-                    },
-                  ),
-                  const Gap(15),
-
-                  /// Confirm Password field
-                  CustomTextfield(
-                    hint: "Password Confirmation",
-                    isPass: true,
-                    controller: cubit.confirmPasswordController,
-                    icon: Icons.lock_outlined,
-                    textFieldName: l10n.confirmPassword,
-                    onChanged: (_) => cubit.onPasswordChanged(),
-                    validator: (value) =>
-                        AuthValidators.validateConfirmPassword(
-                          value,
-                          cubit.newPasswordController.text,
-                          l10n,
-                        ),
-                  ),
-
-                  BlocBuilder<ResetPasswordCubit, ForgetPasswordState>(
-                    builder: (context, state) {
-                      return PasswordRequirement(
-                        text: l10n.passwordMustMatch,
-                        isChecked:
-                            cubit.confirmPasswordController.text.isNotEmpty &&
-                            cubit.newPasswordController.text ==
-                                cubit.confirmPasswordController.text,
-                      );
-                    },
-                  ),
-                  const Gap(20),
-
-                  /// Reset button
-                  BlocConsumer<ResetPasswordCubit, ForgetPasswordState>(
-                    listener: (context, state) async {
-                      if (state is ResetPasswordSuccess) {
-                        await AppNavigationService.instance
-                            .clearPasswordResetLink();
-                        if (!context.mounted) return;
-                        showCustomSnackBar(
-                          context,
-                          message: l10n.passwordResetSuccessfully,
+                    /// Password Requirements
+                    BlocBuilder<ResetPasswordCubit, ForgetPasswordState>(
+                      builder: (context, state) {
+                        return PasswordChecklist(
+                          password: cubit.newPasswordController.text,
                         );
-                        Navigator.pushNamedAndRemoveUntil(
-                          context,
-                          "/login",
-                          (route) => false,
-                        );
-                        AppNavigationService.instance.clearPasswordResetLink();
-                        cubit.clearControllers();
-                      } else if (state is ResetPasswordFailure) {
-                        showCustomSnackBar(
-                          context,
-                          message: AuthErrorLocalizer.getMessage(
-                            context,
-                            state.message,
+                      },
+                    ),
+                    const Gap(15),
+
+                    /// Confirm Password field
+                    CustomTextfield(
+                      hint: "Password Confirmation",
+                      isPass: true,
+                      controller: cubit.confirmPasswordController,
+                      icon: Icons.lock_outlined,
+                      textFieldName: l10n.confirmPassword,
+                      onChanged: (_) => cubit.onPasswordChanged(),
+                      validator: (value) =>
+                          AuthValidators.validateConfirmPassword(
+                            value,
+                            cubit.newPasswordController.text,
+                            l10n,
                           ),
-                          isError: true,
+                    ),
+
+                    BlocBuilder<ResetPasswordCubit, ForgetPasswordState>(
+                      builder: (context, state) {
+                        return PasswordRequirement(
+                          text: l10n.passwordMustMatch,
+                          isChecked:
+                              cubit.confirmPasswordController.text.isNotEmpty &&
+                              cubit.newPasswordController.text ==
+                                  cubit.confirmPasswordController.text,
                         );
-                      }
-                    },
-                    builder: (context, state) {
-                      return CustomElevatedbutton(
-                        isLoading: state is ResetPasswordLoading,
-                        text: l10n.resetPassword,
-                        size: isArabic ? 18 : 16,
-                        onPressed: () {
-                          if (cubit.formKey.currentState!.validate()) {
-                            cubit.resetPassword(
-                              newPassword: cubit.newPasswordController.text,
-                            );
-                          }
-                        },
-                      );
-                    },
-                  ),
-                ],
+                      },
+                    ),
+                    const Gap(20),
+
+                    /// Reset button
+                    BlocConsumer<ResetPasswordCubit, ForgetPasswordState>(
+                      listener: (context, state) async {
+                        if (state is ResetPasswordSuccess) {
+                          await AppNavigationService.instance
+                              .clearPasswordResetLink();
+                          if (!context.mounted) return;
+                          showCustomSnackBar(
+                            context,
+                            message: l10n.passwordResetSuccessfully,
+                          );
+                          Navigator.pushNamedAndRemoveUntil(
+                            context,
+                            "/login",
+                            (route) => false,
+                          );
+                          cubit.clearControllers();
+                        } else if (state is ResetPasswordFailure) {
+                          showCustomSnackBar(
+                            context,
+                            message: AuthErrorLocalizer.getMessage(
+                              context,
+                              state.message,
+                            ),
+                            isError: true,
+                          );
+                        }
+                      },
+                      builder: (context, state) {
+                        return CustomElevatedbutton(
+                          isLoading: state is ResetPasswordLoading,
+                          text: l10n.resetPassword,
+                          size: isArabic ? 18 : 16,
+                          onPressed: () {
+                            if (cubit.formKey.currentState!.validate()) {
+                              cubit.resetPassword(
+                                newPassword: cubit.newPasswordController.text,
+                              );
+                            }
+                          },
+                        );
+                      },
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

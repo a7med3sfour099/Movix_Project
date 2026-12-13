@@ -12,9 +12,6 @@ class AuthCubit extends Cubit<AuthState> {
 
   final AuthService _authService;
 
-  final signupFormKey = GlobalKey<FormState>();
-  final loginFormKey = GlobalKey<FormState>();
-
   final nameController = TextEditingController();
   final signupEmailController = TextEditingController();
   final loginEmailController = TextEditingController();

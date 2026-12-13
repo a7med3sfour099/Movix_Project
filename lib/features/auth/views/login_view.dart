@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:movixapp/Widgets/custom_elevated_button.dart';
@@ -6,6 +5,7 @@ import 'package:movixapp/Widgets/custom_outlined_button.dart';
 import 'package:movixapp/Widgets/custom_text.dart';
 import 'package:movixapp/Widgets/custom_text_field.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
+import 'package:movixapp/core/routes/auth_keys.dart';
 import 'package:movixapp/core/services/app_navigation_service.dart';
 import 'package:movixapp/core/utils/auth_validators.dart';
 import 'package:movixapp/features/auth/widgets/auth_error_localizer.dart';
@@ -43,7 +43,7 @@ class LoginView extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.all(8.0),
               child: Form(
-                key: cubit.loginFormKey,
+                key: AuthKeys.loginFormKey,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -104,8 +104,8 @@ class LoginView extends StatelessWidget {
                     BlocConsumer<AuthCubit, AuthState>(
                       listener: (context, state) {
                         if (state is AuthLoginSuccess ||
-    state is AuthSocialLoginSuccess ||
-    state is AuthGuest) {
+                            state is AuthSocialLoginSuccess ||
+                            state is AuthGuest) {
                           showCustomSnackBar(
                             context,
                             message: l10n.loginSuccessful,
@@ -164,7 +164,7 @@ class LoginView extends StatelessWidget {
                               onPressed: isAnyLoading
                                   ? null
                                   : () {
-                                      if (cubit.loginFormKey.currentState!
+                                      if (AuthKeys.loginFormKey.currentState!
                                           .validate()) {
                                         context.read<AuthCubit>().login(
                                           email: cubit.loginEmailController.text

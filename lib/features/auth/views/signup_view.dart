@@ -1,6 +1,6 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:movixapp/core/routes/auth_keys.dart';
 import 'package:movixapp/core/utils/auth_validators.dart';
 import 'package:movixapp/features/auth/widgets/auth_error_localizer.dart';
 import 'package:movixapp/features/auth/widgets/custom_auth_appbar.dart';
@@ -45,7 +45,7 @@ class SignupView extends StatelessWidget {
                 ),
                 child: SingleChildScrollView(
                   child: Form(
-                    key: cubit.signupFormKey,
+                    key: AuthKeys.signupFormKey,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -175,7 +175,7 @@ class SignupView extends StatelessWidget {
                               text: l10n.createAccount,
                               isLoading: state is AuthLoading,
                               onPressed: () {
-                                if (cubit.signupFormKey.currentState!
+                                if (AuthKeys.signupFormKey.currentState!
                                     .validate()) {
                                   context.read<AuthCubit>().signUp(
                                     userName: cubit.nameController.text,
@@ -196,9 +196,7 @@ class SignupView extends StatelessWidget {
                             crossAxisAlignment: WrapCrossAlignment.center,
                             spacing: 4,
                             children: [
-                              CustomText(
-                                text: l10n.alreadyHaveAccount,
-                              ),
+                              CustomText(text: l10n.alreadyHaveAccount),
                               CustomTextButton(
                                 text: l10n.login,
                                 color: primaryColor,
