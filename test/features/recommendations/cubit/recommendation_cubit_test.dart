@@ -99,7 +99,7 @@ void main() {
 
       expect(cubit.state.loading, false);
       expect(cubit.state.recommendations, isEmpty);
-      expect(cubit.state.error, NetworkException().userMessage);
+      expect(cubit.state.error, isA<NetworkException>());
     });
 
     test(
@@ -122,7 +122,11 @@ void main() {
         );
 
         expect(cubit.state.loading, false);
-        expect(cubit.state.error, 'Something went wrong. Please try again.');
+
+        final error = cubit.state.error;
+
+        expect(error, isA<UnknownException>());
+        expect((error as UnknownException).cause, isA<Exception>());
       },
     );
 

@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:movixapp/core/network/app_exceptions.dart';
 import 'package:movixapp/features/home/data/media_item.dart';
 import 'package:movixapp/features/recommendations/data/recommendation_repository.dart';
 import 'package:movixapp/features/recommendations/cubit/recommendation_state.dart';
@@ -49,7 +50,7 @@ class RecommendationCubit extends Cubit<RecommendationState> {
           );
         },
         failure: (exception) {
-          emit(state.copyWith(loading: false, error: exception.userMessage));
+          emit(state.copyWith(loading: false, error: exception));
         },
       );
     } catch (e) {
@@ -58,7 +59,7 @@ class RecommendationCubit extends Cubit<RecommendationState> {
       emit(
         state.copyWith(
           loading: false,
-          error: 'Something went wrong. Please try again.',
+          error: UnknownException(debugMessage: e.toString(), cause: e),
         ),
       );
     }

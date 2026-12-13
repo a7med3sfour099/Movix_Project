@@ -1,9 +1,10 @@
+import 'package:movixapp/core/network/app_exceptions.dart';
 import 'package:movixapp/features/home/data/media_item.dart';
 
 class RecommendationState {
   final List<MediaItem> recommendations;
   final bool loading;
-  final String? error;
+  final AppException? error;
 
   const RecommendationState({
     this.recommendations = const [],
@@ -14,7 +15,7 @@ class RecommendationState {
   RecommendationState copyWith({
     List<MediaItem>? recommendations,
     bool? loading,
-    String? error,
+    AppException? error,
     bool clearError = false,
   }) {
     return RecommendationState(

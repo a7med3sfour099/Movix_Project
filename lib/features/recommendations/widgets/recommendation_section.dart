@@ -3,11 +3,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:movixapp/Widgets/custom_text.dart';
 import 'package:movixapp/Widgets/custom_text_button.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
+import 'package:movixapp/core/network/app_exception_localizer.dart';
 import 'package:movixapp/features/home/widgets/media_card.dart';
 import 'package:movixapp/features/home/widgets/section_skeleton.dart';
 import 'package:movixapp/features/recommendations/cubit/recommendation_cubit.dart';
 import 'package:movixapp/features/recommendations/cubit/recommendation_state.dart';
 import 'package:movixapp/features/recommendations/views/recommendations_view.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 class RecommendationSection extends StatelessWidget {
   const RecommendationSection({super.key});
@@ -28,6 +30,7 @@ class RecommendationSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return BlocBuilder<RecommendationCubit, RecommendationState>(
       builder: (context, state) {
         if (state.loading) {
@@ -42,7 +45,7 @@ class RecommendationSection extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    state.error!,
+                    AppExceptionLocalizer.getMessage(l10n, state.error!),
                     style: const TextStyle(color: Colors.white),
                     textAlign: TextAlign.center,
                   ),
@@ -50,7 +53,7 @@ class RecommendationSection extends StatelessWidget {
                     onPressed: () {
                       context.read<RecommendationCubit>().retry();
                     },
-                    child: const Text('Try again'),
+                    child: Text(l10n.tryAgain),
                   ),
                 ],
               ),
@@ -69,14 +72,14 @@ class RecommendationSection extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 CustomText(
-                  text: 'Recommended For You',
+                  text: l10n.recommendedForYou,
                   color: AppColors.secondary,
                   size: 18,
                   weight: FontWeight.w800,
                 ),
                 CustomTextButton(
                   onPressed: () => _openRecommendations(context),
-                  text: 'See More',
+                  text: l10n.seeMore,
                   color: AppColors.primary,
                   size: 12,
                   weight: FontWeight.bold,

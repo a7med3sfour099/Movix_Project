@@ -5,12 +5,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import 'package:movixapp/core/network/app_exceptions.dart';
 import 'package:movixapp/features/home/data/media_item.dart';
 import 'package:movixapp/features/recommendations/cubit/recommendation_cubit.dart';
 import 'package:movixapp/features/recommendations/cubit/recommendation_state.dart';
 import 'package:movixapp/features/recommendations/views/recommendations_view.dart';
 import 'package:movixapp/features/recommendations/widgets/recommendation_grid_skeleton.dart';
 import 'package:movixapp/features/recommendations/widgets/recommendation_section.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 class MockRecommendationCubit extends Mock implements RecommendationCubit {}
 
@@ -30,18 +32,23 @@ void main() {
 
   final recommendations = [testMovie];
 
+  final testException = NetworkException(debugMessage: 'Test network error');
+
   setUp(() {
     cubit = MockRecommendationCubit();
     stateController = StreamController<RecommendationState>.broadcast();
 
     when(() => cubit.stream).thenAnswer((_) => stateController.stream);
-
     when(() => cubit.retry()).thenAnswer((_) async {});
   });
 
   tearDown(() async {
     await stateController.close();
   });
+
+  Future<AppLocalizations> getL10n() {
+    return AppLocalizations.delegate.load(const Locale('en'));
+  }
 
   Future<void> pumpSection(
     WidgetTester tester,
@@ -51,6 +58,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: BlocProvider<RecommendationCubit>.value(
             value: cubit,
@@ -69,6 +79,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: BlocProvider<RecommendationCubit>.value(
           value: cubit,
           child: const Recommendationsview(),
@@ -81,8 +94,8 @@ void main() {
     testWidgets('shows SectionSkeleton while loading', (tester) async {
       await pumpSection(tester, const RecommendationState(loading: true));
 
-      expect(find.text('Recommended For You'), findsNothing);
       expect(find.byType(RecommendationSection), findsOneWidget);
+      expect(find.text('Recommended For You'), findsNothing);
       expect(find.text('See More'), findsNothing);
     });
 
@@ -94,25 +107,22 @@ void main() {
     });
 
     testWidgets('shows error message and retry button', (tester) async {
-      await pumpSection(
-        tester,
-        const RecommendationState(error: 'Failed to load recommendations'),
-      );
+      await pumpSection(tester, RecommendationState(error: testException));
 
-      expect(find.text('Failed to load recommendations'), findsOneWidget);
+      final l10n = await getL10n();
 
-      expect(find.text('Try again'), findsOneWidget);
+      expect(find.text(l10n.networkError), findsOneWidget);
+      expect(find.text(l10n.tryAgain), findsOneWidget);
     });
 
     testWidgets('calls cubit.retry when retry button is tapped', (
       tester,
     ) async {
-      await pumpSection(
-        tester,
-        const RecommendationState(error: 'Something went wrong'),
-      );
+      await pumpSection(tester, RecommendationState(error: testException));
 
-      await tester.tap(find.text('Try again'));
+      final l10n = await getL10n();
+
+      await tester.tap(find.text(l10n.tryAgain));
       await tester.pump();
 
       verify(() => cubit.retry()).called(1);
@@ -126,8 +136,10 @@ void main() {
         RecommendationState(recommendations: recommendations),
       );
 
-      expect(find.text('Recommended For You'), findsOneWidget);
-      expect(find.text('See More'), findsOneWidget);
+      final l10n = await getL10n();
+
+      expect(find.text(l10n.recommendedForYou), findsOneWidget);
+      expect(find.text(l10n.seeMore), findsOneWidget);
       expect(find.text('Fight Club'), findsOneWidget);
     });
 
@@ -139,10 +151,13 @@ void main() {
         RecommendationState(recommendations: recommendations),
       );
 
-      await tester.tap(find.text('See More'));
+      final l10n = await getL10n();
+
+      await tester.tap(find.text(l10n.seeMore));
       await tester.pumpAndSettle();
 
-      expect(find.text('Recommendations'), findsOneWidget);
+      final viewL10n = await getL10n();
+      expect(find.text(viewL10n.recommendations), findsOneWidget);
     });
   });
 
@@ -161,18 +176,21 @@ void main() {
     ) async {
       await pumpRecommendationsView(tester, const RecommendationState());
 
-      expect(find.text('No recommendations available yet.'), findsOneWidget);
+      final l10n = await getL10n();
+
+      expect(find.text(l10n.noRecommendationsAvailableYet), findsOneWidget);
     });
 
     testWidgets('shows error message and retry button', (tester) async {
       await pumpRecommendationsView(
         tester,
-        const RecommendationState(error: 'Failed to load recommendations'),
+        RecommendationState(error: testException),
       );
 
-      expect(find.text('Failed to load recommendations'), findsOneWidget);
+      final l10n = await getL10n();
 
-      expect(find.text('Try again'), findsOneWidget);
+      expect(find.text(l10n.networkError), findsOneWidget);
+      expect(find.text(l10n.tryAgain), findsOneWidget);
     });
 
     testWidgets('calls cubit.retry when retry button is tapped', (
@@ -180,10 +198,12 @@ void main() {
     ) async {
       await pumpRecommendationsView(
         tester,
-        const RecommendationState(error: 'Something went wrong'),
+        RecommendationState(error: testException),
       );
 
-      await tester.tap(find.text('Try again'));
+      final l10n = await getL10n();
+
+      await tester.tap(find.text(l10n.tryAgain));
       await tester.pump();
 
       verify(() => cubit.retry()).called(1);
