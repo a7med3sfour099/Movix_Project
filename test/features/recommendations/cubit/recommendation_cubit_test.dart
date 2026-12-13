@@ -55,6 +55,7 @@ void main() {
             favorites: any(named: 'favorites'),
             watchlist: any(named: 'watchlist'),
             history: any(named: 'history'),
+            cancelToken: any(named: 'cancelToken'),
           ),
         ).thenAnswer((_) async => Success<List<MediaItem>>([movie]));
 
@@ -77,6 +78,7 @@ void main() {
             favorites: [movie],
             watchlist: [],
             history: [],
+            cancelToken: any(named: 'cancelToken'),
           ),
         ).called(1);
       },
@@ -88,6 +90,7 @@ void main() {
           favorites: any(named: 'favorites'),
           watchlist: any(named: 'watchlist'),
           history: any(named: 'history'),
+          cancelToken: any(named: 'cancelToken'),
         ),
       ).thenAnswer((_) async => Failure<List<MediaItem>>(NetworkException()));
 
@@ -110,6 +113,7 @@ void main() {
             favorites: any(named: 'favorites'),
             watchlist: any(named: 'watchlist'),
             history: any(named: 'history'),
+            cancelToken: any(named: 'cancelToken'),
           ),
         ).thenAnswer((_) async {
           throw Exception('Unexpected error');
@@ -140,6 +144,7 @@ void main() {
             favorites: any(named: 'favorites'),
             watchlist: any(named: 'watchlist'),
             history: any(named: 'history'),
+            cancelToken: any(named: 'cancelToken'),
           ),
         ).thenAnswer((_) async {
           callCount++;
@@ -171,6 +176,7 @@ void main() {
             favorites: [movie],
             watchlist: [],
             history: [],
+            cancelToken: any(named: 'cancelToken'),
           ),
         ).called(2);
       },
@@ -182,6 +188,7 @@ void main() {
           favorites: any(named: 'favorites'),
           watchlist: any(named: 'watchlist'),
           history: any(named: 'history'),
+          cancelToken: any(named: 'cancelToken'),
         ),
       ).thenAnswer((_) async => Success<List<MediaItem>>([movie]));
 

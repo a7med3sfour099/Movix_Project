@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:movixapp/core/network/app_exceptions.dart';
 import 'package:movixapp/features/home/data/media_item.dart';
@@ -15,6 +16,7 @@ class RecommendationCubit extends Cubit<RecommendationState> {
   List<MediaItem> _watchlist = [];
   List<MediaItem> _history = [];
 
+  CancelToken? _cancelToken;
   int _requestGeneration = 0;
 
   Future<void> loadRecommendations({
@@ -26,6 +28,11 @@ class RecommendationCubit extends Cubit<RecommendationState> {
     _watchlist = List.of(watchlist);
     _history = List.of(history);
 
+    _cancelToken?.cancel('Superseded by a newer request');
+
+    final cancelToken = CancelToken();
+    _cancelToken = cancelToken;
+
     final generation = ++_requestGeneration;
 
     emit(state.copyWith(loading: true, clearError: true));
@@ -35,9 +42,14 @@ class RecommendationCubit extends Cubit<RecommendationState> {
         favorites: _favorites,
         watchlist: _watchlist,
         history: _history,
+        cancelToken: cancelToken,
       );
 
-      if (isClosed || generation != _requestGeneration) return;
+      if (isClosed ||
+          generation != _requestGeneration ||
+          cancelToken.isCancelled) {
+        return;
+      }
 
       result.when(
         success: (items) {
@@ -54,7 +66,11 @@ class RecommendationCubit extends Cubit<RecommendationState> {
         },
       );
     } catch (e) {
-      if (isClosed || generation != _requestGeneration) return;
+      if (isClosed ||
+          generation != _requestGeneration ||
+          cancelToken.isCancelled) {
+        return;
+      }
 
       emit(
         state.copyWith(
@@ -62,6 +78,10 @@ class RecommendationCubit extends Cubit<RecommendationState> {
           error: UnknownException(debugMessage: e.toString(), cause: e),
         ),
       );
+    } finally {
+      if (generation == _requestGeneration) {
+        _cancelToken = null;
+      }
     }
   }
 
@@ -76,6 +96,19 @@ class RecommendationCubit extends Cubit<RecommendationState> {
   void clear() {
     _requestGeneration++;
 
+    _cancelToken?.cancel('Recommendations cleared');
+    _cancelToken = null;
+
     emit(const RecommendationState());
+  }
+
+  @override
+  Future<void> close() {
+    _requestGeneration++;
+
+    _cancelToken?.cancel('RecommendationCubit closed');
+    _cancelToken = null;
+
+    return super.close();
   }
 }

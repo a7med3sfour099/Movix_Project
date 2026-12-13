@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:movixapp/core/network/app_exceptions.dart';
 import 'package:movixapp/core/network/result.dart';
 import 'package:movixapp/features/home/data/media_item.dart';
@@ -15,20 +16,18 @@ class RecommendationRepository {
     required List<MediaItem> favorites,
     required List<MediaItem> watchlist,
     required List<MediaItem> history,
+    CancelToken? cancelToken,
   }) async {
-    final seeds = <String, MediaItem>{};
-
-    for (final item in [...favorites, ...watchlist, ...history]) {
-      seeds.putIfAbsent(_mediaKey(item), () => item);
-    }
-
-    final selectedSeeds = seeds.values.take(_maxSeeds).toList();
+    final selectedSeeds = _selectSeeds(
+      favorites: favorites,
+      watchlist: watchlist,
+      history: history,
+    );
 
     if (selectedSeeds.isEmpty) {
       return const Success([]);
     }
 
-    // Exclude every item already present in the Library.
     final excludedIds = <String>{
       ...favorites.map(_mediaKey),
       ...watchlist.map(_mediaKey),
@@ -40,9 +39,13 @@ class RecommendationRepository {
     for (final item in selectedSeeds) {
       switch (item.type) {
         case 'movie':
-          requests.add(_api.getMovieRecommendations(item.id));
+          requests.add(
+            _api.getMovieRecommendations(item.id, cancelToken: cancelToken),
+          );
         case 'tv':
-          requests.add(_api.getTvRecommendations(item.id));
+          requests.add(
+            _api.getTvRecommendations(item.id, cancelToken: cancelToken),
+          );
       }
     }
 
@@ -80,6 +83,42 @@ class RecommendationRepository {
     }
 
     return Success(recommendations.values.toList());
+  }
+
+  List<MediaItem> _selectSeeds({
+    required List<MediaItem> favorites,
+    required List<MediaItem> watchlist,
+    required List<MediaItem> history,
+  }) {
+    final sources = [favorites, watchlist, history];
+    final selected = <MediaItem>[];
+    final selectedIds = <String>{};
+
+    final maxLength = sources.fold<int>(
+      0,
+      (current, source) => source.length > current ? source.length : current,
+    );
+
+    for (
+      var index = 0;
+      index < maxLength && selected.length < _maxSeeds;
+      index++
+    ) {
+      for (final source in sources) {
+        if (index >= source.length) continue;
+
+        final item = source[index];
+        final key = _mediaKey(item);
+
+        if (selectedIds.add(key)) {
+          selected.add(item);
+        }
+
+        if (selected.length == _maxSeeds) break;
+      }
+    }
+
+    return selected;
   }
 
   String _mediaKey(MediaItem item) => '${item.type}_${item.id}';
