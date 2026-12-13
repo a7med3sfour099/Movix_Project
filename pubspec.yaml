@@ -1,5 +1,5 @@
 name: movixapp
-description: "A new Flutter project."
+description: "MOVIX is a movie and TV show discovery app powered by TMDB."
 publish_to: 'none'
 
 version: 1.0.0+1
