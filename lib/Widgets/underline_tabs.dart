@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 
@@ -18,22 +19,46 @@ class UnderlineTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final borderColor = isDark
+        ? AppColors.border
+        : LightColors.border;
+
     return Container(
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: AppColors.border)),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: borderColor),
+        ),
       ),
       child: Row(
         children: List.generate(
           tabs.length,
-          (i) => Expanded(child: _tab(i)),
+          (i) => Expanded(child: _tab(context, i)),
         ),
       ),
     );
   }
 
-  Widget _tab(int index) {
+  Widget _tab(BuildContext context, int index) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final selected = index == selectedIndex;
     final count = counts == null ? null : counts![index];
+
+    final primaryColor = Theme.of(context).colorScheme.primary;
+
+    final unselectedTextColor = isDark
+        ? AppColors.mutedText
+        : LightColors.mutedText;
+
+    final countBackgroundColor = isDark
+        ? AppColors.quaternary
+        : LightColors.inputSurface;
+
+    final countTextColor = isDark
+        ? AppColors.secondary
+        : LightColors.secondary;
+
     return InkWell(
       onTap: () => onTap(index),
       child: Container(
@@ -41,51 +66,49 @@ class UnderlineTabs extends StatelessWidget {
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
-              color: selected ? AppColors.primary : Colors.transparent,
+              color: selected ? primaryColor : Colors.transparent,
               width: 2.5,
             ),
           ),
         ),
         child: Row(
-  mainAxisAlignment: MainAxisAlignment.center,
-  mainAxisSize: MainAxisSize.min,
-  children: [
-    Flexible(
-      child: Text(
-        tabs[index],
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          color: selected
-              ? AppColors.primary
-              : AppColors.mutedText,
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: Text(
+                tabs[index],
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: selected ? primaryColor : unselectedTextColor,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            if (count != null) ...[
+              const SizedBox(width: 6),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 2,
+                ),
+                decoration: BoxDecoration(
+                  color: countBackgroundColor,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  '$count',
+                  style: TextStyle(
+                    color: countTextColor,
+                    fontSize: 13,
+                  ),
+                ),
+              ),
+            ],
+          ],
         ),
-      ),
-    ),
-    if (count != null) ...[
-      const SizedBox(width: 6),
-      Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 8,
-          vertical: 2,
-        ),
-        decoration: BoxDecoration(
-          color: AppColors.quaternary,
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Text(
-          '$count',
-          style: const TextStyle(
-            color: AppColors.secondary,
-            fontSize: 13,
-          ),
-        ),
-      ),
-    ],
-  ],
-),
       ),
     );
   }

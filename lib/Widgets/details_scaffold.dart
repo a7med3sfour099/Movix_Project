@@ -1,6 +1,6 @@
+
 import 'package:flutter/material.dart';
 import 'package:movixapp/core/bottom_bar.dart';
-import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/core/network/app_exception_localizer.dart';
 import 'package:movixapp/core/network/app_exceptions.dart';
 import 'package:movixapp/features/auth/widgets/custom_auth_appbar.dart';
@@ -27,8 +27,10 @@ class DetailsScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Scaffold(
-      backgroundColor: AppColors.darkSurface,
+      backgroundColor: theme.scaffoldBackgroundColor,
       bottomNavigationBar: const BottomBar(),
       body: SafeArea(
         child: Column(
@@ -45,10 +47,14 @@ class DetailsScaffold extends StatelessWidget {
   }
 
   Widget _content(BuildContext context) {
+    final theme = Theme.of(context);
+
     if (loading) {
       return loadingBody ??
-          const Center(
-            child: CircularProgressIndicator(color: AppColors.primary),
+          Center(
+            child: CircularProgressIndicator(
+              color: theme.colorScheme.primary,
+            ),
           );
     }
 
@@ -63,10 +69,20 @@ class DetailsScaffold extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white),
+              style: TextStyle(
+                color: theme.colorScheme.onSurface,
+              ),
             ),
             if (onRetry != null)
-              TextButton(onPressed: onRetry, child: Text(l10n.tryAgain)),
+              TextButton(
+                onPressed: onRetry,
+                child: Text(
+                  l10n.tryAgain,
+                  style: TextStyle(
+                    color: theme.colorScheme.primary,
+                  ),
+                ),
+              ),
           ],
         ),
       );

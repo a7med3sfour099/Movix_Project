@@ -1,10 +1,11 @@
+
 import 'package:flutter/material.dart';
 
 class CustomText extends StatelessWidget {
   const CustomText({
     super.key,
     required this.text,
-    this.color = Colors.white,
+    this.color,
     this.size = 16,
     this.weight = FontWeight.normal,
     this.textAlign = TextAlign.center,
@@ -13,8 +14,9 @@ class CustomText extends StatelessWidget {
     this.maxLines = 1,
     this.height = 1,
   });
+
   final String text;
-  final Color color;
+  final Color? color;
   final double size;
   final FontWeight weight;
   final TextAlign textAlign;
@@ -25,13 +27,15 @@ class CustomText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textColor = color ?? Theme.of(context).colorScheme.onSurface;
+
     return Text(
       text,
       overflow: overflow,
       maxLines: maxLines,
       textAlign: textAlign,
       style: TextStyle(
-        color: color,
+        color: textColor,
         fontSize: size,
         fontWeight: weight,
         fontFamily: fontFamily,

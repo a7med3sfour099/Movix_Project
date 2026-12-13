@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/Widgets/custom_elevated_button.dart';
@@ -34,8 +35,24 @@ class AreYouSureDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final titleColor = isDark
+        ? const Color(0xFFF3FFFC)
+        : const Color(0xFF172B23);
+
+    final descriptionColor = isDark
+        ? const Color(0xFFBBCABF)
+        : const Color(0xFF52695D);
+
+    final cancelBorderColor = isDark
+        ? const Color(0xFF2D3735)
+        : const Color(0xFFD0DED6);
+
     return Dialog(
-      backgroundColor: const Color(0xFF131D1B),
+      backgroundColor: isDark
+          ? const Color(0xFF131D1B)
+          : const Color(0xFFF6F9F7),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
       ),
@@ -52,7 +69,9 @@ class AreYouSureDialog extends StatelessWidget {
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: iconBackgroundColor,
+                    color: isDark
+                        ? iconBackgroundColor
+                        : const Color(0xFFBDD5C7),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
@@ -67,7 +86,7 @@ class AreYouSureDialog extends StatelessWidget {
                     text: title,
                     size: 20,
                     weight: FontWeight.w700,
-                    color: const Color(0xFFF3FFFC),
+                    color: titleColor,
                     textAlign: TextAlign.start,
                   ),
                 ),
@@ -78,7 +97,7 @@ class AreYouSureDialog extends StatelessWidget {
               text: description,
               size: 14,
               weight: FontWeight.w400,
-              color: const Color(0xFFBBCABF),
+              color: descriptionColor,
               height: 1.4,
               maxLines: 5,
               textAlign: TextAlign.start,
@@ -107,13 +126,13 @@ class AreYouSureDialog extends StatelessWidget {
             const SizedBox(height: 12),
             CustomOutlinedButton(
               text: cancelText,
-              borderColor: const Color(0xFF2D3735),
+              borderColor: cancelBorderColor,
               onPressed: onCancel ?? () => Navigator.of(context).pop(),
               child: Center(
                 child: CustomText(
                   text: cancelText,
                   size: 16,
-                  color: const Color(0xFFF3FFFC),
+                  color: titleColor,
                   weight: FontWeight.w500,
                 ),
               ),

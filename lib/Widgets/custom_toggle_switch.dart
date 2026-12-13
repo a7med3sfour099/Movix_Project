@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 
@@ -19,6 +20,18 @@ class AppToggleSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final activeColor =
+        isDark ? AppColors.primary : LightColors.primary;
+
+    final inactiveColor = isDark
+        ? const Color(0xFF78958E).withValues(alpha: 0.4)
+        : LightColors.tertiary.withValues(alpha: 0.4);
+
+    final knobColor =
+        isDark ? const Color(0xFF061614) : Colors.white;
+
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () => onChanged(!value),
@@ -28,9 +41,7 @@ class AppToggleSwitch extends StatelessWidget {
         width: _width,
         height: _height,
         decoration: BoxDecoration(
-          color: value
-              ? AppColors.primary
-              : Color(0xFF78958E).withValues(alpha: 0.4),
+          color: value ? activeColor : inactiveColor,
           borderRadius: BorderRadius.circular(_height),
         ),
         child: AnimatedAlign(
@@ -44,8 +55,8 @@ class AppToggleSwitch extends StatelessWidget {
             child: Container(
               width: _knob,
               height: _knob,
-              decoration: const BoxDecoration(
-                color: Color(0xFF061614),
+              decoration: BoxDecoration(
+                color: knobColor,
                 shape: BoxShape.circle,
               ),
             ),

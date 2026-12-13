@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/l10n/app_localizations.dart';
@@ -8,8 +9,9 @@ class MediaPoster extends StatelessWidget {
   final double aspectRatio;
   final double radius;
   final IconData? placeholderIcon;
-  final Color accentColor;
+  final Color? accentColor;
   final List<Widget> overlays;
+
   // Small poster mode: only a corner ribbon, no dark overlay
   final bool compact;
 
@@ -20,13 +22,13 @@ class MediaPoster extends StatelessWidget {
     this.aspectRatio = 2 / 3,
     this.radius = 14,
     this.placeholderIcon,
-    this.accentColor = AppColors.primary,
+    this.accentColor,
     this.overlays = const [],
     this.compact = false,
   });
 
   static const _grayscale = ColorFilter.matrix(<double>[
-    0.2126, 0.7152, 0.0722, 0, 0, //
+    0.2126, 0.7152, 0.0722, 0, 0,
     0.2126, 0.7152, 0.0722, 0, 0,
     0.2126, 0.7152, 0.0722, 0, 0,
     0, 0, 0, 1, 0,
@@ -42,12 +44,19 @@ class MediaPoster extends StatelessWidget {
   static String bannerFor(BuildContext context, String? date) {
     final l10n = AppLocalizations.of(context)!;
 
-    return (date == null || date.isEmpty) ? l10n.stayTuned : l10n.comingSoon;
+    return (date == null || date.isEmpty)
+        ? l10n.stayTuned
+        : l10n.comingSoon;
   }
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     final banner = bannerText;
+    final effectiveAccentColor =
+        accentColor ?? theme.colorScheme.primary;
+
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius),
       child: AspectRatio(
@@ -56,20 +65,29 @@ class MediaPoster extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             if (banner == null)
-              _image()
+              _image(context)
             else ...[
               compact
-                  ? _image()
-                  : ColorFiltered(colorFilter: _grayscale, child: _image()),
+                  ? _image(context)
+                  : ColorFiltered(
+                      colorFilter: _grayscale,
+                      child: _image(context),
+                    ),
               if (compact)
                 Align(
                   alignment: Alignment.topLeft,
-                  child: _CornerRibbon(text: banner, color: accentColor),
+                  child: _CornerRibbon(
+                    text: banner,
+                    color: effectiveAccentColor,
+                  ),
                 )
               else ...[
                 const ColoredBox(color: Color(0x99000000)),
                 Center(
-                  child: _Banner(text: banner, color: accentColor),
+                  child: _Banner(
+                    text: banner,
+                    color: effectiveAccentColor,
+                  ),
                 ),
               ],
             ],
@@ -80,21 +98,28 @@ class MediaPoster extends StatelessWidget {
     );
   }
 
-  Widget _image() {
+  Widget _image(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     final placeholder = ColoredBox(
-      color: AppColors.quaternary,
+      color: isDark ? AppColors.quaternary : LightColors.inputSurface,
       child: placeholderIcon == null
           ? null
           : Center(
               child: Icon(
                 placeholderIcon,
-                color: AppColors.subtleBorder,
+                color: isDark
+                    ? AppColors.subtleBorder
+                    : LightColors.tertiary,
                 size: 48,
               ),
             ),
     );
+
     final link = url;
+
     if (link == null) return placeholder;
+
     return Image.network(
       link,
       fit: BoxFit.cover,
@@ -106,7 +131,11 @@ class MediaPoster extends StatelessWidget {
 class _Banner extends StatelessWidget {
   final String text;
   final Color color;
-  const _Banner({required this.text, required this.color});
+
+  const _Banner({
+    required this.text,
+    required this.color,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -137,16 +166,21 @@ class _Banner extends StatelessWidget {
 class _CornerRibbon extends StatelessWidget {
   final String text;
   final Color color;
-  const _CornerRibbon({required this.text, required this.color});
+
+  const _CornerRibbon({
+    required this.text,
+    required this.color,
+  });
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, c) {
-        final leg = c.maxWidth * 0.75; // size of the corner it covers
+        final leg = c.maxWidth * 0.75;
         final center = leg * 0.36;
         final bandW = leg * 1.6;
         final bandH = leg * 0.24;
+
         return SizedBox(
           width: leg,
           height: leg,
@@ -157,16 +191,21 @@ class _CornerRibbon extends StatelessWidget {
                   left: center - bandW / 2,
                   top: center - bandH / 2,
                   child: Transform.rotate(
-                    angle: -0.785398, // -45 degrees
+                    angle: -0.785398,
                     child: Container(
                       width: bandW,
                       height: bandH,
                       alignment: Alignment.center,
-                      padding: EdgeInsets.symmetric(horizontal: leg * 0.4),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: leg * 0.4,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xCC0B1512),
                         border: Border.symmetric(
-                          horizontal: BorderSide(color: color, width: 1.5),
+                          horizontal: BorderSide(
+                            color: color,
+                            width: 1.5,
+                          ),
                         ),
                       ),
                       child: FittedBox(

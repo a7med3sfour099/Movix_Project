@@ -1,3 +1,4 @@
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -33,6 +34,20 @@ class CustomTextfield extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     debugPrint('Building TextField: $textFieldName');
+
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    final textColor = theme.colorScheme.onSurface;
+    final primaryColor = theme.colorScheme.primary;
+    final inputBackground = isDark
+        ? AppColors.inputFieldBackground
+        : LightColors.inputFieldBackground;
+
+    final borderColor = isDark
+        ? AppColors.background
+        : LightColors.border;
+
     return BlocProvider(
       create: (_) => PasswordVisibilityCubit(initialValue: isPass),
       child: Column(
@@ -41,7 +56,7 @@ class CustomTextfield extends StatelessWidget {
           CustomText(
             text: textFieldName,
             size: 20,
-            color: AppColors.secondary,
+            color: textColor,
             weight: FontWeight.w500,
           ),
           const Gap(12),
@@ -55,12 +70,12 @@ class CustomTextfield extends StatelessWidget {
                     onChanged: onChanged,
                     textInputAction: textInputAction,
                     maxLines: 1,
-                    style: const TextStyle(color: AppColors.secondary),
+                    style: TextStyle(color: textColor),
                     keyboardType: isPass
                         ? TextInputType.visiblePassword
                         : keyboard,
                     controller: controller,
-                    cursorColor: AppColors.primary,
+                    cursorColor: primaryColor,
                     cursorHeight: 20,
                     validator: validator,
                     obscureText: obscureText,
@@ -71,7 +86,7 @@ class CustomTextfield extends StatelessWidget {
                               height: 48,
                               child: Icon(
                                 icon,
-                                color: AppColors.secondary,
+                                color: textColor,
                                 size: 22,
                               ),
                             )
@@ -90,54 +105,54 @@ class CustomTextfield extends StatelessWidget {
                                 obscureText
                                     ? CupertinoIcons.eye_slash_fill
                                     : CupertinoIcons.eye_fill,
-                                color: AppColors.secondary,
+                                color: textColor,
                               ),
                             )
                           : null,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(
-                          color: AppColors.primary,
+                        borderSide: BorderSide(
+                          color: primaryColor,
                           width: 1,
                         ),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(
-                          color: AppColors.background,
+                        borderSide: BorderSide(
+                          color: borderColor,
                           width: 1.5,
                         ),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(
-                          color: AppColors.primary,
+                        borderSide: BorderSide(
+                          color: primaryColor,
                           width: 2,
                         ),
                       ),
                       errorBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(
-                          color: AppColors.error,
+                        borderSide: BorderSide(
+                          color: theme.colorScheme.error,
                           width: 1.5,
                         ),
                       ),
                       focusedErrorBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(
-                          color: AppColors.error,
+                        borderSide: BorderSide(
+                          color: theme.colorScheme.error,
                           width: 2,
                         ),
                       ),
                       hintText: hint,
-                      labelStyle: const TextStyle(
-                        color: AppColors.secondary,
+                      labelStyle: TextStyle(
+                        color: textColor,
                         fontSize: 18,
                       ),
                       hintStyle: TextStyle(
-                        color: AppColors.secondary.withValues(alpha: 0.6),
+                        color: textColor.withValues(alpha: 0.6),
                       ),
-                      fillColor: AppColors.inputFieldBackground,
+                      fillColor: inputBackground,
                       filled: true,
                     ),
                   ),

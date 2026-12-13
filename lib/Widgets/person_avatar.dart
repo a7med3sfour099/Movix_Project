@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -18,11 +19,26 @@ class PersonAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const placeholder = ColoredBox(
-      color: AppColors.quaternary,
-      child: Icon(Symbols.person, color: AppColors.subtleBorder, size: 36),
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    final textColor = theme.colorScheme.onSurface;
+
+    final placeholder = ColoredBox(
+      color: isDark ? AppColors.quaternary : LightColors.inputSurface,
+      child: Center(
+        child: Icon(
+          Symbols.person,
+          color: isDark
+              ? AppColors.subtleBorder
+              : LightColors.tertiary,
+          size: 36,
+        ),
+      ),
     );
+
     final link = image;
+
     return GestureDetector(
       onTap: onTap,
       child: Column(
@@ -35,16 +51,22 @@ class PersonAvatar extends StatelessWidget {
                 padding: const EdgeInsets.all(2),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.border, width: 2),
+                  border: Border.all(
+                    color: isDark
+                        ? AppColors.border
+                        : LightColors.border,
+                    width: 2,
+                  ),
                 ),
                 child: ClipOval(
                   child: link == null
                       ? placeholder
                       : Image.network(
-                    link,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stack) => placeholder,
-                  ),
+                          link,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stack) =>
+                              placeholder,
+                        ),
                 ),
               ),
             ),
@@ -55,8 +77,8 @@ class PersonAvatar extends StatelessWidget {
             maxLines: 2,
             textAlign: TextAlign.center,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: textColor,
               fontSize: 15,
               fontWeight: FontWeight.w600,
               height: 1.2,
@@ -69,8 +91,10 @@ class PersonAvatar extends StatelessWidget {
               maxLines: 1,
               textAlign: TextAlign.center,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: AppColors.tertiary,
+              style: TextStyle(
+                color: isDark
+                    ? AppColors.tertiary
+                    : LightColors.tertiary,
                 fontSize: 12,
                 height: 1.2,
               ),

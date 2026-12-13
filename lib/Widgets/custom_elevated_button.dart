@@ -1,6 +1,6 @@
+
 import 'package:flutter/material.dart';
 import 'package:movixapp/Widgets/custom_text.dart';
-import 'package:movixapp/core/constants/app_colors.dart';
 
 class CustomElevatedbutton extends StatelessWidget {
   const CustomElevatedbutton({
@@ -19,30 +19,40 @@ class CustomElevatedbutton extends StatelessWidget {
   final Color? backgroundColor;
   final double size;
   final bool isLoading;
+
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    final buttonColor = backgroundColor ?? theme.colorScheme.primary;
+    final foregroundColor = isDark ? const Color(0xFF0C1514) : Colors.white;
+
     return ElevatedButton(
       style: ElevatedButton.styleFrom(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        backgroundColor: backgroundColor ?? AppColors.primary,
-        disabledBackgroundColor: backgroundColor ?? AppColors.primary,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+        ),
+        backgroundColor: buttonColor,
+        disabledBackgroundColor: buttonColor,
+        foregroundColor: foregroundColor,
         minimumSize: const Size(double.infinity, 50),
       ),
       onPressed: isLoading ? null : onPressed,
       child: isLoading
-          ? const SizedBox(
+          ? SizedBox(
               width: 22,
               height: 22,
               child: CircularProgressIndicator(
                 strokeWidth: 2.5,
-                color: AppColors.background,
+                color: foregroundColor,
               ),
             )
           : child ??
               CustomText(
                 text: text,
                 size: size,
-                color: AppColors.background,
+                color: foregroundColor,
                 weight: FontWeight.bold,
                 textAlign: TextAlign.center,
               ),

@@ -1,5 +1,5 @@
+
 import 'package:flutter/material.dart';
-import 'package:movixapp/core/constants/app_colors.dart';
 
 class SectionTitle extends StatelessWidget {
   final String title;
@@ -15,13 +15,15 @@ class SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(
           title,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: theme.colorScheme.onSurface,
             fontSize: 20,
             fontWeight: FontWeight.w800,
           ),
@@ -31,8 +33,8 @@ class SectionTitle extends StatelessWidget {
             onTap: onAction,
             child: Text(
               '$actionText  \u2192',
-              style: const TextStyle(
-                color: AppColors.primary,
+              style: TextStyle(
+                color: theme.colorScheme.primary,
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
               ),

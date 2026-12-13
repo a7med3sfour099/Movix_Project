@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 
@@ -18,15 +19,33 @@ class InfoChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = highlight ? AppColors.primary : AppColors.secondary;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final primaryColor = Theme.of(context).colorScheme.primary;
+
+    final color = highlight
+        ? primaryColor
+        : isDark
+            ? AppColors.secondary
+            : LightColors.secondary;
+
+    final backgroundColor = highlight
+        ? primaryColor.withValues(alpha: 0.13)
+        : isDark
+            ? AppColors.quaternary
+            : LightColors.inputSurface;
+
+    final borderColor = highlight
+        ? primaryColor
+        : isDark
+            ? AppColors.border
+            : LightColors.border;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: highlight ? const Color(0x224FE4A6) : AppColors.quaternary,
+        color: backgroundColor,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: highlight ? AppColors.primary : AppColors.border,
-        ),
+        border: Border.all(color: borderColor),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

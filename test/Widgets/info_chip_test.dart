@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movixapp/Widgets/info_chip.dart';
@@ -7,8 +8,14 @@ void main() {
   group('InfoChip', () {
     testWidgets('renders text and optional icon', (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
+        MaterialApp(
+          theme: ThemeData(
+            brightness: Brightness.dark,
+            colorScheme: const ColorScheme.dark(
+              primary: AppColors.primary,
+            ),
+          ),
+          home: const Scaffold(
             body: InfoChip(
               text: 'Action',
               icon: Icons.movie,
@@ -23,8 +30,14 @@ void main() {
 
     testWidgets('applies primary color when highlight is true', (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
+        MaterialApp(
+          theme: ThemeData(
+            brightness: Brightness.dark,
+            colorScheme: const ColorScheme.dark(
+              primary: AppColors.primary,
+            ),
+          ),
+          home: const Scaffold(
             body: InfoChip(
               text: 'HD',
               highlight: true,
@@ -39,8 +52,14 @@ void main() {
 
     testWidgets('applies secondary color when highlight is false', (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
+        MaterialApp(
+          theme: ThemeData(
+            brightness: Brightness.dark,
+            colorScheme: const ColorScheme.dark(
+              primary: AppColors.primary,
+            ),
+          ),
+          home: const Scaffold(
             body: InfoChip(
               text: 'HD',
               highlight: false,
