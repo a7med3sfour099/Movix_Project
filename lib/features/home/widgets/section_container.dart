@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:movixapp/Widgets/custom_text.dart';
@@ -29,6 +30,13 @@ class SectionContainer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final textColor = isDark
+        ? AppColors.secondary
+        : LightColors.secondary;
+
     return BlocProvider(
       create: (_) => SectionCubit(fetch)..loadItems(),
       child: BlocListener<LocaleCubit, Locale>(
@@ -52,7 +60,7 @@ class SectionContainer extends StatelessWidget {
                         ? messageBox(
                             Text(
                               l10n.nothingHereYet,
-                              style: TextStyle(color: Colors.white),
+                              style: TextStyle(color: textColor),
                             ),
                           )
                         : itemsList(items),
@@ -62,7 +70,7 @@ class SectionContainer extends StatelessWidget {
                       children: [
                         Text(
                           AppExceptionLocalizer.getMessage(l10n, message),
-                          style: const TextStyle(color: Colors.white),
+                          style: TextStyle(color: textColor),
                         ),
                         TextButton(
                           onPressed: () =>
@@ -82,12 +90,20 @@ class SectionContainer extends StatelessWidget {
   }
 
   Widget titleRow(BuildContext context, AppLocalizations l10n) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final textColor = isDark
+        ? AppColors.secondary
+        : LightColors.secondary;
+
+    final primaryColor = Theme.of(context).colorScheme.primary;
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         CustomText(
           text: title,
-          color: Colors.white,
+          color: textColor,
           size: 18,
           weight: FontWeight.w800,
         ),
@@ -96,7 +112,7 @@ class SectionContainer extends StatelessWidget {
           child: Text(
             l10n.seeMore,
             style: TextStyle(
-              color: AppColors.primary,
+              color: primaryColor,
               fontSize: 13,
               fontWeight: FontWeight.w600,
             ),

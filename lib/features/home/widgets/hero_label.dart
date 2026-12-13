@@ -1,4 +1,6 @@
+
 import 'package:flutter/material.dart';
+import 'package:movixapp/core/constants/app_colors.dart';
 
 class HeroGenreLabel extends StatelessWidget {
   final String genre;
@@ -7,19 +9,29 @@ class HeroGenreLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final backgroundColor = isDark
+        ? const Color(0x990F1F1A)
+        : LightColors.secondary.withValues(alpha: 0.85);
+
+    final textColor = isDark
+        ? Colors.white
+        : LightColors.background;
+
     return Container(
       constraints: const BoxConstraints(maxWidth: 140),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: const Color(0x990F1F1A),
+        color: backgroundColor,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
         genre,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(
-          color: Colors.white,
+        style: TextStyle(
+          color: textColor,
           fontSize: 12,
           fontWeight: FontWeight.w300,
         ),

@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
@@ -7,6 +8,18 @@ class SectionSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final primaryColor = Theme.of(context).colorScheme.primary;
+
+    final skeletonColor = isDark
+        ? Colors.white
+        : LightColors.secondary;
+
+    final posterColor = isDark
+        ? AppColors.quaternary
+        : LightColors.inputSurface;
+
     return Skeletonizer(
       enabled: true,
       child: Column(
@@ -22,7 +35,7 @@ class SectionSkeleton extends StatelessWidget {
                   width: 120,
                   height: 20,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.1),
+                    color: skeletonColor.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -30,7 +43,7 @@ class SectionSkeleton extends StatelessWidget {
                   width: 60,
                   height: 16,
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.3),
+                    color: primaryColor.withValues(alpha: 0.3),
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -38,6 +51,7 @@ class SectionSkeleton extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
+
           // Horizontal List
           SizedBox(
             height: 240,
@@ -57,27 +71,29 @@ class SectionSkeleton extends StatelessWidget {
                         width: 130,
                         height: 195,
                         decoration: BoxDecoration(
-                          color: AppColors.quaternary,
+                          color: posterColor,
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
                       const SizedBox(height: 8),
+
                       // Title
                       Container(
                         width: 100,
                         height: 14,
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.1),
+                          color: skeletonColor.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(4),
                         ),
                       ),
                       const SizedBox(height: 4),
+
                       // Subtitle
                       Container(
                         width: 60,
                         height: 10,
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.05),
+                          color: skeletonColor.withValues(alpha: 0.05),
                           borderRadius: BorderRadius.circular(4),
                         ),
                       ),

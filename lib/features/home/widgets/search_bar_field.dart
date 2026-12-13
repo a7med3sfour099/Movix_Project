@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
@@ -13,7 +14,8 @@ class CustomSearchBar extends StatelessWidget {
   final TextEditingController? controller;
 
   final bool autofocus;
-// Opens the Search screen when tapped instead of allowing text input.
+
+  // Opens the Search screen when tapped instead of allowing text input.
   final bool readOnly;
   final VoidCallback? onTap;
 
@@ -30,6 +32,22 @@ class CustomSearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final primaryColor = Theme.of(context).colorScheme.primary;
+
+    final textColor = isDark
+        ? AppColors.secondary
+        : LightColors.secondary;
+
+    final hintColor = isDark
+        ? AppColors.tertiary
+        : LightColors.tertiary;
+
+    final fillColor = isDark
+        ? AppColors.quaternary
+        : LightColors.inputSurface;
+
     return TextField(
       controller: controller,
       onChanged: onChanged,
@@ -37,23 +55,37 @@ class CustomSearchBar extends StatelessWidget {
       autofocus: autofocus,
       readOnly: readOnly,
       onTap: onTap,
-      // No cursor / selection handles on the Home bar, it is only a button
+
+      // No cursor / selection handles on the Home bar, it is only a button.
       showCursor: !readOnly,
       enableInteractiveSelection: !readOnly,
       textInputAction: TextInputAction.search,
-      cursorColor: AppColors.primary,
-      style: const TextStyle(color: Colors.white, fontSize: 15),
+
+      cursorColor: primaryColor,
+
+      style: TextStyle(
+        color: textColor,
+        fontSize: 15,
+      ),
+
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: const TextStyle(color: AppColors.tertiary, fontSize: 15),
-        prefixIcon: const Icon(
+        hintStyle: TextStyle(
+          color: hintColor,
+          fontSize: 15,
+        ),
+
+        prefixIcon: Icon(
           Symbols.search,
-          color: AppColors.tertiary,
+          color: hintColor,
           weight: 200,
         ),
+
         filled: true,
-        fillColor: AppColors.quaternary,
+        fillColor: fillColor,
+
         contentPadding: const EdgeInsets.symmetric(vertical: 14),
+
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide.none,

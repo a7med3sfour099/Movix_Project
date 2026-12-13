@@ -19,30 +19,42 @@ class HomeHeader extends StatelessWidget {
     this.onCalendarTap,
   });
 
-  static const Color greenColor = AppColors.primary;
-  static const Color darkColor = AppColors.quaternary;
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final primaryColor = Theme.of(context).colorScheme.primary;
+
+    final profileBackground = isDark
+        ? AppColors.quaternary
+        : LightColors.inputSurface;
+
     return Row(
       children: [
-        Image.asset('assets/images/logo.png', width: 36, height: 36),
+        Image.asset(
+          'assets/images/logo.png',
+          width: 36,
+          height: 36,
+        ),
+
         const SizedBox(width: 8),
+
         CustomText(
           text: 'Movix'.toUpperCase(),
-          color: AppColors.primary,
+          color: primaryColor,
           size: 22,
           weight: FontWeight.w800,
         ),
+
         const Spacer(),
 
         IconButton(
           onPressed: onCalendarTap,
           tooltip: l10n.calendar,
-          icon: const Icon(
+          icon: Icon(
             Symbols.calendar_month,
-            color: AppColors.primary,
+            color: primaryColor,
             size: 24,
             weight: 200,
           ),
@@ -51,9 +63,9 @@ class HomeHeader extends StatelessWidget {
         IconButton(
           onPressed: onSettingsTap,
           tooltip: l10n.settings,
-          icon: const Icon(
+          icon: Icon(
             Symbols.settings,
-            color: AppColors.primary,
+            color: primaryColor,
             size: 26,
             weight: 200,
           ),
@@ -70,10 +82,15 @@ class HomeHeader extends StatelessWidget {
               padding: const EdgeInsets.all(2),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppColors.quaternary,
-                border: Border.all(color: AppColors.primary, width: 1),
+                color: profileBackground,
+                border: Border.all(
+                  color: primaryColor,
+                  width: 1,
+                ),
               ),
-              child: ClipOval(child: buildImage()),
+              child: ClipOval(
+                child: buildImage(primaryColor),
+              ),
             ),
           ),
         ),
@@ -81,10 +98,18 @@ class HomeHeader extends StatelessWidget {
     );
   }
 
-  Widget buildImage() {
+  Widget buildImage(Color iconColor) {
     if (imagePath == '') {
-      return const Icon(Icons.person, color: AppColors.primary, size: 22);
+      return Icon(
+        Icons.person,
+        color: iconColor,
+        size: 22,
+      );
     }
-    return Image.file(File(imagePath), fit: BoxFit.cover);
+
+    return Image.file(
+      File(imagePath),
+      fit: BoxFit.cover,
+    );
   }
 }

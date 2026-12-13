@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
@@ -7,6 +8,18 @@ class MediaGridSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final primaryColor = Theme.of(context).colorScheme.primary;
+
+    final posterColor = isDark
+        ? AppColors.quaternary
+        : LightColors.inputSurface;
+
+    final skeletonTextColor = isDark
+        ? Colors.white
+        : LightColors.secondary;
+
     return Skeletonizer(
       enabled: true,
       child: GridView.builder(
@@ -26,22 +39,24 @@ class MediaGridSkeleton extends StatelessWidget {
               Expanded(
                 child: Container(
                   decoration: BoxDecoration(
-                    color: AppColors.quaternary,
+                    color: posterColor,
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
               ),
               const SizedBox(height: 8),
+
               // Title
               Container(
                 width: double.infinity,
                 height: 14,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.1),
+                  color: skeletonTextColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(4),
                 ),
               ),
               const SizedBox(height: 4),
+
               // Rating & Year
               Row(
                 children: [
@@ -49,7 +64,7 @@ class MediaGridSkeleton extends StatelessWidget {
                     width: 40,
                     height: 10,
                     decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: 0.2),
+                      color: primaryColor.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),
@@ -58,7 +73,7 @@ class MediaGridSkeleton extends StatelessWidget {
                     width: 40,
                     height: 10,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.05),
+                      color: skeletonTextColor.withValues(alpha: 0.05),
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),

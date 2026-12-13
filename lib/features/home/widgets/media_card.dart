@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -11,7 +12,6 @@ import 'package:movixapp/l10n/app_localizations.dart';
 
 class MediaCard extends StatelessWidget {
   final MediaItem item;
-
   final bool upcoming;
   final double width;
   final VoidCallback? onTap;
@@ -34,11 +34,25 @@ class MediaCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final primaryColor = Theme.of(context).colorScheme.primary;
+
+    final titleColor = isDark
+        ? AppColors.secondary
+        : LightColors.secondary;
+
+    final mutedColor = isDark
+        ? AppColors.mutedText
+        : LightColors.mutedText;
+
     final typeName = item.type == 'tv' ? l10n.tvType : l10n.movieType;
+
     final greenLine = [
       typeName,
       if (item.year.isNotEmpty) item.year,
     ].join(' \u2022 ');
+
     // Only titles that really are not out yet get the banner.
     final banner =
         (MediaPoster.isUnreleased(item.date) || (upcoming && item.date.isEmpty))
@@ -65,11 +79,15 @@ class MediaCard extends StatelessWidget {
                   bannerText: banner,
                   overlays: [
                     if (genre.isNotEmpty)
-                      Positioned(top: 8, left: 8, child: genreLabel(genre)),
+                      Positioned(
+                        top: 8,
+                        left: 8,
+                        child: genreLabel(context, genre),
+                      ),
                     Positioned(
                       top: 8,
                       right: 8,
-                      child: ratingBadge(item.rating),
+                      child: ratingBadge(context, item.rating),
                     ),
                   ],
                 );
@@ -80,8 +98,8 @@ class MediaCard extends StatelessWidget {
               greenLine,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: AppColors.primary,
+              style: TextStyle(
+                color: primaryColor,
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
               ),
@@ -94,17 +112,17 @@ class MediaCard extends StatelessWidget {
                     item.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: titleColor,
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
-                const Icon(
+                Icon(
                   Symbols.chevron_right,
                   size: 16,
-                  color: AppColors.mutedText,
+                  color: mutedColor,
                 ),
               ],
             ),
@@ -114,20 +132,30 @@ class MediaCard extends StatelessWidget {
     );
   }
 
-  Widget genreLabel(String genre) {
+  Widget genreLabel(BuildContext context, String genre) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final backgroundColor = isDark
+        ? const Color(0x990F1F1A)
+        : LightColors.secondary.withValues(alpha: 0.85);
+
+    final textColor = isDark
+        ? Colors.white
+        : LightColors.background;
+
     return Container(
       constraints: const BoxConstraints(maxWidth: 80),
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
       decoration: BoxDecoration(
-        color: const Color(0x990F1F1A),
+        color: backgroundColor,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
         genre,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(
-          color: Colors.white,
+        style: TextStyle(
+          color: textColor,
           fontSize: 11,
           fontWeight: FontWeight.w300,
         ),
@@ -135,22 +163,35 @@ class MediaCard extends StatelessWidget {
     );
   }
 
-  Widget ratingBadge(String rating) {
+  Widget ratingBadge(BuildContext context, String rating) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final backgroundColor = isDark
+        ? const Color(0x990F1F1A)
+        : LightColors.secondary.withValues(alpha: 0.85);
+
+    final primaryColor = Theme.of(context).colorScheme.primary;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
       decoration: BoxDecoration(
-        color: const Color(0x990F1F1A),
+        color: backgroundColor,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Symbols.star, size: 12, fill: 1, color: AppColors.primary),
+          Icon(
+            Symbols.star,
+            size: 12,
+            fill: 1,
+            color: primaryColor,
+          ),
           const SizedBox(width: 3),
           Text(
             rating,
-            style: const TextStyle(
-              color: AppColors.primary,
+            style: TextStyle(
+              color: primaryColor,
               fontSize: 11,
               fontWeight: FontWeight.w700,
             ),

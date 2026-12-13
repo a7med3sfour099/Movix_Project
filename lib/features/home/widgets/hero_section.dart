@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:movixapp/core/localization/locale_cubit.dart';
@@ -59,7 +60,7 @@ class _HeroSectionBody extends StatelessWidget {
                       AppLocalizations.of(context)!,
                       message,
                     ),
-                    color: Colors.white,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                   TextButton(
                     onPressed: () => cubit.loadMovie(),
@@ -75,6 +76,9 @@ class _HeroSectionBody extends StatelessWidget {
   }
 
   Widget _messageBox(Widget message) {
-    return SizedBox(height: 260, child: Center(child: message));
+    return SizedBox(
+      height: 260,
+      child: Center(child: message),
+    );
   }
 }

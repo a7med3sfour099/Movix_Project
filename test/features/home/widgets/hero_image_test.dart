@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -5,8 +6,14 @@ import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/features/home/widgets/hero_image.dart';
 
 void main() {
-  Widget createWidget({String? url}) {
+  Widget createWidget({
+    String? url,
+    ThemeMode themeMode = ThemeMode.dark,
+  }) {
     return MaterialApp(
+      theme: ThemeData.light(),
+      darkTheme: ThemeData.dark(),
+      themeMode: themeMode,
       home: Scaffold(
         body: Center(child: HeroImage(url: url)),
       ),
@@ -14,7 +21,7 @@ void main() {
   }
 
   group('HeroImage', () {
-    testWidgets('displays fallback background when URL is null', (
+    testWidgets('displays dark fallback background when URL is null', (
       tester,
     ) async {
       await tester.pumpWidget(createWidget());
@@ -24,6 +31,23 @@ void main() {
       final fallbackFinder = find.byWidgetPredicate(
         (widget) =>
             widget is ColoredBox && widget.color == AppColors.quaternary,
+      );
+
+      expect(fallbackFinder, findsOneWidget);
+    });
+
+    testWidgets('displays light fallback background when URL is null', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        createWidget(themeMode: ThemeMode.light),
+      );
+
+      expect(find.byType(Image), findsNothing);
+
+      final fallbackFinder = find.byWidgetPredicate(
+        (widget) =>
+            widget is ColoredBox && widget.color == LightColors.inputSurface,
       );
 
       expect(fallbackFinder, findsOneWidget);
@@ -42,7 +66,7 @@ void main() {
       expect(image.errorBuilder, isNotNull);
     });
 
-    testWidgets('uses fallback background when image fails to load', (
+    testWidgets('uses dark fallback background when image fails to load', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -58,7 +82,35 @@ void main() {
       );
 
       expect(fallback, isA<ColoredBox>());
-      expect((fallback as ColoredBox).color, AppColors.quaternary);
+      expect(
+        (fallback as ColoredBox).color,
+        AppColors.quaternary,
+      );
+    });
+
+    testWidgets('uses light fallback background when image fails to load', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        createWidget(
+          url: 'https://example.com/invalid.jpg',
+          themeMode: ThemeMode.light,
+        ),
+      );
+
+      final image = tester.widget<Image>(find.byType(Image));
+
+      final fallback = image.errorBuilder!(
+        tester.element(find.byType(Image)),
+        Exception('Image loading failed'),
+        StackTrace.current,
+      );
+
+      expect(fallback, isA<ColoredBox>());
+      expect(
+        (fallback as ColoredBox).color,
+        LightColors.inputSurface,
+      );
     });
   });
 }

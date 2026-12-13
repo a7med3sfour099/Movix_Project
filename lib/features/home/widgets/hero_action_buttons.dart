@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
@@ -39,6 +40,8 @@ class _TrailerButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colorScheme = Theme.of(context).colorScheme;
+
     return ElevatedButton.icon(
       onPressed: () => Navigator.push(
         context,
@@ -49,11 +52,11 @@ class _TrailerButton extends StatelessWidget {
       icon: const Icon(Symbols.play_arrow, size: 22, fill: 1),
       label: Text(
         l10n.watchTrailer,
-        style: TextStyle(fontWeight: FontWeight.w700),
+        style: const TextStyle(fontWeight: FontWeight.w700),
       ),
       style: ElevatedButton.styleFrom(
-        backgroundColor: AppColors.primary,
-        foregroundColor: AppColors.background,
+        backgroundColor: colorScheme.primary,
+        foregroundColor: colorScheme.onPrimary,
         padding: const EdgeInsets.symmetric(vertical: 12),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
@@ -82,6 +85,19 @@ class _SaveButton extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final cubit = context.watch<LibraryCubit>();
     final saved = cubit.isInWatchlist(movie.id, 'movie');
+
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final primaryColor = Theme.of(context).colorScheme.primary;
+
+    final backgroundColor = saved
+        ? primaryColor
+        : isDark
+            ? AppColors.quaternary
+            : LightColors.inputSurface;
+
+    final iconColor = saved
+        ? Theme.of(context).colorScheme.onPrimary
+        : primaryColor;
 
     return InkWell(
       onTap: () {
@@ -124,13 +140,13 @@ class _SaveButton extends StatelessWidget {
         width: 46,
         height: 46,
         decoration: BoxDecoration(
-          color: saved ? AppColors.primary : AppColors.quaternary,
+          color: backgroundColor,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.primary, width: 1),
+          border: Border.all(color: primaryColor, width: 1),
         ),
         child: Icon(
           Symbols.bookmark,
-          color: saved ? AppColors.background : AppColors.primary,
+          color: iconColor,
           fill: saved ? 1 : 0,
           weight: 300,
         ),

@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
@@ -7,11 +8,31 @@ class HeroSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final primaryColor = Theme.of(context).colorScheme.primary;
+
+    final baseColor = isDark
+        ? AppColors.cardSurface
+        : LightColors.inputSurface;
+
+    final highlightColor = isDark
+        ? AppColors.highLight
+        : LightColors.border;
+
+    final posterColor = isDark
+        ? AppColors.quaternary
+        : LightColors.inputSurface;
+
+    final skeletonTextColor = isDark
+        ? Colors.white
+        : LightColors.secondary;
+
     return Skeletonizer(
       enabled: true,
-      effect: const ShimmerEffect(
-        baseColor: AppColors.cardSurface,
-        highlightColor: AppColors.highLight,
+      effect: ShimmerEffect(
+        baseColor: baseColor,
+        highlightColor: highlightColor,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -23,7 +44,8 @@ class HeroSkeleton extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Container(color: AppColors.quaternary),
+                  Container(color: posterColor),
+
                   // Badges
                   Positioned(
                     top: 12,
@@ -32,7 +54,7 @@ class HeroSkeleton extends StatelessWidget {
                       width: 80,
                       height: 24,
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.2),
+                        color: skeletonTextColor.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(8),
                       ),
                     ),
@@ -44,7 +66,7 @@ class HeroSkeleton extends StatelessWidget {
                       width: 50,
                       height: 24,
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.2),
+                        color: skeletonTextColor.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(8),
                       ),
                     ),
@@ -54,31 +76,35 @@ class HeroSkeleton extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
+
+          // Genre & Year
           Container(
             width: 150,
             height: 12,
             decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.3),
+              color: primaryColor.withValues(alpha: 0.3),
               borderRadius: BorderRadius.circular(4),
             ),
           ),
           const SizedBox(height: 4),
+
           // Hero Title
           Container(
             width: double.infinity,
             height: 28,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.1),
+              color: skeletonTextColor.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(6),
             ),
           ),
           const SizedBox(height: 4),
+
           // Hero Description
           Container(
             width: double.infinity,
             height: 14,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.05),
+              color: skeletonTextColor.withValues(alpha: 0.05),
               borderRadius: BorderRadius.circular(4),
             ),
           ),
@@ -87,7 +113,7 @@ class HeroSkeleton extends StatelessWidget {
             width: double.infinity,
             height: 14,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.05),
+              color: skeletonTextColor.withValues(alpha: 0.05),
               borderRadius: BorderRadius.circular(4),
             ),
           ),
@@ -96,11 +122,12 @@ class HeroSkeleton extends StatelessWidget {
             width: 200,
             height: 14,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.05),
+              color: skeletonTextColor.withValues(alpha: 0.05),
               borderRadius: BorderRadius.circular(4),
             ),
           ),
           const SizedBox(height: 14),
+
           // Buttons
           Row(
             children: [
@@ -108,7 +135,7 @@ class HeroSkeleton extends StatelessWidget {
                 child: Container(
                   height: 48,
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.3),
+                    color: primaryColor.withValues(alpha: 0.3),
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
@@ -118,10 +145,10 @@ class HeroSkeleton extends StatelessWidget {
                 width: 46,
                 height: 46,
                 decoration: BoxDecoration(
-                  color: AppColors.quaternary,
+                  color: posterColor,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: AppColors.primary.withValues(alpha: 0.3),
+                    color: primaryColor.withValues(alpha: 0.3),
                   ),
                 ),
               ),

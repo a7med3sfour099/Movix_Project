@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/features/home/widgets/media_card.dart';
@@ -14,21 +15,29 @@ class MediaCardGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final textColor = isDark
+        ? AppColors.tertiary
+        : LightColors.tertiary;
+
     if (items.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 40),
         child: Center(
           child: Text(
             emptyMessage ?? AppLocalizations.of(context)!.nothingHereYet,
-            style: const TextStyle(color: AppColors.tertiary),
+            style: TextStyle(color: textColor),
           ),
         ),
       );
     }
+
     return LayoutBuilder(
       builder: (context, constraints) {
         const spacing = 12.0;
         final cellWidth = (constraints.maxWidth - spacing) / 2;
+
         return GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),

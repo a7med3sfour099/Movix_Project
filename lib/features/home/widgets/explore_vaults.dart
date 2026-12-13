@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -16,6 +17,12 @@ class ExploreVaults extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final countColor = isDark
+        ? AppColors.tertiary
+        : LightColors.tertiary;
+
     return BlocBuilder<CountsCubit, CountsState>(
       builder: (context, state) {
         return switch (state) {
@@ -31,15 +38,15 @@ class ExploreVaults extends StatelessWidget {
               context,
               Text(
                 l10n.itemsCount(CountFormat.vault(movies)),
-                style: const TextStyle(color: AppColors.tertiary, fontSize: 12),
+                style: TextStyle(color: countColor, fontSize: 12),
               ),
               Text(
                 l10n.itemsCount(CountFormat.vault(tvShows)),
-                style: const TextStyle(color: AppColors.tertiary, fontSize: 12),
+                style: TextStyle(color: countColor, fontSize: 12),
               ),
               Text(
                 l10n.itemsCount(CountFormat.vault(actors)),
-                style: const TextStyle(color: AppColors.tertiary, fontSize: 12),
+                style: TextStyle(color: countColor, fontSize: 12),
               ),
               l10n,
             ),
@@ -47,15 +54,15 @@ class ExploreVaults extends StatelessWidget {
             context,
             Text(
               l10n.genericError,
-              style: TextStyle(color: AppColors.error, fontSize: 12),
+              style: const TextStyle(color: AppColors.error, fontSize: 12),
             ),
             Text(
               l10n.genericError,
-              style: TextStyle(color: AppColors.error, fontSize: 12),
+              style: const TextStyle(color: AppColors.error, fontSize: 12),
             ),
             Text(
               l10n.genericError,
-              style: TextStyle(color: AppColors.error, fontSize: 12),
+              style: const TextStyle(color: AppColors.error, fontSize: 12),
             ),
             l10n,
           ),
@@ -71,13 +78,19 @@ class ExploreVaults extends StatelessWidget {
     Widget actorsText,
     AppLocalizations l10n,
   ) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final titleColor = isDark
+        ? AppColors.secondary
+        : LightColors.secondary;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           l10n.exploreVaults,
           style: TextStyle(
-            color: Colors.white,
+            color: titleColor,
             fontSize: 18,
             fontWeight: FontWeight.w800,
           ),
@@ -88,6 +101,7 @@ class ExploreVaults extends StatelessWidget {
           child: Row(
             children: [
               vaultCard(
+                context,
                 Symbols.movie,
                 l10n.movies,
                 moviesText,
@@ -95,6 +109,7 @@ class ExploreVaults extends StatelessWidget {
               ),
               const SizedBox(width: 12),
               vaultCard(
+                context,
                 Symbols.tv,
                 l10n.tvShows,
                 tvText,
@@ -102,6 +117,7 @@ class ExploreVaults extends StatelessWidget {
               ),
               const SizedBox(width: 12),
               vaultCard(
+                context,
                 Symbols.person,
                 l10n.actors,
                 actorsText,
@@ -131,20 +147,41 @@ class ExploreVaults extends StatelessWidget {
   }
 
   Widget vaultCard(
+    BuildContext context,
     IconData icon,
     String name,
     Widget items, {
     VoidCallback? onTap,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final primaryColor = Theme.of(context).colorScheme.primary;
+
+    final cardBackground = isDark
+        ? AppColors.quaternary
+        : LightColors.background;
+
+    final iconBackground = isDark
+        ? AppColors.cardSurface
+        : LightColors.inputSurface;
+
+    final borderColor = isDark
+        ? AppColors.subtleBorder
+        : LightColors.border;
+
+    final textColor = isDark
+        ? AppColors.secondary
+        : LightColors.secondary;
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
         width: 160,
         padding: const EdgeInsets.symmetric(vertical: 20),
         decoration: BoxDecoration(
-          color: AppColors.quaternary,
+          color: cardBackground,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: AppColors.subtleBorder),
+          border: Border.all(color: borderColor),
         ),
         child: Column(
           children: [
@@ -152,16 +189,16 @@ class ExploreVaults extends StatelessWidget {
               width: 52,
               height: 52,
               decoration: BoxDecoration(
-                color: AppColors.cardSurface,
+                color: iconBackground,
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: Icon(icon, color: AppColors.primary, size: 26),
+              child: Icon(icon, color: primaryColor, size: 26),
             ),
             const SizedBox(height: 12),
             Text(
               name,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: textColor,
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
               ),

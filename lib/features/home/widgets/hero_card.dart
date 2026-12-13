@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:movixapp/Widgets/custom_text.dart';
@@ -17,6 +18,18 @@ class HeroCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final primaryColor = Theme.of(context).colorScheme.primary;
+
+    final titleColor = isDark
+        ? AppColors.secondary
+        : LightColors.secondary;
+
+    final storyColor = isDark
+        ? AppColors.mutedText
+        : LightColors.tertiary;
+
     final runtime = movie.runtimeMinutes;
     final hours = runtime ~/ 60;
     final minutes = runtime % 60;
@@ -63,14 +76,14 @@ class HeroCard extends StatelessWidget {
         CustomText(
           text: greenLine,
           size: 12,
-          color: AppColors.primary,
+          color: primaryColor,
           weight: FontWeight.w600,
         ),
         const Gap(4),
         CustomText(
           text: movie.title,
           size: 24,
-          color: Colors.white,
+          color: titleColor,
           weight: FontWeight.w800,
         ),
         const Gap(4),
@@ -78,7 +91,10 @@ class HeroCard extends StatelessWidget {
           movie.story,
           maxLines: 3,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(color: AppColors.mutedText, fontSize: 13),
+          style: TextStyle(
+            color: storyColor,
+            fontSize: 13,
+          ),
         ),
         const Gap(14),
         HeroActionButtons(movie: movie),

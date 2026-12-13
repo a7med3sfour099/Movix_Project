@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 
@@ -21,32 +22,48 @@ class HomeTabs extends StatelessWidget {
         children: List.generate(tabs.length, (index) {
           return Padding(
             padding: const EdgeInsetsDirectional.only(end: 10),
-            child: buildTab(index),
+            child: buildTab(context, index),
           );
         }),
       ),
     );
   }
 
-  Widget buildTab(int index) {
-    bool isSelected = index == selectedIndex;
+  Widget buildTab(BuildContext context, int index) {
+    final isSelected = index == selectedIndex;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final selectedColor = Theme.of(context).colorScheme.primary;
+
+    final unselectedColor = isDark
+        ? AppColors.quaternary
+        : LightColors.inputSurface;
+
+    final selectedTextColor = Theme.of(context).colorScheme.onPrimary;
+
+    final unselectedTextColor = isDark
+        ? AppColors.secondary.withValues(alpha: 0.6)
+        : LightColors.secondary.withValues(alpha: 0.7);
 
     return InkWell(
       onTap: () => onTap(index),
       borderRadius: BorderRadius.circular(20),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 10),
+        padding: const EdgeInsets.symmetric(
+          horizontal: 25,
+          vertical: 10,
+        ),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary : AppColors.quaternary,
+          color: isSelected ? selectedColor : unselectedColor,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Text(
           tabs[index],
           style: TextStyle(
             color: isSelected
-                ? AppColors.background
-                : AppColors.secondary.withValues(alpha: 0.6),
+                ? selectedTextColor
+                : unselectedTextColor,
             fontSize: 14,
             fontWeight: FontWeight.w600,
           ),
