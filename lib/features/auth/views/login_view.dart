@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:movixapp/Widgets/custom_elevated_button.dart';
@@ -22,11 +23,20 @@ class LoginView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final cubit = context.read<AuthCubit>();
+
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    final primaryColor = theme.colorScheme.primary;
+    final secondaryTextColor = isDark
+        ? AppColors.secondary
+        : LightColors.secondary;
+
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: theme.scaffoldBackgroundColor,
         appBar: CustomAppbar(title: l10n.login),
         body: SafeArea(
           child: SingleChildScrollView(
@@ -57,7 +67,7 @@ class LoginView extends StatelessWidget {
                           AuthValidators.validateEmail(value, l10n),
                       icon: Icons.email_outlined,
                     ),
-                    Gap(15),
+                    const Gap(15),
 
                     /// Password field
                     CustomTextfield(
@@ -70,12 +80,12 @@ class LoginView extends StatelessWidget {
                       validator: (value) =>
                           AuthValidators.validateStrongPassword(value, l10n),
                     ),
-                    Gap(15),
+                    const Gap(15),
 
                     /// Forgot Password
                     Row(
                       children: [
-                        Spacer(),
+                        const Spacer(),
                         InkWell(
                           onTap: () {
                             Navigator.pushNamed(context, '/forget-password');
@@ -83,18 +93,19 @@ class LoginView extends StatelessWidget {
                           child: CustomText(
                             text: l10n.forgotPassword,
                             size: 16,
-                            color: AppColors.primary,
+                            color: primaryColor,
                           ),
                         ),
                       ],
                     ),
-                    Gap(15),
+                    const Gap(15),
 
                     /// Login button
                     BlocConsumer<AuthCubit, AuthState>(
                       listener: (context, state) {
                         if (state is AuthLoginSuccess ||
-                            state is AuthSocialLoginSuccess) {
+    state is AuthSocialLoginSuccess ||
+    state is AuthGuest) {
                           showCustomSnackBar(
                             context,
                             message: l10n.loginSuccessful,
@@ -164,7 +175,7 @@ class LoginView extends StatelessWidget {
                                       }
                                     },
                             ),
-                            Gap(15),
+                            const Gap(15),
                             CustomOutlinedButton(
                               imageUrl:
                                   'assets/auth_assets/google-icon-logo-svg.svg',
@@ -178,7 +189,7 @@ class LoginView extends StatelessWidget {
                                           .loginWithGoogle();
                                     },
                             ),
-                            Gap(15),
+                            const Gap(15),
                             CustomOutlinedButton(
                               imageUrl: 'assets/auth_assets/facebook-svg.svg',
                               text: l10n.continueWithFacebook,
@@ -191,7 +202,7 @@ class LoginView extends StatelessWidget {
                                           .loginWithFacebook();
                                     },
                             ),
-                            Gap(15),
+                            const Gap(15),
                             CustomOutlinedButton(
                               imageUrl: 'assets/auth_assets/twitter-x-svg.svg',
                               text: l10n.continueWithX,
@@ -208,7 +219,7 @@ class LoginView extends StatelessWidget {
                         );
                       },
                     ),
-                    Gap(15),
+                    const Gap(15),
 
                     /// Don't have an account go to sign up
                     Row(
@@ -217,9 +228,9 @@ class LoginView extends StatelessWidget {
                         CustomText(
                           text: l10n.dontHaveAccount,
                           size: 16,
-                          color: AppColors.secondary,
+                          color: secondaryTextColor,
                         ),
-                        Gap(5),
+                        const Gap(5),
                         InkWell(
                           onTap: () {
                             Navigator.pushReplacementNamed(context, '/sign-up');
@@ -227,12 +238,12 @@ class LoginView extends StatelessWidget {
                           child: CustomText(
                             text: l10n.signUp,
                             size: 16,
-                            color: AppColors.primary,
+                            color: primaryColor,
                           ),
                         ),
                       ],
                     ),
-                    Gap(15),
+                    const Gap(15),
 
                     /// Continue as guest
                     BlocBuilder<AuthCubit, AuthState>(
@@ -241,8 +252,8 @@ class LoginView extends StatelessWidget {
                           text: l10n.continueAsGuest,
                           showIcon: false,
                           borderColor: state is AuthGuestLoading
-                              ? AppColors.background
-                              : AppColors.primary,
+                              ? theme.scaffoldBackgroundColor
+                              : primaryColor,
                           isLoading: state is AuthGuestLoading,
                           onPressed:
                               state is AuthLoading || state is AuthGuestLoading
@@ -258,14 +269,14 @@ class LoginView extends StatelessWidget {
                             children: [
                               Icon(
                                 Icons.person_outline,
-                                color: AppColors.primary,
+                                color: primaryColor,
                                 size: 24,
                               ),
-                              Gap(8),
+                              const Gap(8),
                               CustomText(
                                 text: l10n.continueAsGuest,
                                 size: 20,
-                                color: AppColors.secondary,
+                                color: secondaryTextColor,
                                 weight: FontWeight.w500,
                               ),
                             ],
@@ -273,16 +284,16 @@ class LoginView extends StatelessWidget {
                         );
                       },
                     ),
-                    Gap(8),
+                    const Gap(8),
                     Center(
                       child: CustomText(
                         text: l10n.guestExploreMessage,
                         size: 12,
-                        color: AppColors.secondary,
+                        color: secondaryTextColor,
                         weight: FontWeight.w400,
                       ),
                     ),
-                    Gap(15),
+                    const Gap(15),
                   ],
                 ),
               ),

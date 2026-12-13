@@ -1,5 +1,6 @@
+
 import 'package:flutter/material.dart';
-import 'package:movixapp/core/constants/app_colors.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:movixapp/core/utils/auth_validators.dart';
 import 'package:movixapp/features/auth/widgets/auth_error_localizer.dart';
 import 'package:movixapp/features/auth/widgets/custom_auth_appbar.dart';
@@ -11,7 +12,6 @@ import 'package:movixapp/features/auth/widgets/password_req.dart';
 import 'package:movixapp/Widgets/custom_elevated_button.dart';
 import 'package:movixapp/Widgets/custom_text_button.dart';
 import 'package:movixapp/features/auth/widgets/custom_snackbar.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:movixapp/features/auth/cubit/auth_cubit.dart';
 import 'package:movixapp/features/auth/cubit/auth_state.dart';
 import 'package:movixapp/l10n/app_localizations.dart';
@@ -24,11 +24,15 @@ class SignupView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final cubit = context.read<AuthCubit>();
+
+    final theme = Theme.of(context);
+    final primaryColor = theme.colorScheme.primary;
+
     return GestureDetector(
       onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
       child: Scaffold(
         resizeToAvoidBottomInset: true,
-        backgroundColor: AppColors.background,
+        backgroundColor: theme.scaffoldBackgroundColor,
         appBar: CustomAppbar(title: l10n.createAccount, back: false),
         body: SafeArea(
           child: Center(
@@ -81,7 +85,6 @@ class SignupView extends StatelessWidget {
                                 value,
                                 l10n,
                               ),
-
                           onChanged: (value) {
                             context.read<AuthCubit>().updatePasswordFields(
                               password: value,
@@ -193,10 +196,12 @@ class SignupView extends StatelessWidget {
                             crossAxisAlignment: WrapCrossAlignment.center,
                             spacing: 4,
                             children: [
-                              CustomText(text: l10n.alreadyHaveAccount),
+                              CustomText(
+                                text: l10n.alreadyHaveAccount,
+                              ),
                               CustomTextButton(
                                 text: l10n.login,
-                                color: AppColors.primary,
+                                color: primaryColor,
                                 size: 16,
                                 weight: FontWeight.normal,
                                 onPressed: () {

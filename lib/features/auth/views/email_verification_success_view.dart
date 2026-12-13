@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/l10n/app_localizations.dart';
@@ -8,8 +9,18 @@ class EmailVerificationSuccessView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    final primaryColor = theme.colorScheme.primary;
+    final backgroundColor = theme.scaffoldBackgroundColor;
+    final titleColor = theme.colorScheme.onSurface;
+    final descriptionColor = isDark
+        ? AppColors.mutedText
+        : LightColors.mutedText;
+
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: backgroundColor,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -21,17 +32,17 @@ class EmailVerificationSuccessView extends StatelessWidget {
                   width: 116,
                   height: 116,
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.12),
+                    color: primaryColor.withValues(alpha: 0.12),
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: AppColors.primary.withValues(alpha: 0.25),
+                      color: primaryColor.withValues(alpha: 0.25),
                       width: 1,
                     ),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.mark_email_read_rounded,
                     size: 58,
-                    color: AppColors.primary,
+                    color: primaryColor,
                   ),
                 ),
 
@@ -41,7 +52,7 @@ class EmailVerificationSuccessView extends StatelessWidget {
                   l10n.emailVerifiedTitle,
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: AppColors.secondary,
+                    color: titleColor,
                     fontSize: 27,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 0.3,
@@ -54,7 +65,7 @@ class EmailVerificationSuccessView extends StatelessWidget {
                   l10n.emailVerifiedDescription,
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: AppColors.mutedText,
+                    color: descriptionColor,
                     fontSize: 15,
                     height: 1.7,
                   ),
@@ -74,8 +85,10 @@ class EmailVerificationSuccessView extends StatelessWidget {
                       );
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: AppColors.root,
+                      backgroundColor: primaryColor,
+                      foregroundColor: isDark
+                          ? AppColors.root
+                          : Colors.white,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16),
@@ -83,7 +96,7 @@ class EmailVerificationSuccessView extends StatelessWidget {
                     ),
                     child: Text(
                       l10n.continueToLogin,
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                       ),

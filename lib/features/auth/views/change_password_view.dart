@@ -1,6 +1,6 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/core/utils/auth_validators.dart';
 import 'package:movixapp/features/auth/widgets/auth_error_localizer.dart';
 import 'package:movixapp/features/auth/widgets/custom_auth_appbar.dart';
@@ -23,9 +23,12 @@ class ChangePassword extends StatelessWidget {
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final l10n = AppLocalizations.of(context)!;
     final cubit = context.read<ChangePasswordCubit>();
+
+    final primaryColor = Theme.of(context).colorScheme.primary;
+
     return Scaffold(
       resizeToAvoidBottomInset: true,
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: CustomAppbar(
         title: l10n.changePassword,
         back: true,
@@ -66,7 +69,7 @@ class ChangePassword extends StatelessWidget {
                         child: CustomText(
                           text: l10n.forgotPassword,
                           size: 12,
-                          color: AppColors.primary,
+                          color: primaryColor,
                           weight: FontWeight.bold,
                         ),
                       ),

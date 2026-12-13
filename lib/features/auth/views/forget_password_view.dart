@@ -1,5 +1,5 @@
+
 import 'package:flutter/material.dart';
-import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/core/utils/auth_validators.dart';
 import 'package:movixapp/features/auth/cubit/forget_password_state.dart';
 import 'package:movixapp/features/auth/widgets/auth_error_localizer.dart';
@@ -21,9 +21,13 @@ class ForgetPassword extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final cubit = context.read<ForgetPasswordCubit>();
+
+    final theme = Theme.of(context);
+    final descriptionColor = theme.colorScheme.onSurface;
+
     return Scaffold(
       resizeToAvoidBottomInset: true,
-      backgroundColor: AppColors.background,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: CustomAppbar(
         title: l10n.forgetPasswordTitle,
         back: true,
@@ -31,7 +35,7 @@ class ForgetPassword extends StatelessWidget {
       ),
       body: SafeArea(
         child: Padding(
-          padding: EdgeInsets.all(15),
+          padding: const EdgeInsets.all(15),
           child: SingleChildScrollView(
             child: Form(
               key: cubit.formKey,
@@ -48,16 +52,16 @@ class ForgetPassword extends StatelessWidget {
                     validator: (value) =>
                         AuthValidators.validateEmail(value, l10n),
                   ),
-                  Gap(12),
+                  const Gap(12),
                   Padding(
                     padding: const EdgeInsets.only(left: 8.0),
                     child: CustomText(
                       text: l10n.forgetPasswordDescription,
-                      color: AppColors.secondary,
+                      color: descriptionColor,
                       size: isArabic ? 15 : 12,
                     ),
                   ),
-                  Gap(20),
+                  const Gap(20),
                   BlocConsumer<ForgetPasswordCubit, ForgetPasswordState>(
                     listener: (context, state) {
                       if (state is ForgetPasswordSuccess) {
