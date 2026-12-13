@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:movixapp/core/bottom_bar.dart';
-import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/core/data/media_repository.dart';
 import 'package:movixapp/core/services/genres_service.dart';
 import 'package:movixapp/features/auth/widgets/custom_auth_appbar.dart';
@@ -52,8 +51,10 @@ class _CatalogView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Scaffold(
-      backgroundColor: AppColors.darkSurface,
+      backgroundColor: colors.surface,
       bottomNavigationBar: const BottomBar(),
       body: SafeArea(
         child: Column(
@@ -78,25 +79,27 @@ class _CatalogView extends StatelessWidget {
             final l10n = AppLocalizations.of(context)!;
             final typedGenres = GenresService.instance.forType(type);
             final picked = filter.genreIds;
+
             final genreLabel = picked.isEmpty
                 ? l10n.allGenres
                 : picked.length == 1
                 ? typedGenres[picked.first] ?? l10n.genre
                 : l10n.selectedGenresCount(picked.length);
 
-            // scrollable
             return SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(
                 children: [
                   _chip(
+                    context,
                     genreLabel,
                     selected: true,
                     onTap: () => _openGenreSheet(context, typedGenres),
                   ),
                   const SizedBox(width: 10),
                   _chip(
+                    context,
                     l10n.sort,
                     icon: Symbols.tune,
                     selected: false,
@@ -104,8 +107,8 @@ class _CatalogView extends StatelessWidget {
                     onTap: () => _openSortSheet(context, filter.sort),
                   ),
                   const SizedBox(width: 10),
-                  // Arabic button: green = only Arabic, press again to go back to all
                   _chip(
+                    context,
                     l10n.arabic,
                     selected: filter.arabicOnly,
                     highlighted: filter.arabicOnly,
@@ -124,36 +127,46 @@ class _CatalogView extends StatelessWidget {
   }
 
   Widget _chip(
+    BuildContext context,
     String label, {
     required bool selected,
     required VoidCallback onTap,
     IconData? icon,
     bool highlighted = false,
   }) {
-    final textColor = selected ? AppColors.darkSurface : AppColors.disabledText;
+    final colors = Theme.of(context).colorScheme;
+
+    final backgroundColor = selected
+        ? colors.primary
+        : colors.surfaceContainerHighest;
+
+    final foregroundColor = selected
+        ? colors.onPrimary
+        : colors.onSurfaceVariant;
+
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(20),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: selected ? AppColors.primary : AppColors.background,
+          color: backgroundColor,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: highlighted ? AppColors.primary : AppColors.subtleBorder,
+            color: highlighted ? colors.primary : colors.outlineVariant,
           ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
-              Icon(icon, size: 16, color: textColor),
+              Icon(icon, size: 16, color: foregroundColor),
               const SizedBox(width: 6),
             ],
             Text(
               label,
               style: TextStyle(
-                color: textColor,
+                color: foregroundColor,
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
               ),
@@ -167,21 +180,22 @@ class _CatalogView extends StatelessWidget {
   void _openGenreSheet(BuildContext context, Map<int, String> genres) {
     final filterCubit = context.read<CatalogFilterCubit>();
     final l10n = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
 
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: AppColors.quaternary,
+      backgroundColor: colors.surface,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (sheetContext) {
-        // The picks stay a draft until the user taps Apply.
         return BlocProvider(
           create: (_) => _GenreDraftCubit(filterCubit.state.genreIds),
           child: BlocBuilder<_GenreDraftCubit, Set<int>>(
             builder: (draftContext, draft) {
               final draftCubit = draftContext.read<_GenreDraftCubit>();
+
               return SafeArea(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
@@ -189,7 +203,7 @@ class _CatalogView extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _sheetTitle(l10n.genres),
+                      _sheetTitle(context, l10n.genres),
                       const SizedBox(height: 12),
                       Flexible(
                         child: SingleChildScrollView(
@@ -198,12 +212,14 @@ class _CatalogView extends StatelessWidget {
                             runSpacing: 8,
                             children: [
                               _genreChoice(
+                                context,
                                 l10n.all,
                                 selected: draft.isEmpty,
                                 onTap: draftCubit.clear,
                               ),
                               for (final g in genres.entries)
                                 _genreChoice(
+                                  context,
                                   g.value,
                                   selected: draft.contains(g.key),
                                   onTap: () => draftCubit.toggle(g.key),
@@ -222,8 +238,8 @@ class _CatalogView extends StatelessWidget {
                             _reloadGrid(context);
                           },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primary,
-                            foregroundColor: AppColors.background,
+                            backgroundColor: colors.primary,
+                            foregroundColor: colors.onPrimary,
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14),
@@ -231,7 +247,7 @@ class _CatalogView extends StatelessWidget {
                           ),
                           child: Text(
                             l10n.apply,
-                            style: TextStyle(fontWeight: FontWeight.w800),
+                            style: const TextStyle(fontWeight: FontWeight.w800),
                           ),
                         ),
                       ),
@@ -247,23 +263,26 @@ class _CatalogView extends StatelessWidget {
   }
 
   Widget _genreChoice(
+    BuildContext context,
     String name, {
     required bool selected,
     required VoidCallback onTap,
   }) {
+    final colors = Theme.of(context).colorScheme;
+
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(20),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: selected ? AppColors.primary : AppColors.cardSurface,
+          color: selected ? colors.primary : colors.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Text(
           name,
           style: TextStyle(
-            color: selected ? AppColors.darkSurface : Colors.white,
+            color: selected ? colors.onPrimary : colors.onSurfaceVariant,
             fontSize: 13,
             fontWeight: FontWeight.w600,
           ),
@@ -274,16 +293,19 @@ class _CatalogView extends StatelessWidget {
 
   void _openSortSheet(BuildContext context, CatalogSort current) {
     final l10n = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
 
     final labels = {
       CatalogSort.popular: l10n.mostPopular,
       CatalogSort.topRated: l10n.topRated,
       CatalogSort.newest: l10n.newest,
     };
+
     final filterCubit = context.read<CatalogFilterCubit>();
+
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: AppColors.quaternary,
+      backgroundColor: colors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -295,17 +317,17 @@ class _CatalogView extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _sheetTitle(l10n.sortBy),
+                _sheetTitle(context, l10n.sortBy),
                 const SizedBox(height: 8),
                 for (final entry in labels.entries)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(
                       entry.value,
-                      style: const TextStyle(color: Colors.white),
+                      style: TextStyle(color: colors.onSurface),
                     ),
                     trailing: current == entry.key
-                        ? const Icon(Symbols.check, color: AppColors.primary)
+                        ? Icon(Symbols.check, color: colors.primary)
                         : null,
                     onTap: () {
                       Navigator.pop(sheetContext);
@@ -325,24 +347,27 @@ class _CatalogView extends StatelessWidget {
     if (context.mounted) {
       final filter = context.read<CatalogFilterCubit>().state;
       final grid = context.read<MediaGridCubit>();
-      // Top rated = the Most popular titles, ordered by stars (high to low)
+
       grid.setSort(
         filter.sort == CatalogSort.topRated
             ? GridSort.topRated
             : GridSort.original,
       );
+
       grid.load();
     }
   }
 
-  Widget _sheetTitle(String text) => Text(
-    text,
-    style: const TextStyle(
-      color: Colors.white,
-      fontSize: 16,
-      fontWeight: FontWeight.w800,
-    ),
-  );
+  Widget _sheetTitle(BuildContext context, String text) {
+    return Text(
+      text,
+      style: TextStyle(
+        color: Theme.of(context).colorScheme.onSurface,
+        fontSize: 16,
+        fontWeight: FontWeight.w800,
+      ),
+    );
+  }
 }
 
 // The genres picked in the sheet, before the user taps Apply.

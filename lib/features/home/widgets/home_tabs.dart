@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 
@@ -22,48 +21,42 @@ class HomeTabs extends StatelessWidget {
         children: List.generate(tabs.length, (index) {
           return Padding(
             padding: const EdgeInsetsDirectional.only(end: 10),
-            child: buildTab(context, index),
+            child: _buildTab(context, index),
           );
         }),
       ),
     );
   }
 
-  Widget buildTab(BuildContext context, int index) {
+  Widget _buildTab(BuildContext context, int index) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     final isSelected = index == selectedIndex;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    final selectedColor = Theme.of(context).colorScheme.primary;
+    final isDark = theme.brightness == Brightness.dark;
 
     final unselectedColor = isDark
         ? AppColors.quaternary
-        : LightColors.inputSurface;
+        : LightColors.cardSurface.withValues(alpha: 0.55);
 
-    final selectedTextColor = Theme.of(context).colorScheme.onPrimary;
-
-    final unselectedTextColor = isDark
-        ? AppColors.secondary.withValues(alpha: 0.6)
-        : LightColors.secondary.withValues(alpha: 0.7);
+    final unselectedTextColor = colorScheme.onSurfaceVariant;
 
     return InkWell(
       onTap: () => onTap(index),
       borderRadius: BorderRadius.circular(20),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(
-          horizontal: 25,
-          vertical: 10,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 10),
         decoration: BoxDecoration(
-          color: isSelected ? selectedColor : unselectedColor,
+          color: isSelected ? colorScheme.primary : unselectedColor,
           borderRadius: BorderRadius.circular(20),
+          border: isSelected
+              ? null
+              : Border.all(color: colorScheme.outlineVariant, width: 0.8),
         ),
         child: Text(
           tabs[index],
           style: TextStyle(
-            color: isSelected
-                ? selectedTextColor
-                : unselectedTextColor,
+            color: isSelected ? colorScheme.onPrimary : unselectedTextColor,
             fontSize: 14,
             fontWeight: FontWeight.w600,
           ),

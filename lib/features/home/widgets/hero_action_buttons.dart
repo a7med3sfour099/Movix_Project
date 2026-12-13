@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
@@ -92,8 +91,8 @@ class _SaveButton extends StatelessWidget {
     final backgroundColor = saved
         ? primaryColor
         : isDark
-            ? AppColors.quaternary
-            : LightColors.inputSurface;
+        ? AppColors.quaternary
+        : LightColors.inputSurface;
 
     final iconColor = saved
         ? Theme.of(context).colorScheme.onPrimary

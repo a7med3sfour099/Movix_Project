@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/core/network/app_exception_localizer.dart';
 import 'package:movixapp/core/network/app_exceptions.dart';
 import 'package:movixapp/features/home/cubit/media_grid_cubit.dart';
@@ -20,6 +19,8 @@ class MediaGridView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colorScheme = Theme.of(context).colorScheme;
+
     return BlocBuilder<MediaGridCubit, MediaGridState>(
       builder: (context, state) {
         return switch (state) {
@@ -30,7 +31,7 @@ class MediaGridView extends StatelessWidget {
               children: [
                 Text(
                   AppExceptionLocalizer.getMessage(l10n, message),
-                  style: const TextStyle(color: Colors.white),
+                  style: TextStyle(color: colorScheme.onSurface),
                 ),
                 TextButton(
                   onPressed: () => context.read<MediaGridCubit>().load(),
@@ -68,6 +69,8 @@ class MediaGridView extends StatelessWidget {
     MediaGridLoaded state,
     AppLocalizations l10n,
   ) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     if (state.loadMoreError != null) {
       return _buildRetry(context, state.loadMoreError!, l10n);
     }
@@ -85,7 +88,7 @@ class MediaGridView extends StatelessWidget {
                 ? l10n.noResultsFor(state.query)
                 : emptyMessage ?? l10n.nothingHereYet,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.tertiary),
+            style: TextStyle(color: colorScheme.onSurfaceVariant),
           ),
           if (state.hasMore) ...[
             const SizedBox(height: 12),
@@ -104,6 +107,8 @@ class MediaGridView extends StatelessWidget {
     AppException message,
     AppLocalizations l10n,
   ) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -111,7 +116,7 @@ class MediaGridView extends StatelessWidget {
           Text(
             AppExceptionLocalizer.getMessage(l10n, message),
             textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.tertiary),
+            style: TextStyle(color: colorScheme.onSurfaceVariant),
           ),
           TextButton(
             onPressed: () => context.read<MediaGridCubit>().loadMore(),
@@ -128,6 +133,8 @@ class MediaGridView extends StatelessWidget {
     MediaGridLoaded state,
     AppLocalizations l10n,
   ) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return LayoutBuilder(
       builder: (context, constraints) {
         const horizontalPadding = 16.0;
@@ -163,7 +170,7 @@ class MediaGridView extends StatelessWidget {
             ),
 
             if (state.loadingMore)
-              const Positioned(
+              Positioned(
                 left: 0,
                 right: 0,
                 bottom: 8,
@@ -173,7 +180,7 @@ class MediaGridView extends StatelessWidget {
                     height: 24,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: AppColors.primary,
+                      color: colorScheme.primary,
                     ),
                   ),
                 ),
@@ -186,8 +193,9 @@ class MediaGridView extends StatelessWidget {
                 bottom: 8,
                 child: Center(
                   child: Material(
-                    color: Colors.black87,
+                    color: colorScheme.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(12),
+                    elevation: 4,
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,
@@ -202,7 +210,7 @@ class MediaGridView extends StatelessWidget {
                                 l10n,
                                 state.loadMoreError!,
                               ),
-                              style: TextStyle(color: Colors.white),
+                              style: TextStyle(color: colorScheme.onSurface),
                             ),
                           ),
                           TextButton(
