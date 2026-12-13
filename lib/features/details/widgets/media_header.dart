@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:movixapp/Widgets/info_chip.dart';
@@ -10,6 +11,7 @@ import 'package:movixapp/l10n/app_localizations.dart';
 // Shows the title, backdrop, poster, and key details for movies and TV shows
 class MediaHeader extends StatelessWidget {
   final MediaDetails details;
+
   const MediaHeader({super.key, required this.details});
 
   String _formatRuntime(AppLocalizations l10n) {
@@ -43,10 +45,12 @@ class MediaHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final d = details;
-    // Same gray + COMING SOON look as the cards, for unreleased titles
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     final banner = d.isUnreleased
         ? (d.date.isEmpty ? l10n.stayTuned : l10n.comingSoon)
         : null;
+
     final greenLine = [
       d.isTv ? l10n.tvShow : l10n.movie,
       if (d.year.isNotEmpty) d.year,
@@ -59,7 +63,7 @@ class MediaHeader extends StatelessWidget {
           height: 330,
           child: Stack(
             children: [
-              _backdrop(d.backdrop, banner),
+              _backdrop(d.backdrop, banner, isDark),
               Positioned(
                 left: 16,
                 right: 16,
@@ -77,7 +81,14 @@ class MediaHeader extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 14),
-                    Expanded(child: _titleBlock(greenLine, l10n)),
+                    Expanded(
+                      child: _titleBlock(
+                        context,
+                        greenLine,
+                        l10n,
+                        isDark,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -100,20 +111,29 @@ class MediaHeader extends StatelessWidget {
     );
   }
 
-  Widget _titleBlock(String greenLine, AppLocalizations l10n) {
+  Widget _titleBlock(
+    BuildContext context,
+    String greenLine,
+    AppLocalizations l10n,
+    bool isDark,
+  ) {
     final runtime = _formatRuntime(l10n);
     final d = details;
+
     final ratingText = d.voteCount == 0
         ? d.rating
         : '${d.rating} (${compactCount(d.voteCount)})';
+
+    final primaryColor = Theme.of(context).colorScheme.primary;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
           greenLine,
-          style: const TextStyle(
-            color: AppColors.primary,
+          style: TextStyle(
+            color: primaryColor,
             fontSize: 14,
             fontWeight: FontWeight.w700,
             letterSpacing: 1.5,
@@ -124,8 +144,8 @@ class MediaHeader extends StatelessWidget {
           d.title,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: isDark ? Colors.white : LightColors.secondary,
             fontSize: 24,
             fontWeight: FontWeight.w800,
             height: 1.15,
@@ -151,7 +171,15 @@ class MediaHeader extends StatelessWidget {
     );
   }
 
-  Widget _backdrop(String? url, String? banner) {
+  Widget _backdrop(String? url, String? banner, bool isDark) {
+    final gradientBottom = isDark
+        ? AppColors.darkSurface
+        : LightColors.background;
+
+    final gradientTop = isDark
+        ? const Color(0x330B1512)
+        : const Color(0x33FFFFFF);
+
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -160,7 +188,6 @@ class MediaHeader extends StatelessWidget {
           right: 0,
           top: 0,
           height: 230,
-          // MediaPoster handles the gray look + banner and the dark fallback
           child: MediaPoster(
             url: url,
             bannerText: banner,
@@ -168,7 +195,7 @@ class MediaHeader extends StatelessWidget {
             radius: 0,
           ),
         ),
-        const Positioned(
+        Positioned(
           left: 0,
           right: 0,
           top: 0,
@@ -178,7 +205,7 @@ class MediaHeader extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0x330B1512), AppColors.darkSurface],
+                colors: [gradientTop, gradientBottom],
               ),
             ),
           ),

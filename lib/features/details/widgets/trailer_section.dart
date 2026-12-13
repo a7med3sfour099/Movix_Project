@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:movixapp/Widgets/section_title.dart';
 import 'package:movixapp/features/details/widgets/trailer_player.dart';
@@ -15,6 +16,14 @@ class TrailerSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final key = videoKey;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final backgroundColor = isDark
+        ? AppColors.quaternary
+        : LightColors.inputSurface;
+    final borderColor = isDark ? AppColors.border : LightColors.border;
+    final textColor = isDark ? AppColors.tertiary : LightColors.tertiary;
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
       child: Column(
@@ -29,14 +38,14 @@ class TrailerSection extends StatelessWidget {
               aspectRatio: 16 / 9,
               child: Container(
                 decoration: BoxDecoration(
-                  color: AppColors.quaternary,
+                  color: backgroundColor,
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: AppColors.border),
+                  border: Border.all(color: borderColor),
                 ),
                 child: Center(
                   child: Text(
                     l10n.trailerNotAvailable,
-                    style: TextStyle(color: AppColors.tertiary),
+                    style: TextStyle(color: textColor),
                   ),
                 ),
               ),

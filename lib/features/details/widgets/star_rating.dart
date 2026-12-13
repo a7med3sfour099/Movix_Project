@@ -1,6 +1,6 @@
+
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import 'package:movixapp/core/constants/app_colors.dart';
 
 /// Read-only 5 stars. [score] is TMDB's 0-10 average.
 class StarRating extends StatelessWidget {
@@ -12,6 +12,8 @@ class StarRating extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final filled = (score / 2).round();
+    final primaryColor = Theme.of(context).colorScheme.primary;
+
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: List.generate(
@@ -22,7 +24,7 @@ class StarRating extends StatelessWidget {
             Symbols.star,
             size: size,
             fill: i < filled ? 1 : 0,
-            color: AppColors.primary,
+            color: primaryColor,
           ),
         ),
       ),

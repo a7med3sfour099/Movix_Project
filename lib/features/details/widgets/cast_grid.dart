@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/Widgets/person_avatar.dart';
@@ -18,12 +19,16 @@ class CastGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     if (cast.isEmpty) {
       final l10n = AppLocalizations.of(context)!;
+      final isDark = Theme.of(context).brightness == Brightness.dark;
+
       return Padding(
-        padding: EdgeInsets.symmetric(vertical: 40),
+        padding: const EdgeInsets.symmetric(vertical: 40),
         child: Center(
           child: Text(
             l10n.castNotAnnouncedYet,
-            style: TextStyle(color: AppColors.tertiary),
+            style: TextStyle(
+              color: isDark ? AppColors.tertiary : LightColors.tertiary,
+            ),
           ),
         ),
       );
@@ -35,6 +40,7 @@ class CastGrid extends StatelessWidget {
     final cardHeight = 92 + 8 + nameHeight + 2 + subtitleHeight + 4;
 
     final shown = cast.take(maxItems).toList();
+
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
@@ -47,6 +53,7 @@ class CastGrid extends StatelessWidget {
       itemCount: shown.length,
       itemBuilder: (context, i) {
         final member = shown[i];
+
         return PersonAvatar(
           name: member.name,
           subtitle: member.character,

@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -42,6 +43,8 @@ class MediaActionBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     final auth = firebaseAuth ?? FirebaseAuth.instance;
     final ratings = ratingDatabase ?? RatingDatabase();
     final libraryCubit = context.watch<LibraryCubit>();
@@ -49,12 +52,20 @@ class MediaActionBar extends StatelessWidget {
     final isInWatchlist = libraryCubit.isInWatchlist(details.id, details.type);
     final isWatched = libraryCubit.isWatched(details.id, details.type);
 
+    final backgroundColor = isDark
+        ? AppColors.inputSurface
+        : LightColors.quaternary;
+
+    final borderColor = isDark
+        ? AppColors.border
+        : LightColors.border;
+
     return Container(
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        color: const Color(0xFF0C1A16),
+        color: backgroundColor,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: borderColor),
       ),
       child: Row(
         children: [
@@ -69,8 +80,10 @@ class MediaActionBar extends StatelessWidget {
                   Navigator.pushNamed(context, '/guest-mode-error');
                   return;
                 }
+
                 final userId = auth.currentUser?.uid;
                 var oldRating = 0;
+
                 if (userId != null) {
                   oldRating = await ratings.getRating(
                     userId,
@@ -78,6 +91,7 @@ class MediaActionBar extends StatelessWidget {
                     details.type,
                   );
                 }
+
                 if (!context.mounted) return;
 
                 final rating = await showDialog<int>(
@@ -90,6 +104,7 @@ class MediaActionBar extends StatelessWidget {
                 );
 
                 if (rating == null) return;
+
                 if (userId != null) {
                   await ratings.saveRating(
                     userId,
@@ -98,6 +113,7 @@ class MediaActionBar extends StatelessWidget {
                     rating,
                   );
                 }
+
                 if (context.mounted) {
                   showCustomSnackBar(
                     context,
@@ -120,6 +136,7 @@ class MediaActionBar extends StatelessWidget {
                   Navigator.pushNamed(context, '/guest-mode-error');
                   return;
                 }
+
                 if (isInWatchlist) {
                   showDialog(
                     context: context,
@@ -178,6 +195,7 @@ class MediaActionBar extends StatelessWidget {
                   );
                 } else {
                   final isGuest = auth.currentUser?.isAnonymous ?? false;
+
                   if (isGuest) {
                     Navigator.pushNamed(context, '/guest-mode-error');
                     return;
@@ -249,7 +267,21 @@ class _ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? AppColors.darkSurface : AppColors.primary;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final primaryColor = Theme.of(context).colorScheme.primary;
+
+    final color = selected
+        ? isDark
+            ? AppColors.darkSurface
+            : Colors.white
+        : primaryColor;
+
+    final backgroundColor = selected
+        ? primaryColor
+        : isDark
+            ? AppColors.quaternary
+            : LightColors.inputSurface;
 
     return InkWell(
       onTap: onTap,
@@ -257,7 +289,7 @@ class _ActionButton extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
-          color: selected ? AppColors.primary : AppColors.quaternary,
+          color: backgroundColor,
           borderRadius: BorderRadius.circular(14),
         ),
         child: Column(

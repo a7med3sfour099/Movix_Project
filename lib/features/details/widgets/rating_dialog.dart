@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -20,6 +21,22 @@ class RatingDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final backgroundColor = isDark
+        ? AppColors.background
+        : LightColors.background;
+
+    final textColor = isDark
+        ? AppColors.secondary
+        : LightColors.secondary;
+
+    final closeIconColor = isDark
+        ? Colors.white70
+        : LightColors.tertiary;
+
+    final primaryColor = Theme.of(context).colorScheme.primary;
+
     return BlocProvider(
       create: (_) => RatingCubit(initialRating),
       child: BlocBuilder<RatingCubit, int>(
@@ -27,10 +44,12 @@ class RatingDialog extends StatelessWidget {
           final cubit = context.read<RatingCubit>();
 
           return Dialog(
-            backgroundColor: AppColors.background,
+            backgroundColor: backgroundColor,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20),
-              side: BorderSide(color: AppColors.primary.withValues(alpha: 0.3)),
+              side: BorderSide(
+                color: primaryColor.withValues(alpha: 0.3),
+              ),
             ),
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -41,13 +60,16 @@ class RatingDialog extends StatelessWidget {
                     alignment: Alignment.centerRight,
                     child: IconButton(
                       onPressed: () => Navigator.pop(context),
-                      icon: const Icon(Symbols.close, color: Colors.white70),
+                      icon: Icon(
+                        Symbols.close,
+                        color: closeIconColor,
+                      ),
                     ),
                   ),
 
                   Icon(
                     Symbols.star,
-                    color: AppColors.primary,
+                    color: primaryColor,
                     size: 30,
                     fill: 1,
                   ),
@@ -59,7 +81,7 @@ class RatingDialog extends StatelessWidget {
                         ? l10n.rateThisTvShow
                         : l10n.rateThisMovie,
                     size: 21,
-                    color: AppColors.secondary,
+                    color: textColor,
                     weight: FontWeight.bold,
                     textAlign: TextAlign.center,
                   ),
@@ -69,11 +91,12 @@ class RatingDialog extends StatelessWidget {
                   CustomText(
                     text: l10n.howWouldYouRateIt,
                     size: 16,
-                    color: AppColors.secondary,
+                    color: textColor,
                     textAlign: TextAlign.center,
                   ),
 
                   const SizedBox(height: 24),
+
                   Row(
                     children: List.generate(
                       5,
@@ -90,7 +113,7 @@ class RatingDialog extends StatelessWidget {
                             Symbols.star,
                             size: 34,
                             fill: index < rating ? 1 : 0,
-                            color: AppColors.primary,
+                            color: primaryColor,
                           ),
                         ),
                       ),
@@ -102,7 +125,7 @@ class RatingDialog extends StatelessWidget {
                   CustomText(
                     text: rating == 0 ? l10n.selectYourRating : '$rating / 5',
                     size: 18,
-                    color: AppColors.primary,
+                    color: primaryColor,
                     weight: FontWeight.bold,
                   ),
 
@@ -113,7 +136,7 @@ class RatingDialog extends StatelessWidget {
                     onPressed: rating == 0
                         ? null
                         : () => Navigator.pop(context, rating),
-                    backgroundColor: AppColors.primary,
+                    backgroundColor: primaryColor,
                   ),
 
                   const SizedBox(height: 8),
@@ -123,7 +146,7 @@ class RatingDialog extends StatelessWidget {
                     child: CustomText(
                       text: l10n.cancel,
                       size: 14,
-                      color: AppColors.secondary,
+                      color: textColor,
                     ),
                   ),
                 ],

@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:movixapp/Widgets/expandable_text.dart';
 import 'package:movixapp/Widgets/section_title.dart';
@@ -13,9 +14,12 @@ class MediaAboutTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+
     final overview = details.overview.isEmpty
         ? l10n.noOverviewAvailable
         : details.overview;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -28,12 +32,12 @@ class MediaAboutTab extends StatelessWidget {
             Text(
               l10n.averageRating,
               style: TextStyle(
-                color: Colors.white,
+                color: theme.colorScheme.onSurface,
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
               ),
             ),
-            const SizedBox(width:20),
+            const SizedBox(width: 20),
             StarRating(score: details.rawRating),
           ],
         ),

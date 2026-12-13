@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/services.dart';
@@ -26,19 +27,26 @@ class _TrailerPlayerView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = context.read<TrailerPlayerCubit>().controller;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final borderColor = isDark ? AppColors.border : LightColors.border;
+    final playerBackground = isDark
+        ? AppColors.quaternary
+        : LightColors.inputSurface;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppColors.border),
+            border: Border.all(color: borderColor),
           ),
           clipBehavior: Clip.antiAlias,
           child: YoutubePlayerScaffold(
             controller: controller,
             aspectRatio: 16 / 9,
-            backgroundColor: AppColors.quaternary,
+            backgroundColor: playerBackground,
             // Keep the app portrait-only, even inside and after fullscreen.
             defaultOrientations: const [
               DeviceOrientation.portraitUp,
