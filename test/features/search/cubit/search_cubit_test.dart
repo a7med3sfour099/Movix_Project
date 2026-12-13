@@ -1,6 +1,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dio/dio.dart';
+import 'package:movixapp/core/network/app_exceptions.dart';
 
 import 'package:movixapp/features/search/cubit/search_cubit.dart';
 import 'package:movixapp/features/search/data/search_api.dart';
@@ -235,7 +236,7 @@ void main() {
       cubit.emit(
         const SearchState(
           query: 'Batman',
-          error: 'Network error',
+          error: NetworkException(),
         ),
       );
 

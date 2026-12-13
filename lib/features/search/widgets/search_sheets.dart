@@ -1,3 +1,4 @@
+import 'package:movixapp/core/network/app_exception_localizer.dart';
 import 'package:movixapp/core/rating_calc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -7,6 +8,7 @@ import 'package:movixapp/features/search/data/search_filters.dart';
 import 'package:movixapp/features/search/cubit/search_sheet_cubit.dart';
 import 'package:movixapp/features/search/cubit/search_sheet_state.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 const _sheetColor = AppColors.quaternary;
 const _chipColor = Color(0xFF1B2823);
@@ -126,8 +128,8 @@ class _ApplyButton extends StatelessWidget {
           ),
         ),
         icon: const Icon(Icons.check, size: 20),
-        label: const Text(
-          'Apply',
+        label: Text(
+          AppLocalizations.of(context)!.apply,
           style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
         ),
       ),
@@ -212,14 +214,9 @@ class _Pill extends StatelessWidget {
 class _FilterSheet extends StatelessWidget {
   const _FilterSheet();
 
-  static const _typeLabels = {
-    SearchType.all: 'All',
-    SearchType.movies: 'Movies',
-    SearchType.tv: 'TV Shows',
-  };
-
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final state = context.watch<SearchFilterSheetCubit>().state;
     final draft = state.draft;
     final maxHeight = MediaQuery.of(context).size.height * 0.88;
@@ -235,12 +232,12 @@ class _FilterSheet extends StatelessWidget {
             children: [
               _SheetHeader(
                 icon: Symbols.tune,
-                title: 'Filters',
+                title: l10n.filters,
                 actions: [
                   TextButton(
                     onPressed: context.read<SearchFilterSheetCubit>().reset,
-                    child: const Text(
-                      'Reset',
+                    child: Text(
+                      l10n.reset,
                       style: TextStyle(color: _mutedColor),
                     ),
                   ),
@@ -252,15 +249,15 @@ class _FilterSheet extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _typeSelector(context, draft),
+                      _typeSelector(context, draft, l10n),
                       const SizedBox(height: 20),
-                      _sectionTitle('Genres'),
+                      _sectionTitle(l10n.genres),
                       const SizedBox(height: 10),
                       _genreChips(context, state),
                       const SizedBox(height: 20),
                       _ratingSlider(context, draft),
                       const SizedBox(height: 20),
-                      _sectionTitle('Release Year'),
+                      _sectionTitle(l10n.releaseYear),
                       const SizedBox(height: 10),
                       Wrap(
                         spacing: 8,
@@ -268,7 +265,7 @@ class _FilterSheet extends StatelessWidget {
                         children: [
                           for (final decade in searchDecades)
                             _Pill(
-                              label: decadeLabel(decade),
+                              label: decadeLabel(decade, l10n),
                               selected: draft.decade == decade,
                               onTap: () => context
                                   .read<SearchFilterSheetCubit>()
@@ -289,7 +286,17 @@ class _FilterSheet extends StatelessWidget {
     );
   }
 
-  Widget _typeSelector(BuildContext context, SearchFilters draft) {
+  Widget _typeSelector(
+    BuildContext context,
+    SearchFilters draft,
+    AppLocalizations l10n,
+  ) {
+    final typeLabels = {
+      SearchType.all: l10n.all,
+      SearchType.movies: l10n.movies,
+      SearchType.tv: l10n.tvShows,
+    };
+
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
@@ -298,7 +305,7 @@ class _FilterSheet extends StatelessWidget {
       ),
       child: Row(
         children: [
-          for (final entry in _typeLabels.entries)
+          for (final entry in typeLabels.entries)
             Expanded(
               child: GestureDetector(
                 onTap: () =>
@@ -343,6 +350,7 @@ class _FilterSheet extends StatelessWidget {
   }
 
   Widget _genreChips(BuildContext context, SearchFilterSheetState state) {
+    final l10n = AppLocalizations.of(context)!;
     if (state.loadingGenres) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: 12),
@@ -360,13 +368,13 @@ class _FilterSheet extends StatelessWidget {
     }
     if (state.genreError != null) {
       return Text(
-        state.genreError!,
+        AppExceptionLocalizer.getMessage(l10n, state.genreError!),
         style: const TextStyle(color: _mutedColor, fontSize: 13),
       );
     }
     if (state.genres.isEmpty) {
-      return const Text(
-        'No genres available',
+      return Text(
+        l10n.noGenresAvailable,
         style: TextStyle(color: _mutedColor, fontSize: 13),
       );
     }
@@ -387,14 +395,15 @@ class _FilterSheet extends StatelessWidget {
   }
 
   Widget _ratingSlider(BuildContext context, SearchFilters draft) {
+    final l10n = AppLocalizations.of(context)!;
     final value = draft.minRating;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _sectionTitle(
-          'Rating',
+          l10n.filterRating,
           trailing: value == 0
-              ? 'Any'
+              ? l10n.any
               : '${toFiveScale(value).toStringAsFixed(1)}+',
         ),
         SliderTheme(
@@ -441,6 +450,7 @@ class _SortSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final state = context.watch<SearchSortSheetCubit>().state;
     return SafeArea(
       child: Padding(
@@ -451,7 +461,7 @@ class _SortSheet extends StatelessWidget {
           children: [
             _SheetHeader(
               icon: Symbols.swap_vert,
-              title: 'Sort By',
+              title: l10n.sortBy,
               actions: [
                 InkWell(
                   onTap: context.read<SearchSortSheetCubit>().toggleDirection,
@@ -495,6 +505,7 @@ class _SortSheet extends StatelessWidget {
     SearchSortSheetState state,
     SearchSort option,
   ) {
+    final l10n = AppLocalizations.of(context)!;
     final selected = state.sort == option;
     return InkWell(
       onTap: () => context.read<SearchSortSheetCubit>().selectSort(option),
@@ -512,7 +523,7 @@ class _SortSheet extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             Text(
-              option.label,
+              option.label(l10n),
               style: TextStyle(
                 color: selected ? Colors.white : _mutedColor,
                 fontSize: 15,
@@ -521,7 +532,7 @@ class _SortSheet extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Text(
-              '(${option.hint(state.ascending)})',
+              '(${option.hint(l10n, state.ascending)})',
               style: const TextStyle(color: _mutedColor, fontSize: 12),
             ),
           ],

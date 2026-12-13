@@ -1,41 +1,47 @@
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movixapp/core/services/genres_service.dart';
 import 'package:movixapp/features/search/data/search_filters.dart';
 import 'package:movixapp/features/search/data/search_result.dart';
+import 'package:flutter/material.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 void main() {
+  late AppLocalizations l10n;
+
+  setUpAll(() async {
+    l10n = await AppLocalizations.delegate.load(const Locale('en'));
+  });
   group('SearchSortText', () {
     test('label returns the correct text for each sort option', () {
-      expect(SearchSort.popularity.label, 'Popularity');
-      expect(SearchSort.rating.label, 'Rating');
-      expect(SearchSort.releaseDate.label, 'Release Date');
-      expect(SearchSort.title.label, 'Title');
+      expect(SearchSort.popularity.label(l10n), 'Popularity');
+      expect(SearchSort.rating.label(l10n), 'Rating');
+      expect(SearchSort.releaseDate.label(l10n), 'Release Date');
+      expect(SearchSort.title.label(l10n), 'Title');
     });
 
     test('hint returns the correct text based on sort direction', () {
-      expect(SearchSort.popularity.hint(true), 'Least popular first');
-      expect(SearchSort.popularity.hint(false), 'Most popular first');
+      expect(SearchSort.popularity.hint(l10n, true), 'Least popular first');
+      expect(SearchSort.popularity.hint(l10n, false), 'Most popular first');
 
-      expect(SearchSort.rating.hint(true), '0 → 10');
-      expect(SearchSort.rating.hint(false), '10 → 0');
+      expect(SearchSort.rating.hint(l10n, true), '0 → 10');
+      expect(SearchSort.rating.hint(l10n, false), '10 → 0');
 
-      expect(SearchSort.releaseDate.hint(true), 'Oldest first');
-      expect(SearchSort.releaseDate.hint(false), 'Newest first');
+      expect(SearchSort.releaseDate.hint(l10n, true), 'Oldest first');
+      expect(SearchSort.releaseDate.hint(l10n, false), 'Newest first');
 
-      expect(SearchSort.title.hint(true), 'A → Z');
-      expect(SearchSort.title.hint(false), 'Z → A');
+      expect(SearchSort.title.hint(l10n, true), 'A → Z');
+      expect(SearchSort.title.hint(l10n, false), 'Z → A');
     });
   });
 
   group('decadeLabel', () {
     test('returns the correct label for each decade', () {
-      expect(decadeLabel(null), 'All Time');
-      expect(decadeLabel(1980), 'Older');
-      expect(decadeLabel(1990), '1990s');
-      expect(decadeLabel(2000), '2000s');
-      expect(decadeLabel(2010), '2010s');
-      expect(decadeLabel(2020), '2020s');
+      expect(decadeLabel(null, l10n), 'All Time');
+      expect(decadeLabel(1980, l10n), 'Older');
+      expect(decadeLabel(1990, l10n), '1990s');
+      expect(decadeLabel(2000, l10n), '2000s');
+      expect(decadeLabel(2010, l10n), '2010s');
+      expect(decadeLabel(2020, l10n), '2020s');
     });
   });
 
@@ -88,10 +94,7 @@ void main() {
 
     test('matches checks person, genre, rating and decade filters', () {
       GenresService.instance.setGenresForTesting(
-        movies: {
-          28: 'Action',
-          18: 'Drama',
-        },
+        movies: {28: 'Action', 18: 'Drama'},
         tv: {},
       );
 

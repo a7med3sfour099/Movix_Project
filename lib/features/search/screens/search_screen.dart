@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:movixapp/core/bottom_bar.dart';
+import 'package:movixapp/core/localization/locale_cubit.dart';
+import 'package:movixapp/core/network/app_exception_localizer.dart';
 import 'package:movixapp/features/auth/widgets/custom_auth_appbar.dart';
 import 'package:movixapp/features/home/widgets/search_bar_field.dart';
 import 'package:movixapp/features/search/cubit/history_cubit.dart';
@@ -12,6 +14,7 @@ import 'package:movixapp/features/search/widgets/search_result_tile.dart';
 import 'package:movixapp/features/search/widgets/search_sheets.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/features/search/widgets/search_skeleton.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 class SearchScreen extends StatelessWidget {
   /// Opens the page with this text already searched (used by the Home search bar).
@@ -24,8 +27,10 @@ class SearchScreen extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(
-          create: (_) =>
-              SearchCubit(initialQuery: initialQuery)..initialize(initialQuery),
+          create: (context) => SearchCubit(
+            initialQuery: initialQuery,
+            languageCode: () => context.read<LocaleCubit>().state.languageCode,
+          )..initialize(initialQuery),
         ),
         BlocProvider(create: (_) => HistoryCubit()),
       ],
@@ -34,8 +39,9 @@ class SearchScreen extends StatelessWidget {
   }
 
   Widget _buildSearchScreen(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: CustomAppbar(title: 'Search'),
+      appBar: CustomAppbar(title: l10n.search),
       backgroundColor: AppColors.darkSurface,
       bottomNavigationBar: const BottomBar(),
       body: SafeArea(
@@ -45,7 +51,7 @@ class SearchScreen extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
               child: CustomSearchBar(
                 controller: context.read<SearchCubit>().searchController,
-                hint: 'Search movies, TV shows, actors...',
+                hint: l10n.searchMoviesTvActorsHint,
                 onChanged: (text) => _onChanged(context, text),
                 onSubmitted: (text) => _onSubmitted(context, text),
               ),
@@ -111,21 +117,22 @@ class SearchScreen extends StatelessWidget {
   }
 
   Widget _chips(BuildContext context, SearchState state) {
+    final l10n = AppLocalizations.of(context)!;
     final active = state.filters.activeCount;
+
     final sortText =
-        'Sort: ${state.sort.label} (${state.ascending ? 'Asc' : 'Desc'})';
+        '${l10n.sort}: ${state.sort.label(l10n)} '
+        '(${state.ascending ? l10n.ascending : l10n.descending})';
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-      // Wrap: if the three buttons do not fit in one line, the last one
-      // goes to the next line instead of being cut.
       child: Wrap(
         spacing: 10,
         runSpacing: 8,
         children: [
           _chip(
             icon: Symbols.tune,
-            label: active == 0 ? 'Filter' : 'Filter ($active)',
+            label: active == 0 ? l10n.filter : l10n.filterWithCount(active),
             highlighted: active > 0,
             onTap: () => _openFilters(context, state),
           ),
@@ -135,10 +142,9 @@ class SearchScreen extends StatelessWidget {
             highlighted: state.sort != SearchSort.popularity || state.ascending,
             onTap: () => _openSort(context, state),
           ),
-          // Arabic button: green = only Arabic movies and TV shows
           _chip(
             icon: Symbols.translate,
-            label: 'Arabic',
+            label: l10n.arabicOnly,
             highlighted: state.filters.arabicOnly,
             selected: state.filters.arabicOnly,
             onTap: () => context.read<SearchCubit>().toggleArabic(),
@@ -213,13 +219,11 @@ class SearchScreen extends StatelessWidget {
 
   // Shown when the search box is empty.
   Widget _historyView(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return BlocBuilder<HistoryCubit, HistoryState>(
       builder: (context, history) {
         if (history.searches.isEmpty && history.viewed.isEmpty) {
-          return _message(
-            Symbols.search,
-            'Search for movies, TV shows and actors',
-          );
+          return _message(Symbols.search, l10n.searchEmptyHint);
         }
 
         return ListView(
@@ -228,7 +232,7 @@ class SearchScreen extends StatelessWidget {
             if (history.searches.isNotEmpty) ...[
               _historyTitle(
                 context,
-                'Search History',
+                l10n.searchHistory,
                 context.read<HistoryCubit>().clearSearches,
               ),
               const SizedBox(height: 10),
@@ -247,7 +251,7 @@ class SearchScreen extends StatelessWidget {
             if (history.viewed.isNotEmpty) ...[
               _historyTitle(
                 context,
-                'Recently Viewed',
+                l10n.recentlyViewed,
                 context.read<HistoryCubit>().clearViewed,
               ),
               const SizedBox(height: 10),
@@ -332,10 +336,16 @@ class SearchScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(state.error!, style: const TextStyle(color: Colors.white)),
+            Text(
+              AppExceptionLocalizer.getMessage(
+                AppLocalizations.of(context)!,
+                state.error!,
+              ),
+              style: const TextStyle(color: Colors.white),
+            ),
             TextButton(
               onPressed: context.read<SearchCubit>().retry,
-              child: const Text('Try again'),
+              child: Text(AppLocalizations.of(context)!.tryAgain),
             ),
           ],
         ),
@@ -348,8 +358,8 @@ class SearchScreen extends StatelessWidget {
       return _message(
         Symbols.search_off,
         state.results.isEmpty
-            ? 'No results found'
-            : 'No results match your filters',
+            ? AppLocalizations.of(context)!.noSearchResults
+            : AppLocalizations.of(context)!.noResultsMatchFilters,
       );
     }
 

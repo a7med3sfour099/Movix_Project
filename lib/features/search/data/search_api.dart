@@ -23,13 +23,26 @@ abstract interface class SearchApiDataSource {
   });
   Future<Result<List<String>>> genreNames(SearchType type);
 }
+
 class SearchApi implements SearchApiDataSource {
-  SearchApi({ApiService? api, GenresService? genresService})
-    : _api = api ?? ApiService.instance,
-      _genresService = genresService ?? GenresService.instance;
+  String _tmdbLanguage(String languageCode) {
+    return switch (languageCode) {
+      'ar' => 'ar',
+      _ => 'en-US',
+    };
+  }
+
+  SearchApi({
+    ApiService? api,
+    GenresService? genresService,
+    String Function()? languageCode,
+  }) : _api = api ?? ApiService.instance,
+       _genresService = genresService ?? GenresService.instance,
+       _languageCode = languageCode ?? (() => 'en');
 
   final ApiService _api;
   final GenresService _genresService;
+  final String Function() _languageCode;
 
   @override
   Future<Result<List<SearchResult>>> search(
@@ -38,7 +51,9 @@ class SearchApi implements SearchApiDataSource {
     int maxPages = 5,
     CancelToken? cancelToken,
   }) async {
-    final genresResult = await _genresService.ensureLoaded();
+    final genresResult = await _genresService.ensureLoaded(
+      languageCode: _languageCode(),
+    );
 
     if (genresResult case Failure(:final exception)) {
       return Failure(exception);
@@ -117,7 +132,9 @@ class SearchApi implements SearchApiDataSource {
     int maxPages = 5,
     CancelToken? cancelToken,
   }) async {
-    final genresResult = await _genresService.ensureLoaded();
+    final genresResult = await _genresService.ensureLoaded(
+      languageCode: _languageCode(),
+    );
 
     if (genresResult case Failure(:final exception)) {
       return Failure(exception);
@@ -302,6 +319,7 @@ class SearchApi implements SearchApiDataSource {
         'query': ?query,
         'page': page,
         'include_adult': false,
+        'language': _tmdbLanguage(_languageCode()),
       },
       cancelToken: cancelToken,
       parser: (json) {
@@ -321,7 +339,9 @@ class SearchApi implements SearchApiDataSource {
 
   @override
   Future<Result<List<String>>> genreNames(SearchType type) async {
-    final loaded = await _genresService.ensureLoaded();
+    final loaded = await _genresService.ensureLoaded(
+      languageCode: _languageCode(),
+    );
 
     if (loaded case Failure(:final exception)) {
       return Failure(exception);

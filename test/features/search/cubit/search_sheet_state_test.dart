@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:movixapp/core/network/app_exceptions.dart';
 import 'package:movixapp/features/search/data/search_filters.dart';
 import 'package:movixapp/features/search/cubit/search_sheet_state.dart';
 
@@ -9,7 +10,7 @@ void main() {
         draft: const SearchFilters(),
         genres: ['Action'],
         loadingGenres: true,
-        genreError: 'Network error',
+        genreError: const NetworkException(),
       );
 
       final updated = state.copyWith(

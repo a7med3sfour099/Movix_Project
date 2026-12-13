@@ -7,6 +7,7 @@ import 'package:movixapp/features/details/views/media_details_view.dart';
 import 'package:movixapp/core/services/genres_service.dart';
 import 'package:movixapp/features/search/data/search_result.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 /// One row of the search results (poster, type badge, title, details, arrow).
 class SearchResultTile extends StatelessWidget {
@@ -17,12 +18,14 @@ class SearchResultTile extends StatelessWidget {
 
   const SearchResultTile({super.key, required this.result, this.onOpen});
 
-  String get _badge {
-    if (result.type == 'tv') return 'TV Show';
-    if (result.type == 'person'){
-      return result.gender == 1 ? 'Actress' : 'Actor';
+  String _badge(AppLocalizations l10n) {
+    if (result.type == 'tv') return l10n.tvShow;
+
+    if (result.type == 'person') {
+      return result.gender == 1 ? l10n.actress : l10n.actor;
     }
-    return 'Movie';
+
+    return l10n.movie;
   }
 
   String get _subtitle {
@@ -48,6 +51,7 @@ class SearchResultTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final subtitle = _subtitle;
 
     return GestureDetector(
@@ -61,7 +65,7 @@ class SearchResultTile extends StatelessWidget {
         ),
         child: Row(
           children: [
-            _poster(),
+            _poster(context),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -77,7 +81,7 @@ class SearchResultTile extends StatelessWidget {
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
-                      _badge,
+                      _badge(l10n),
                       style: const TextStyle(
                         color: AppColors.primary,
                         fontSize: 10,
@@ -155,7 +159,7 @@ class SearchResultTile extends StatelessWidget {
     );
   }
 
-  Widget _poster() {
+  Widget _poster(BuildContext context) {
     const width = 56.0;
     const height = 80.0;
     final placeholder = Container(
@@ -170,7 +174,7 @@ class SearchResultTile extends StatelessWidget {
     // Same upcoming look as Home: gray poster + banner
     if (!result.isPerson) {
       final banner = MediaPoster.isUnreleased(result.date)
-          ? MediaPoster.bannerFor(result.date)
+          ? MediaPoster.bannerFor(context, result.date)
           : null;
       return SizedBox(
         width: width,

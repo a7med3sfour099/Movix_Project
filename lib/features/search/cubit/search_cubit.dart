@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:movixapp/core/network/app_exceptions.dart';
 import 'package:movixapp/core/services/genres_service.dart';
 import 'package:movixapp/features/search/data/search_api.dart';
 import 'package:movixapp/features/search/data/search_filters.dart';
@@ -13,7 +14,7 @@ class SearchState {
   final SearchSort sort;
   final bool ascending;
   final bool loading;
-  final String? error;
+  final AppException? error;
   final List<SearchResult> results;
 
   const SearchState({
@@ -32,7 +33,7 @@ class SearchState {
     SearchSort? sort,
     bool? ascending,
     bool? loading,
-    String? error,
+    AppException? error,
     bool clearError = false,
     List<SearchResult>? results,
   }) {
@@ -128,10 +129,13 @@ class SearchCubit extends Cubit<SearchState> {
   Timer? _searchDebounce;
   int _requestId = 0;
 
-  SearchCubit({SearchApiDataSource? api, String initialQuery = ''})
-    : _api = api ?? SearchApi(),
-      searchController = TextEditingController(text: initialQuery),
-      super(const SearchState());
+  SearchCubit({
+    SearchApiDataSource? api,
+    String initialQuery = '',
+    String Function()? languageCode,
+  }) : _api = api ?? SearchApi(languageCode: languageCode),
+       searchController = TextEditingController(text: initialQuery),
+       super(const SearchState());
 
   SearchApiDataSource get searchApi => _api;
 
@@ -204,11 +208,7 @@ class SearchCubit extends Cubit<SearchState> {
       },
       failure: (exception) {
         emit(
-          state.copyWith(
-            loading: false,
-            results: const [],
-            error: exception.userMessage,
-          ),
+          state.copyWith(loading: false, results: const [], error: exception),
         );
       },
     );
@@ -232,11 +232,7 @@ class SearchCubit extends Cubit<SearchState> {
       },
       failure: (exception) {
         emit(
-          state.copyWith(
-            loading: false,
-            results: const [],
-            error: exception.userMessage,
-          ),
+          state.copyWith(loading: false, results: const [], error: exception),
         );
       },
     );
@@ -271,9 +267,7 @@ class SearchCubit extends Cubit<SearchState> {
 
   /// The Arabic button on the Search page: turns the Arabic filter on or off.
   void toggleArabic() {
-    applyFilters(
-      state.filters.copyWith(arabicOnly: !state.filters.arabicOnly),
-    );
+    applyFilters(state.filters.copyWith(arabicOnly: !state.filters.arabicOnly));
   }
 
   void applySort(SearchSort sort, bool ascending) {

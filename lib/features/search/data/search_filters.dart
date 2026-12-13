@@ -1,36 +1,35 @@
 import 'package:movixapp/core/services/genres_service.dart';
 import 'package:movixapp/features/search/data/search_result.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 enum SearchType { all, movies, tv }
 
 enum SearchSort { popularity, rating, releaseDate, title }
 
 extension SearchSortText on SearchSort {
-  String get label => switch (this) {
-    SearchSort.popularity => 'Popularity',
-    SearchSort.rating => 'Rating',
-    SearchSort.releaseDate => 'Release Date',
-    SearchSort.title => 'Title',
+  String label(AppLocalizations l10n) => switch (this) {
+    SearchSort.popularity => l10n.sortPopularity,
+    SearchSort.rating => l10n.sortRating,
+    SearchSort.releaseDate => l10n.sortReleaseDate,
+    SearchSort.title => l10n.sortTitle,
   };
 
-  /// The little hint shown next to each option in the sort sheet.
-  String hint(bool ascending) => switch (this) {
+  String hint(AppLocalizations l10n, bool ascending) => switch (this) {
     SearchSort.popularity =>
-      ascending ? 'Least popular first' : 'Most popular first',
+      ascending ? l10n.leastPopularFirst : l10n.mostPopularFirst,
     SearchSort.rating => ascending ? '0 → 10' : '10 → 0',
-    SearchSort.releaseDate => ascending ? 'Oldest first' : 'Newest first',
+    SearchSort.releaseDate => ascending ? l10n.oldestFirst : l10n.newestFirst,
     SearchSort.title => ascending ? 'A → Z' : 'Z → A',
   };
 }
 
-/// Decade chips: null = all time, 1980 = "older than 1990".
-const searchDecades = <int?>[null, 2020, 2010, 2000, 1990, 1980];
+const List<int?> searchDecades = [null, 2020, 2010, 2000, 1990, 1980];
 
-String decadeLabel(int? decade) => switch (decade) {
-  null => 'All Time',
-  1980 => 'Older',
-  _ => '${decade}s',
-};
+String decadeLabel(int? decade, AppLocalizations l10n) {
+  if (decade == null) return l10n.allTime;
+  if (decade == 1980) return l10n.older;
+  return l10n.decade(decade);
+}
 
 /// Turns a year into its decade (1980 = older than 1990).
 int decadeOf(int year) {

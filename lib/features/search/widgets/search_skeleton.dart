@@ -12,7 +12,7 @@ class SearchSkeleton extends StatelessWidget {
       enabled: true,
       effect: const ShimmerEffect(
         baseColor: AppColors.cardSurface,
-        highlightColor: AppColors.highlLight,
+        highlightColor: AppColors.highLight,
       ),
       child: ListView.separated(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),

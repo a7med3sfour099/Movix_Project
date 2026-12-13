@@ -1,10 +1,11 @@
+import 'package:movixapp/core/network/app_exceptions.dart';
 import 'package:movixapp/features/search/data/search_filters.dart';
 
 class SearchFilterSheetState {
   final SearchFilters draft;
   final List<String> genres;
   final bool loadingGenres;
-  final String? genreError;
+  final AppException? genreError;
 
   const SearchFilterSheetState({
     required this.draft,
@@ -17,7 +18,7 @@ class SearchFilterSheetState {
     SearchFilters? draft,
     List<String>? genres,
     bool? loadingGenres,
-    String? genreError,
+    AppException? genreError,
     bool clearGenreError = false,
   }) {
     return SearchFilterSheetState(

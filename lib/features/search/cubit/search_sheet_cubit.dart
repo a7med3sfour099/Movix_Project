@@ -24,7 +24,7 @@ class SearchFilterSheetCubit extends Cubit<SearchFilterSheetState> {
         emit(
           state.copyWith(
             loadingGenres: false,
-            genreError: exception.userMessage,
+            genreError: exception,
           ),
         );
       },
