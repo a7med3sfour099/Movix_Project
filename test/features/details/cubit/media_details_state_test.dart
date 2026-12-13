@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:movixapp/core/network/app_exceptions.dart';
 import 'package:movixapp/features/details/cubit/media_details_state.dart';
 
 void main() {
@@ -16,7 +17,7 @@ void main() {
         () {
       const state = MediaDetailsState(
         loading: true,
-        error: 'Error',
+        error: NetworkException(),
         selectedTab: 1,
       );
       final updated = state.copyWith(

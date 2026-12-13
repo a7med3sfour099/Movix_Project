@@ -10,6 +10,7 @@ import 'package:movixapp/features/auth/widgets/custom_snackbar.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:movixapp/features/details/data/rating_database.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 extension MediaDetailsX on MediaDetails {
   MediaItem toMediaItem() {
@@ -40,6 +41,7 @@ class MediaActionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final auth = firebaseAuth ?? FirebaseAuth.instance;
     final ratings = ratingDatabase ?? RatingDatabase();
     final libraryCubit = context.watch<LibraryCubit>();
@@ -59,7 +61,7 @@ class MediaActionBar extends StatelessWidget {
           Expanded(
             child: _ActionButton(
               icon: Symbols.star,
-              label: 'Rate Now',
+              label: l10n.rateNow,
               onTap: () async {
                 final isGuest = auth.currentUser?.isAnonymous ?? false;
 
@@ -99,7 +101,7 @@ class MediaActionBar extends StatelessWidget {
                 if (context.mounted) {
                   showCustomSnackBar(
                     context,
-                    message: 'Selected rating: $rating / 5',
+                    message: '${l10n.selectedRating}: $rating / 5',
                   );
                 }
               },
@@ -109,7 +111,7 @@ class MediaActionBar extends StatelessWidget {
           Expanded(
             child: _ActionButton(
               icon: Symbols.bookmark,
-              label: 'Watchlist',
+              label: l10n.watchlist,
               selected: isInWatchlist,
               onTap: () {
                 final isGuest = auth.currentUser?.isAnonymous ?? false;
@@ -122,13 +124,13 @@ class MediaActionBar extends StatelessWidget {
                   showDialog(
                     context: context,
                     builder: (dialogContext) => AreYouSureDialog(
-                      title: 'Remove from watchlist?',
-                      description:
-                          'Are you sure you want to remove this movie from your watchlist? It will no longer appear in your saved library.',
+                      title: l10n.removeFromWatchlistTitle,
+                      description: l10n.removeFromWatchlistDescription,
                       icon: Symbols.bookmark,
                       iconColor: AppColors.danger,
                       iconBackgroundColor: AppColors.dangerBackground,
-                      confirmText: 'Remove',
+                      confirmText: l10n.remove,
+                      cancelText: l10n.cancel,
                       confirmIcon: Symbols.delete,
                       confirmColor: const Color(0xFF990000),
                       onConfirm: () {
@@ -142,8 +144,7 @@ class MediaActionBar extends StatelessWidget {
                 )) {
                   showCustomSnackBar(
                     context,
-                    message:
-                        'Already watched, so it can\'t go to the watchlist',
+                    message: l10n.alreadyWatchedCannotAddWatchlist,
                   );
                 }
               },
@@ -153,20 +154,20 @@ class MediaActionBar extends StatelessWidget {
           Expanded(
             child: _ActionButton(
               icon: Symbols.favorite,
-              label: 'Favorite',
+              label: l10n.favorite,
               selected: isFavorite,
               onTap: () {
                 if (isFavorite) {
                   showDialog(
                     context: context,
                     builder: (dialogContext) => AreYouSureDialog(
-                      title: 'Remove from favorites?',
-                      description:
-                          'Are you sure you want to remove this movie from your favorites? It will no longer appear in your saved library.',
+                      title: l10n.removeFromFavoritesTitle,
+                      description: l10n.removeFromFavoritesDescription,
                       icon: Symbols.favorite,
                       iconColor: AppColors.danger,
                       iconBackgroundColor: AppColors.dangerBackground,
-                      confirmText: 'Remove',
+                      confirmText: l10n.remove,
+                      cancelText: l10n.cancel,
                       confirmIcon: Symbols.delete,
                       confirmColor: const Color(0xFF990000),
                       onConfirm: () {
@@ -191,7 +192,7 @@ class MediaActionBar extends StatelessWidget {
           Expanded(
             child: _ActionButton(
               icon: Symbols.check_circle,
-              label: 'Watched',
+              label: l10n.watched,
               selected: isWatched,
               onTap: () {
                 final isGuest = auth.currentUser?.isAnonymous ?? false;
@@ -205,13 +206,13 @@ class MediaActionBar extends StatelessWidget {
                   showDialog(
                     context: context,
                     builder: (dialogContext) => AreYouSureDialog(
-                      title: 'Remove from history?',
-                      description:
-                          'Are you sure you want to remove this title from your history? It will no longer count as watched.',
+                      title: l10n.removeFromHistoryTitle,
+                      description: l10n.removeFromHistoryDescription,
                       icon: Symbols.history,
                       iconColor: AppColors.danger,
                       iconBackgroundColor: AppColors.dangerBackground,
-                      confirmText: 'Remove',
+                      confirmText: l10n.remove,
+                      cancelText: l10n.cancel,
                       confirmIcon: Symbols.delete,
                       confirmColor: const Color(0xFF990000),
                       onConfirm: () {
@@ -222,7 +223,7 @@ class MediaActionBar extends StatelessWidget {
                   );
                 } else {
                   libraryCubit.markWatched(details.toMediaItem());
-                  showCustomSnackBar(context, message: 'Added to history');
+                  showCustomSnackBar(context, message: l10n.addedToHistory);
                 }
               },
             ),

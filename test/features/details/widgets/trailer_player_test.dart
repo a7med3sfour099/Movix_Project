@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movixapp/features/details/widgets/trailer_player.dart';
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
+import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
 class FakePlatformWebViewController extends PlatformWebViewController {
   FakePlatformWebViewController(super.params) : super.implementation();
@@ -95,7 +96,9 @@ void main() {
     WebViewPlatform.instance = FakeWebViewPlatform();
   });
 
-  testWidgets('TrailerPlayer renders debug text with video key', (tester) async {
+  testWidgets('TrailerPlayer builds the YouTube player scaffold', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
@@ -106,6 +109,6 @@ void main() {
       ),
     );
 
-    expect(find.textContaining('key: test_key_123'), findsOneWidget);
+    expect(find.byType(YoutubePlayerScaffold), findsOneWidget);
   });
 }

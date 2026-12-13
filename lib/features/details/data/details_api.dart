@@ -1,25 +1,37 @@
-import 'package:dio/dio.dart';
-import 'package:movixapp/core/network/dio_client.dart';
+import 'package:movixapp/core/network/api_service.dart';
+import 'package:movixapp/core/network/result.dart';
+import 'package:movixapp/core/network/tmdb_config.dart';
 import 'package:movixapp/features/details/data/media_details.dart';
 
 class DetailsApi {
-  DetailsApi({Dio? dio}) : _dio = dio ?? DioClient.instance.dio;
+  DetailsApi({ApiService? apiService, String Function()? languageCode})
+    : _apiService = apiService ?? ApiService.instance,
+      _languageCode = languageCode ?? (() => 'en');
 
-  final Dio _dio;
+  final ApiService _apiService;
+  final String Function() _languageCode;
 
-  /// One request gets everything the details screen needs.
-  Future<MediaDetails> getDetails(String type, int id) async {
+  String get _language {
+    return _languageCode() == 'ar' ? 'ar' : TmdbConfig.language;
+  }
+
+  String get _videoLanguages {
+    return _languageCode() == 'ar' ? 'ar,en,null' : 'en,null';
+  }
+
+  Future<Result<MediaDetails>> getDetails(String type, int id) {
     final extra = type == 'tv'
         ? 'videos,aggregate_credits,content_ratings'
         : 'videos,credits,release_dates';
-    final response = await _dio.get(
+
+    return _apiService.get<MediaDetails>(
       '/$type/$id',
-      queryParameters: {
+      query: {
         'append_to_response': extra,
-        // without this TMDB only returns videos in one language
-        'include_video_language': 'en,null',
+        'language': _language,
+        'include_video_language': _videoLanguages,
       },
+      parser: (json) => MediaDetails.fromJson(json, type),
     );
-    return MediaDetails.fromJson(response.data, type);
   }
 }

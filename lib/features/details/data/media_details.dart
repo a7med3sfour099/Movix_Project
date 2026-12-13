@@ -2,7 +2,6 @@ import 'package:movixapp/core/network/tmdb_config.dart';
 import 'package:movixapp/core/rating_calc.dart';
 import 'package:movixapp/features/details/data/cast_member.dart';
 
-
 class MediaDetails {
   final int id;
   final String type;
@@ -10,7 +9,8 @@ class MediaDetails {
   final String overview;
   final String date;
   final String year;
-  final String runtime;
+  final int runtimeMinutes;
+  final int numberOfSeasons;
   final String rating;
   final double rawRating;
   final int voteCount;
@@ -30,7 +30,8 @@ class MediaDetails {
     required this.overview,
     required this.date,
     required this.year,
-    required this.runtime,
+    this.runtimeMinutes = 0,
+    this.numberOfSeasons = 0,
     required this.rating,
     required this.rawRating,
     required this.voteCount,
@@ -58,14 +59,8 @@ class MediaDetails {
     final date = (tv ? json['first_air_date'] : json['release_date']) ?? '';
 
     // runtime: movie -> "2h 46m", tv -> "3 Seasons"
-    String runtime = '';
-    if (tv) {
-      final seasons = json['number_of_seasons'] as int? ?? 0;
-      if (seasons > 0) runtime = '$seasons Season${seasons == 1 ? '' : 's'}';
-    } else {
-      final minutes = json['runtime'] as int? ?? 0;
-      if (minutes > 0) runtime = '${minutes ~/ 60}h ${minutes % 60}m';
-    }
+    final runtimeMinutes = tv ? 0 : (json['runtime'] as int? ?? 0);
+    final numberOfSeasons = tv ? (json['number_of_seasons'] as int? ?? 0) : 0;
 
     final languages = json['spoken_languages'] as List? ?? [];
     final language = languages.isEmpty
@@ -88,7 +83,8 @@ class MediaDetails {
       overview: json['overview'] ?? '',
       date: date,
       year: date.length >= 4 ? date.substring(0, 4) : '',
-      runtime: runtime,
+      runtimeMinutes: runtimeMinutes,
+      numberOfSeasons: numberOfSeasons,
       rating: formatRating((json['vote_average'] ?? 0).toDouble()),
       rawRating: (json['vote_average'] ?? 0).toDouble(),
       voteCount: json['vote_count'] as int? ?? 0,
@@ -97,9 +93,12 @@ class MediaDetails {
       genres: [
         for (final g in (json['genres'] as List? ?? [])) g['name'] as String,
       ],
-      poster: poster == null ? null : TmdbConfig.posterUrl(poster, size: 'w500'),
-      backdrop:
-          backdrop == null ? null : TmdbConfig.posterUrl(backdrop, size: 'w1280'),
+      poster: poster == null
+          ? null
+          : TmdbConfig.posterUrl(poster, size: 'w500'),
+      backdrop: backdrop == null
+          ? null
+          : TmdbConfig.posterUrl(backdrop, size: 'w1280'),
       trailerKey: _trailerKey(json['videos']?['results'] as List? ?? []),
       cast: cast,
       status: json['status'] ?? '',

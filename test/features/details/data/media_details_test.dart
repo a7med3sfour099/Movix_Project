@@ -57,7 +57,7 @@ void main() {
       expect(details.isTv, isFalse);
       expect(details.title, 'Example Movie');
       expect(details.year, '2022');
-      expect(details.runtime, '2h 26m');
+      expect(details.runtimeMinutes, 146);
       expect(details.certification, 'PG-13');
       expect(details.language, 'English');
       expect(details.genres, ['Drama']);
@@ -97,7 +97,7 @@ void main() {
 
       expect(details.isTv, isTrue);
       expect(details.title, 'Example Series');
-      expect(details.runtime, '1 Season');
+      expect(details.numberOfSeasons, 1);
       expect(details.certification, 'TV-MA');
       expect(details.cast.single.character, 'Detective');
     });
@@ -107,7 +107,7 @@ void main() {
 
       expect(details.title, '');
       expect(details.year, '');
-      expect(details.runtime, '');
+      expect(details.runtimeMinutes, 0);
       expect(details.rating, 'NR');
       expect(details.genres, isEmpty);
       expect(details.cast, isEmpty);

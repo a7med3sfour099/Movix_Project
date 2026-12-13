@@ -5,18 +5,50 @@ import 'package:movixapp/Widgets/media_poster.dart';
 import 'package:movixapp/core/utils/date_utils.dart';
 import 'package:movixapp/features/details/data/media_details.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
+
 // Shows the title, backdrop, poster, and key details for movies and TV shows
 class MediaHeader extends StatelessWidget {
   final MediaDetails details;
   const MediaHeader({super.key, required this.details});
 
+  String _formatRuntime(AppLocalizations l10n) {
+    final d = details;
+
+    if (d.isTv) {
+      if (d.numberOfSeasons <= 0) return '';
+
+      final seasonLabel = d.numberOfSeasons == 1 ? l10n.season : l10n.seasons;
+
+      return '${d.numberOfSeasons} $seasonLabel';
+    }
+
+    if (d.runtimeMinutes <= 0) return '';
+
+    final hours = d.runtimeMinutes ~/ 60;
+    final minutes = d.runtimeMinutes % 60;
+
+    if (hours == 0) {
+      return '$minutes${l10n.minutes}';
+    }
+
+    if (minutes == 0) {
+      return '$hours${l10n.hours}';
+    }
+
+    return '$hours${l10n.hours} $minutes${l10n.minutes}';
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final d = details;
     // Same gray + COMING SOON look as the cards, for unreleased titles
-    final banner = d.isUnreleased ? MediaPoster.bannerFor(d.date) : null;
+    final banner = d.isUnreleased
+        ? (d.date.isEmpty ? l10n.stayTuned : l10n.comingSoon)
+        : null;
     final greenLine = [
-      d.isTv ? 'TV SHOW' : 'MOVIE',
+      d.isTv ? l10n.tvShow : l10n.movie,
       if (d.year.isNotEmpty) d.year,
     ].join(' \u2022 ');
 
@@ -45,7 +77,7 @@ class MediaHeader extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 14),
-                    Expanded(child: _titleBlock(greenLine)),
+                    Expanded(child: _titleBlock(greenLine, l10n)),
                   ],
                 ),
               ),
@@ -59,7 +91,7 @@ class MediaHeader extends StatelessWidget {
             runSpacing: 8,
             children: [
               if (d.language.isNotEmpty) InfoChip(text: d.language),
-              if (d.isUnreleased) const InfoChip(text: 'Not released yet'),
+              if (d.isUnreleased) InfoChip(text: l10n.notReleasedYet),
               for (final g in d.genres) InfoChip(text: g, highlight: true),
             ],
           ),
@@ -68,7 +100,8 @@ class MediaHeader extends StatelessWidget {
     );
   }
 
-  Widget _titleBlock(String greenLine) {
+  Widget _titleBlock(String greenLine, AppLocalizations l10n) {
+    final runtime = _formatRuntime(l10n);
     final d = details;
     final ratingText = d.voteCount == 0
         ? d.rating
@@ -111,7 +144,7 @@ class MediaHeader extends StatelessWidget {
             ),
             if (d.certification.isNotEmpty)
               InfoChip(text: d.certification, fontSize: 12),
-            if (d.runtime.isNotEmpty) InfoChip(text: d.runtime, fontSize: 12),
+            if (runtime.isNotEmpty) InfoChip(text: runtime, fontSize: 12),
           ],
         ),
       ],

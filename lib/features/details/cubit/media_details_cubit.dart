@@ -1,5 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:movixapp/features/details/data/details_api.dart';
+import 'package:movixapp/core/network/result.dart';
+
 import 'media_details_state.dart';
 
 class MediaDetailsCubit extends Cubit<MediaDetailsState> {
@@ -11,7 +13,8 @@ class MediaDetailsCubit extends Cubit<MediaDetailsState> {
     required this.type,
     required this.id,
     DetailsApi? api,
-  }) : _api = api ?? DetailsApi(),
+    String Function()? languageCode,
+  }) : _api = api ?? DetailsApi(languageCode: languageCode),
        super(const MediaDetailsState(loading: true));
 
   void selectTab(int index) {
@@ -22,18 +25,17 @@ class MediaDetailsCubit extends Cubit<MediaDetailsState> {
 
   Future<void> load() async {
     emit(state.copyWith(loading: true, clearError: true, clearDetails: true));
-    try {
-      final details = await _api.getDetails(type, id);
-      if (isClosed) return;
-      emit(state.copyWith(details: details, loading: false, clearError: true));
-    } catch (e) {
-      if (isClosed) return;
-      emit(
-        state.copyWith(
-          loading: false,
-          error: 'Something went wrong, try again',
-        ),
-      );
+
+    final result = await _api.getDetails(type, id);
+
+    if (isClosed) return;
+
+    switch (result) {
+      case Success(:final data):
+        emit(state.copyWith(details: data, loading: false, clearError: true));
+
+      case Failure(:final exception):
+        emit(state.copyWith(loading: false, error: exception));
     }
   }
 }

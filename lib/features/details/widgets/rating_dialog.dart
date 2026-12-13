@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -6,6 +5,7 @@ import 'package:movixapp/Widgets/custom_elevated_button.dart';
 import 'package:movixapp/Widgets/custom_text.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/features/details/cubit/rating.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 class RatingDialog extends StatelessWidget {
   final String mediaType;
@@ -19,6 +19,7 @@ class RatingDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return BlocProvider(
       create: (_) => RatingCubit(initialRating),
       child: BlocBuilder<RatingCubit, int>(
@@ -29,9 +30,7 @@ class RatingDialog extends StatelessWidget {
             backgroundColor: AppColors.background,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20),
-              side: BorderSide(
-                color: AppColors.primary.withValues(alpha: 0.3),
-              ),
+              side: BorderSide(color: AppColors.primary.withValues(alpha: 0.3)),
             ),
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -42,10 +41,7 @@ class RatingDialog extends StatelessWidget {
                     alignment: Alignment.centerRight,
                     child: IconButton(
                       onPressed: () => Navigator.pop(context),
-                      icon: const Icon(
-                        Symbols.close,
-                        color: Colors.white70,
-                      ),
+                      icon: const Icon(Symbols.close, color: Colors.white70),
                     ),
                   ),
 
@@ -59,7 +55,9 @@ class RatingDialog extends StatelessWidget {
                   const SizedBox(height: 12),
 
                   CustomText(
-                    text: 'Rate this ${mediaType == 'tv' ? 'TV Show' : 'Movie'}',
+                    text: mediaType == 'tv'
+                        ? l10n.rateThisTvShow
+                        : l10n.rateThisMovie,
                     size: 21,
                     color: AppColors.secondary,
                     weight: FontWeight.bold,
@@ -68,8 +66,8 @@ class RatingDialog extends StatelessWidget {
 
                   const SizedBox(height: 10),
 
-                  const CustomText(
-                    text: 'How would you rate it?',
+                  CustomText(
+                    text: l10n.howWouldYouRateIt,
                     size: 16,
                     color: AppColors.secondary,
                     textAlign: TextAlign.center,
@@ -79,7 +77,7 @@ class RatingDialog extends StatelessWidget {
                   Row(
                     children: List.generate(
                       5,
-                          (index) => Expanded(
+                      (index) => Expanded(
                         child: IconButton(
                           padding: EdgeInsets.zero,
                           visualDensity: VisualDensity.compact,
@@ -102,7 +100,7 @@ class RatingDialog extends StatelessWidget {
                   const SizedBox(height: 12),
 
                   CustomText(
-                    text: rating == 0 ? 'Select your rating' : '$rating / 5',
+                    text: rating == 0 ? l10n.selectYourRating : '$rating / 5',
                     size: 18,
                     color: AppColors.primary,
                     weight: FontWeight.bold,
@@ -111,7 +109,7 @@ class RatingDialog extends StatelessWidget {
                   const SizedBox(height: 24),
 
                   CustomElevatedbutton(
-                    text: 'Submit Rating',
+                    text: l10n.submitRating,
                     onPressed: rating == 0
                         ? null
                         : () => Navigator.pop(context, rating),
@@ -122,8 +120,8 @@ class RatingDialog extends StatelessWidget {
 
                   TextButton(
                     onPressed: () => Navigator.pop(context),
-                    child: const CustomText(
-                      text: 'Cancel',
+                    child: CustomText(
+                      text: l10n.cancel,
                       size: 14,
                       color: AppColors.secondary,
                     ),

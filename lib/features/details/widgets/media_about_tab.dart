@@ -3,6 +3,7 @@ import 'package:movixapp/Widgets/expandable_text.dart';
 import 'package:movixapp/Widgets/section_title.dart';
 import 'package:movixapp/features/details/data/media_details.dart';
 import 'package:movixapp/features/details/widgets/star_rating.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 class MediaAboutTab extends StatelessWidget {
   final MediaDetails details;
@@ -11,20 +12,21 @@ class MediaAboutTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final overview = details.overview.isEmpty
-        ? 'No overview available yet.'
+        ? l10n.noOverviewAvailable
         : details.overview;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionTitle(title: 'Overview'),
+        SectionTitle(title: l10n.overview),
         const SizedBox(height: 12),
         ExpandableText(text: overview),
         const SizedBox(height: 28),
         Row(
           children: [
-            const Text(
-              'Average Rating',
+            Text(
+              l10n.averageRating,
               style: TextStyle(
                 color: Colors.white,
                 fontSize: 18,

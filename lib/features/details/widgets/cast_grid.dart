@@ -3,6 +3,7 @@ import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/Widgets/person_avatar.dart';
 import 'package:movixapp/features/actors/screens/actor_profile_screen.dart';
 import 'package:movixapp/features/details/data/cast_member.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 /// 3-column grid of the cast. Tap a person to open the actor profile.
 class CastGrid extends StatelessWidget {
@@ -16,11 +17,12 @@ class CastGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (cast.isEmpty) {
-      return const Padding(
+      final l10n = AppLocalizations.of(context)!;
+      return Padding(
         padding: EdgeInsets.symmetric(vertical: 40),
         child: Center(
           child: Text(
-            'Cast not announced yet',
+            l10n.castNotAnnouncedYet,
             style: TextStyle(color: AppColors.tertiary),
           ),
         ),

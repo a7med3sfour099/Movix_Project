@@ -1,22 +1,23 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:movixapp/core/network/app_exceptions.dart';
+import 'package:movixapp/core/network/result.dart';
 import 'package:movixapp/features/details/cubit/media_details_cubit.dart';
 import 'package:movixapp/features/details/cubit/media_details_state.dart';
 import 'package:movixapp/features/details/data/details_api.dart';
 import 'package:movixapp/features/details/data/media_details.dart';
 
 class FakeDetailsApi extends DetailsApi {
-  FakeDetailsApi(this.result, {this.error});
+  FakeDetailsApi(this.result);
 
-  final MediaDetails result;
-  final Object? error;
+  final Result<MediaDetails> result;
+
   String? requestedType;
   int? requestedId;
 
   @override
-  Future<MediaDetails> getDetails(String type, int id) async {
+  Future<Result<MediaDetails>> getDetails(String type, int id) async {
     requestedType = type;
     requestedId = id;
-    if (error != null) throw error!;
     return result;
   }
 }
@@ -28,7 +29,7 @@ const _details = MediaDetails(
   overview: '',
   date: '',
   year: '',
-  runtime: '',
+  runtimeMinutes: 0,
   rating: '7.0',
   rawRating: 7,
   voteCount: 0,
@@ -45,12 +46,17 @@ const _details = MediaDetails(
 void main() {
   group('MediaDetailsCubit', () {
     test('loads media details and emits the result', () async {
-      final api = FakeDetailsApi(_details);
+      final api = FakeDetailsApi(Success(_details));
       final cubit = MediaDetailsCubit(type: 'movie', id: 12, api: api);
+
       final states = expectLater(
         cubit.stream,
         emitsInOrder([
-          isA<MediaDetailsState>().having((state) => state.loading, 'loading', true),
+          isA<MediaDetailsState>().having(
+            (state) => state.loading,
+            'loading',
+            true,
+          ),
           isA<MediaDetailsState>()
               .having((state) => state.loading, 'loading', false)
               .having((state) => state.details, 'details', _details),
@@ -62,31 +68,32 @@ void main() {
 
       expect(api.requestedType, 'movie');
       expect(api.requestedId, 12);
+
       await cubit.close();
     });
 
-    test('emits a user-facing error when loading fails', () async {
-      final cubit = MediaDetailsCubit(
-        type: 'tv',
-        id: 13,
-        api: FakeDetailsApi(_details, error: Exception('offline')),
-      );
+    test('emits an error when loading fails', () async {
+      final api = FakeDetailsApi(Failure(const NetworkException()));
+
+      final cubit = MediaDetailsCubit(type: 'tv', id: 13, api: api);
+
       final states = expectLater(
         cubit.stream,
         emitsInOrder([
-          isA<MediaDetailsState>().having((state) => state.loading, 'loading', true),
+          isA<MediaDetailsState>().having(
+            (state) => state.loading,
+            'loading',
+            true,
+          ),
           isA<MediaDetailsState>()
               .having((state) => state.loading, 'loading', false)
-              .having(
-                (state) => state.error,
-                'error',
-                'Something went wrong, try again',
-              ),
+              .having((state) => state.error, 'error', isA<NetworkException>()),
         ]),
       );
 
       await cubit.load();
       await states;
+
       await cubit.close();
     });
 
@@ -94,19 +101,27 @@ void main() {
       final cubit = MediaDetailsCubit(
         type: 'movie',
         id: 12,
-        api: FakeDetailsApi(_details),
+        api: FakeDetailsApi(Success(_details)),
       );
+
       final states = expectLater(
         cubit.stream,
         emitsInOrder([
-          isA<MediaDetailsState>().having((state) => state.selectedTab, 'tab', 1),
+          isA<MediaDetailsState>().having(
+            (state) => state.selectedTab,
+            'tab',
+            1,
+          ),
         ]),
       );
 
       cubit.selectTab(0);
       cubit.selectTab(1);
+
       await states;
+
       expect(cubit.state.selectedTab, 1);
+
       await cubit.close();
     });
   });

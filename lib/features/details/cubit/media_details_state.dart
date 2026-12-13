@@ -1,8 +1,9 @@
+import 'package:movixapp/core/network/app_exceptions.dart';
 import 'package:movixapp/features/details/data/media_details.dart';
 
 class MediaDetailsState {
   final bool loading;
-  final String? error;
+  final AppException? error;
   final MediaDetails? details;
   final int selectedTab;
 
@@ -15,7 +16,7 @@ class MediaDetailsState {
 
   MediaDetailsState copyWith({
     bool? loading,
-    String? error,
+    AppException? error,
     bool clearError = false,
     MediaDetails? details,
     bool clearDetails = false,

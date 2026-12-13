@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/features/details/cubit/trailer_player_cubit.dart';
-import 'package:movixapp/features/details/cubit/trailer_player_state.dart';
 
 // Plays YouTube videos in the app with fullscreen support
 class TrailerPlayer extends StatelessWidget {
@@ -55,12 +54,6 @@ class _TrailerPlayerView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        BlocBuilder<TrailerPlayerCubit, TrailerPlayerState>(
-          builder: (context, state) => Text(
-            state.debugText,
-            style: const TextStyle(color: AppColors.tertiary, fontSize: 11),
-          ),
-        ),
       ],
     );
   }

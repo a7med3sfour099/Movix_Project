@@ -7,6 +7,7 @@ import 'package:movixapp/features/details/data/media_details.dart';
 import 'package:movixapp/features/details/data/rating_database.dart';
 import 'package:movixapp/features/details/widgets/media_action_bar.dart';
 import 'package:movixapp/features/library/cubit/library_cubit.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 class MockFirebaseAuth extends Mock implements FirebaseAuth {}
 
@@ -17,7 +18,7 @@ const _details = MediaDetails(
   overview: '',
   date: '',
   year: '',
-  runtime: '',
+  runtimeMinutes: 0,
   rating: '',
   rawRating: 0,
   voteCount: 0,
@@ -43,6 +44,8 @@ void main() {
       BlocProvider.value(
         value: cubit,
         child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: Center(
               child: MediaActionBar(
@@ -55,10 +58,13 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Rate Now'), findsOneWidget);
-    expect(find.text('Watchlist'), findsOneWidget);
-    expect(find.text('Favorite'), findsOneWidget);
-    expect(find.text('Watched'), findsOneWidget);
+    final context = tester.element(find.byType(MediaActionBar));
+    final l10n = AppLocalizations.of(context)!;
+
+    expect(find.text(l10n.rateNow), findsOneWidget);
+    expect(find.text(l10n.watchlist), findsOneWidget);
+    expect(find.text(l10n.favorite), findsOneWidget);
+    expect(find.text(l10n.watched), findsOneWidget);
 
     await cubit.close();
   });

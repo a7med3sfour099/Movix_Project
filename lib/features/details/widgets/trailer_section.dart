@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:movixapp/Widgets/section_title.dart';
 import 'package:movixapp/features/details/widgets/trailer_player.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 /// "Official Trailer" title + player.
 /// Shows a small message when TMDB has no trailer for this title.
@@ -12,13 +13,14 @@ class TrailerSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final key = videoKey;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SectionTitle(title: 'Official Trailer'),
+          SectionTitle(title: l10n.officialTrailer),
           const SizedBox(height: 12),
           if (key != null)
             TrailerPlayer(key: ValueKey(key), videoKey: key)
@@ -31,9 +33,9 @@ class TrailerSection extends StatelessWidget {
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(color: AppColors.border),
                 ),
-                child: const Center(
+                child: Center(
                   child: Text(
-                    'Trailer not available yet',
+                    l10n.trailerNotAvailable,
                     style: TextStyle(color: AppColors.tertiary),
                   ),
                 ),
