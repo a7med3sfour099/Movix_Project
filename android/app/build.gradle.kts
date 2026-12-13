@@ -72,13 +72,15 @@ android {
     }
 
     signingConfigs {
-        create("release") {
+    create("release") {
+        if (releaseStoreFile.isNotBlank()) {
             keyAlias = releaseKeyAlias
             keyPassword = releaseKeyPassword
             storeFile = file(releaseStoreFile)
             storePassword = releaseStorePassword
         }
     }
+}
 
     buildTypes {
         release {
