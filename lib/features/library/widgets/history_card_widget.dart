@@ -3,9 +3,8 @@ import 'package:gap/gap.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:movixapp/Widgets/are_you_sure_dialog.dart';
 import 'package:movixapp/Widgets/custom_text.dart';
-import 'package:movixapp/core/constants/app_colors.dart';
-import 'package:movixapp/features/home/data/media_item.dart';
 import 'package:movixapp/Widgets/media_poster.dart';
+import 'package:movixapp/features/home/data/media_item.dart';
 import 'package:movixapp/l10n/app_localizations.dart';
 
 class HistoryCard extends StatelessWidget {
@@ -29,6 +28,13 @@ class HistoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    final overlayColor = Colors.black.withValues(alpha: 0.68);
+    final deleteBackground = colorScheme.surface.withValues(alpha: 0.95);
+    final deleteBorder = colorScheme.outlineVariant;
+
     return GestureDetector(
       onTap: onTap,
       child: Column(
@@ -43,11 +49,11 @@ class HistoryCard extends StatelessWidget {
                   left: 8,
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 3,
+                      horizontal: 7,
+                      vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0x990F1F1A),
+                      color: overlayColor,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
@@ -65,27 +71,27 @@ class HistoryCard extends StatelessWidget {
                 right: 8,
                 child: Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 3,
+                    horizontal: 7,
+                    vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0x990F1F1A),
+                    color: overlayColor,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
+                      Icon(
                         Symbols.star,
                         size: 12,
                         fill: 1,
-                        color: AppColors.primary,
+                        color: colorScheme.primary,
                       ),
                       const SizedBox(width: 3),
                       Text(
                         item.rating,
                         style: const TextStyle(
-                          color: AppColors.primary,
+                          color: Colors.white,
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
                         ),
@@ -97,40 +103,42 @@ class HistoryCard extends StatelessWidget {
               Positioned(
                 bottom: 8,
                 right: 8,
-                child: GestureDetector(
-                  onTap: () {
-                    showDialog(
-                      context: context,
-                      builder: (dialogContext) => AreYouSureDialog(
-                        title: l10n.deleteFromHistoryTitle,
-                        description: l10n.removeHistoryItemConfirmation,
-                        icon: Symbols.history,
-                        iconColor: AppColors.danger,
-                        iconBackgroundColor: AppColors.dangerBackground,
-                        confirmIcon: Symbols.delete,
-                        confirmText: l10n.remove,
-                        cancelText: l10n.cancel,
-                        confirmColor: const Color(0xFF990000),
-                        onConfirm: () {
-                          Navigator.of(dialogContext).pop();
-                          onDelete();
-                        },
-                        onCancel: () => Navigator.of(dialogContext).pop(),
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: () {
+                      showDialog(
+                        context: context,
+                        builder: (dialogContext) => AreYouSureDialog(
+                          title: l10n.deleteFromHistoryTitle,
+                          description: l10n.removeHistoryItemConfirmation,
+                          icon: Symbols.history,
+                          confirmIcon: Symbols.delete,
+                          confirmText: l10n.remove,
+                          cancelText: l10n.cancel,
+                          confirmColor: colorScheme.error,
+                          onConfirm: () {
+                            Navigator.of(dialogContext).pop();
+                            onDelete();
+                          },
+                          onCancel: () => Navigator.of(dialogContext).pop(),
+                        ),
+                      );
+                    },
+                    customBorder: const CircleBorder(),
+                    child: Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: deleteBackground,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: deleteBorder),
                       ),
-                    );
-                  },
-                  child: Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: const Color(0xCC131D1B),
-                      shape: BoxShape.circle,
-                      border: Border.all(color: const Color(0xFF2D3735)),
-                    ),
-                    child: const Icon(
-                      Symbols.delete,
-                      size: 18,
-                      color: AppColors.danger,
+                      child: Icon(
+                        Symbols.delete,
+                        size: 18,
+                        color: colorScheme.error,
+                      ),
                     ),
                   ),
                 ),
@@ -152,7 +160,7 @@ class HistoryCard extends StatelessWidget {
                         children: [
                           CustomText(
                             text: item.title,
-                            color: Colors.white,
+                            color: colorScheme.onSurface,
                             size: 14,
                             weight: FontWeight.bold,
                             maxLines: 1,
@@ -163,7 +171,7 @@ class HistoryCard extends StatelessWidget {
                             text: item.type == 'tv'
                                 ? l10n.tvShows
                                 : (item.date.isNotEmpty ? item.date : ''),
-                            color: AppColors.tertiary,
+                            color: colorScheme.onSurfaceVariant,
                             size: 13,
                           ),
                         ],
@@ -172,22 +180,27 @@ class HistoryCard extends StatelessWidget {
                   ],
                 ),
                 const Gap(12),
-
-                /// Green = not in favorites yet. Grey "In favorite" = it is
-                /// there, press again to remove it (same as the Library cards).
                 SizedBox(
                   width: double.infinity,
-                  height: 35,
+                  height: 40,
                   child: ElevatedButton(
                     onPressed: onFavorite,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: isFavorite
-                          ? AppColors.border
-                          : AppColors.primary,
+                          ? colorScheme.primary.withValues(alpha: 0.12)
+                          : colorScheme.primary,
                       foregroundColor: isFavorite
-                          ? AppColors.tertiary
-                          : AppColors.darkSurface,
-                      padding: EdgeInsets.zero,
+                          ? colorScheme.primary
+                          : colorScheme.onPrimary,
+                      side: isFavorite
+                          ? BorderSide(
+                              color: colorScheme.primary.withValues(
+                                alpha: 0.65,
+                              ),
+                              width: 1.2,
+                            )
+                          : BorderSide.none,
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
