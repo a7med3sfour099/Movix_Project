@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/features/auth/widgets/custom_auth_appbar.dart';
 import 'package:movixapp/features/settings/widgets/about_card.dart';
 import 'package:movixapp/l10n/app_localizations.dart';
@@ -11,7 +10,6 @@ class PrivacyPolicyView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: CustomAppbar(
         title: l10n.privacyPolicy,
         back: true,

@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:movixapp/Widgets/custom_text.dart';
@@ -20,6 +21,17 @@ class LanguageDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final backgroundColor =
+        isDark ? AppColors.background : LightColors.background;
+    final titleColor =
+        isDark ? AppColors.secondary : LightColors.secondary;
+    final subtitleColor =
+        isDark ? AppColors.mutedText : LightColors.tertiary;
+    final primaryColor =
+        isDark ? AppColors.primary : LightColors.primary;
+
     return BlocProvider(
       create: (_) => LanguageSelectionCubit(currentLanguage),
       child: BlocBuilder<LanguageSelectionCubit, LanguageSelectionState>(
@@ -31,7 +43,7 @@ class LanguageDialog extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: AppColors.background,
+                color: backgroundColor,
                 borderRadius: BorderRadius.circular(24),
               ),
               child: Column(
@@ -40,8 +52,8 @@ class LanguageDialog extends StatelessWidget {
                 children: [
                   Text(
                     l10n.chooseYourLanguage,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: titleColor,
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
                     ),
@@ -49,7 +61,10 @@ class LanguageDialog extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text(
                     l10n.selectYourPreferredLanguage,
-                    style: const TextStyle(color: Colors.white70, fontSize: 13),
+                    style: TextStyle(
+                      color: subtitleColor,
+                      fontSize: 13,
+                    ),
                   ),
                   const SizedBox(height: 24),
 
@@ -88,7 +103,7 @@ class LanguageDialog extends StatelessWidget {
                           onPressed: () => Navigator.pop(context),
                           child: CustomText(
                             text: l10n.cancel,
-                            color: AppColors.secondary,
+                            color: titleColor,
                             weight: FontWeight.bold,
                           ),
                         ),
@@ -100,13 +115,14 @@ class LanguageDialog extends StatelessWidget {
                             _confirmLanguage(context, state.selectedLanguage);
                           },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primary.withValues(
+                            backgroundColor: primaryColor.withValues(
                               alpha: 0.75,
                             ),
-                            foregroundColor: AppColors.secondary,
+                            foregroundColor: titleColor,
                           ),
                           child: CustomText(
                             text: l10n.confirm,
+                            color: isDark ? Colors.white : Colors.white,
                             weight: FontWeight.bold,
                           ),
                         ),
@@ -140,6 +156,23 @@ class _LanguageOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final primaryColor =
+        isDark ? AppColors.primary : LightColors.primary;
+    final titleColor =
+        isDark ? AppColors.secondary : LightColors.secondary;
+    final subtitleColor =
+        isDark ? AppColors.mutedText : LightColors.tertiary;
+
+    final unselectedBackground = isDark
+        ? Colors.white.withValues(alpha: 0.04)
+        : LightColors.inputFieldBackground.withValues(alpha: 0.35);
+
+    final unselectedBorder = isDark
+        ? Colors.white.withValues(alpha: 0.08)
+        : LightColors.border;
+
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -149,13 +182,11 @@ class _LanguageOption extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
           decoration: BoxDecoration(
             color: isSelected
-                ? AppColors.primary.withValues(alpha: 0.15)
-                : Colors.white.withValues(alpha: 0.04),
+                ? primaryColor.withValues(alpha: 0.15)
+                : unselectedBackground,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: isSelected
-                  ? AppColors.primary
-                  : Colors.white.withValues(alpha: 0.08),
+              color: isSelected ? primaryColor : unselectedBorder,
             ),
           ),
           child: Row(
@@ -168,8 +199,8 @@ class _LanguageOption extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: titleColor,
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                       ),
@@ -177,8 +208,8 @@ class _LanguageOption extends StatelessWidget {
                     const SizedBox(height: 3),
                     Text(
                       subtitle,
-                      style: const TextStyle(
-                        color: Colors.white70,
+                      style: TextStyle(
+                        color: subtitleColor,
                         fontSize: 12,
                       ),
                     ),
@@ -187,7 +218,7 @@ class _LanguageOption extends StatelessWidget {
               ),
               Icon(
                 isSelected ? Icons.check_circle : Icons.circle_outlined,
-                color: isSelected ? AppColors.primary : Colors.white38,
+                color: isSelected ? primaryColor : subtitleColor,
               ),
             ],
           ),

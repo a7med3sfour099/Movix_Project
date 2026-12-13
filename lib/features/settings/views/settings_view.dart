@@ -1,16 +1,20 @@
+
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
 import 'package:movixapp/features/auth/widgets/custom_auth_appbar.dart';
-import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/features/settings/styles/settings_text_styles.dart';
 import 'package:movixapp/features/settings/widgets/language_dialog.dart';
 import 'package:movixapp/features/settings/widgets/settings_tile.dart';
 import 'package:movixapp/features/settings/widgets/settings_switch_tile.dart';
 import 'package:movixapp/features/settings/widgets/logout_button.dart';
 import 'package:movixapp/features/settings/widgets/logout_dialog.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:movixapp/features/settings/cubit/settings_cubit.dart';
+
 import 'package:movixapp/core/services/auth_service.dart';
 import 'package:movixapp/core/localization/locale_cubit.dart';
+import 'package:movixapp/core/theme/app_theme_cubit.dart';
+
 import 'package:movixapp/l10n/app_localizations.dart';
 
 class SettingsView extends StatelessWidget {
@@ -21,10 +25,10 @@ class SettingsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+
     return BlocProvider(
       create: (context) => SettingsCubit(),
       child: Scaffold(
-        backgroundColor: AppColors.background,
         appBar: CustomAppbar(
           title: l10n.settings,
           back: true,
@@ -36,14 +40,21 @@ class SettingsView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(l10n.profile, style: SettingsTextStyles.sectionTitle),
+                // Profile Section
+                Text(
+                  l10n.profile,
+                  style: SettingsTextStyles.sectionTitle(context),
+                ),
+
                 _tileGap,
+
                 SettingsTile(
                   title: l10n.editProfile,
                   onTap: () {
                     Navigator.pushNamed(context, '/edit-profile');
                   },
                 ),
+
                 FutureBuilder<bool>(
                   future: authService.value.signedInWithPassword,
                   builder: (context, snapshot) {
@@ -57,38 +68,71 @@ class SettingsView extends StatelessWidget {
                         SettingsTile(
                           title: l10n.changePassword,
                           onTap: () {
-                            Navigator.pushNamed(context, '/change-password');
+                            Navigator.pushNamed(
+                              context,
+                              '/change-password',
+                            );
                           },
                         ),
                       ],
                     );
                   },
                 ),
-                SizedBox(height: 20),
-                Text(l10n.preference, style: SettingsTextStyles.sectionTitle),
+
+                const SizedBox(height: 20),
+
+                // Preferences Section
+                Text(
+                  l10n.preference,
+                  style: SettingsTextStyles.sectionTitle(context),
+                ),
+
                 _tileGap,
+
+                // Notifications Switch
                 BlocBuilder<SettingsCubit, bool>(
                   builder: (context, state) {
                     return SettingsSwitchTile(
                       title: l10n.notifications,
                       value: state,
                       onChanged: (value) {
-                        context.read<SettingsCubit>().toggleNotifications(
-                          value,
-                        );
+                        context
+                            .read<SettingsCubit>()
+                            .toggleNotifications(value);
                       },
                     );
                   },
                 ),
 
-                const SizedBox(height: 12),
+                _tileGap,
+
+                // Dark Mode Switch
+                BlocBuilder<ThemeCubit, ThemeMode>(
+                  builder: (context, themeMode) {
+                    final isDarkMode = themeMode == ThemeMode.dark;
+
+                    return SettingsSwitchTile(
+                      title: l10n.darkMode,
+                      value: isDarkMode,
+                      onChanged: (value) {
+                        context.read<ThemeCubit>().toggleTheme(value);
+                      },
+                    );
+                  },
+                ),
+
+                _tileGap,
+
+                // Language Tile
                 BlocBuilder<LocaleCubit, Locale>(
                   builder: (context, locale) {
                     return SettingsTile(
                       title: l10n.language,
                       trailing: Text(
-                        locale.languageCode == 'ar' ? 'العربية' : 'English',
-                        style: SettingsTextStyles.tileTitle,
+                        locale.languageCode == 'ar'
+                            ? 'العربية'
+                            : 'English',
+                        style: SettingsTextStyles.tileTitle(context),
                       ),
                       onTap: () {
                         showDialog(
@@ -103,36 +147,56 @@ class SettingsView extends StatelessWidget {
                     );
                   },
                 ),
-                SizedBox(height: 20),
-                Text(l10n.about, style: SettingsTextStyles.sectionTitle),
+
+                const SizedBox(height: 20),
+
+                // About Section
+                Text(
+                  l10n.about,
+                  style: SettingsTextStyles.sectionTitle(context),
+                ),
+
                 _tileGap,
+
                 SettingsTile(
                   title: l10n.aboutApp,
                   onTap: () {
                     Navigator.pushNamed(context, '/about-us');
                   },
                 ),
+
                 _tileGap,
+
                 SettingsTile(
                   title: l10n.privacyPolicy,
                   onTap: () {
                     Navigator.pushNamed(context, '/privacy-policy');
                   },
                 ),
+
                 _tileGap,
+
                 SettingsTile(
                   title: l10n.termsAndConditions,
                   onTap: () {
-                    Navigator.pushNamed(context, '/terms-and-conditions');
+                    Navigator.pushNamed(
+                      context,
+                      '/terms-and-conditions',
+                    );
                   },
                 ),
-                SizedBox(height: 15),
+
+                const SizedBox(height: 15),
+
+                // Logout Button
                 Center(
                   child: LogoutButton(
                     onPressed: () {
                       showDialog(
                         context: context,
-                        builder: (dialogContext) => const LogoutDialog(),
+                        builder: (dialogContext) {
+                          return const LogoutDialog();
+                        },
                       );
                     },
                   ),

@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/features/settings/styles/settings_text_styles.dart';
@@ -16,8 +17,12 @@ class SettingsTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Material(
-      color: AppColors.inputFieldBackground,
+      color: isDark
+          ? AppColors.inputFieldBackground
+          : LightColors.inputFieldBackground,
       borderRadius: BorderRadius.circular(10),
       child: InkWell(
         borderRadius: BorderRadius.circular(10),
@@ -27,8 +32,20 @@ class SettingsTile extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
             children: [
-              Expanded(child: Text(title, style: SettingsTextStyles.tileTitle,)),
-              trailing?? const Icon(Icons.chevron_right_rounded, size: 20, color:Color(0xFF78958E))
+              Expanded(
+                child: Text(
+                  title,
+                  style: SettingsTextStyles.tileTitle(context),
+                ),
+              ),
+              trailing ??
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    size: 20,
+                    color: isDark
+                        ? const Color(0xFF78958E)
+                        : LightColors.tertiary,
+                  ),
             ],
           ),
         ),

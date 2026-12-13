@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 
@@ -17,14 +18,19 @@ class AboutCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF182120),
+        color: isDark ? const Color(0xFF182120) : LightColors.quaternary,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: const Color.fromRGBO(60, 74, 66, 0.3),
+          color: isDark
+              ? const Color.fromRGBO(60, 74, 66, 0.3)
+              : LightColors.border,
           width: 1,
         ),
       ),
@@ -35,15 +41,17 @@ class AboutCard extends StatelessWidget {
             width: 32,
             height: 32,
             decoration: BoxDecoration(
-              color: const Color(0xFF2D3735),
+              color: isDark
+                  ? const Color(0xFF2D3735)
+                  : LightColors.inputSurface,
               borderRadius: BorderRadius.circular(8),
             ),
             child: leadingText != null
                 ? Center(
                     child: Text(
                       leadingText!,
-                      style: const TextStyle(
-                        color: AppColors.primary,
+                      style: TextStyle(
+                        color: theme.colorScheme.primary,
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                         fontFamily: 'JakartaSans',
@@ -53,7 +61,7 @@ class AboutCard extends StatelessWidget {
                 : Icon(
                     icon,
                     size: 18,
-                    color: AppColors.primary,
+                    color: theme.colorScheme.primary,
                   ),
           ),
           const SizedBox(width: 12),
@@ -64,8 +72,8 @@ class AboutCard extends StatelessWidget {
               children: [
                 Text(
                   title.toUpperCase(),
-                  style: const TextStyle(
-                    color: AppColors.primary,
+                  style: TextStyle(
+                    color: theme.colorScheme.primary,
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.5,
@@ -76,8 +84,10 @@ class AboutCard extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                   content,
-                  style: const TextStyle(
-                    color: Color(0xFFBBCABF),
+                  style: TextStyle(
+                    color: isDark
+                        ? const Color(0xFFBBCABF)
+                        : LightColors.secondary,
                     fontSize: 12,
                     fontWeight: FontWeight.w400,
                     height: 1.6,
