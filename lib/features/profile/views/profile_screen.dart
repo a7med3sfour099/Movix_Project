@@ -1,11 +1,11 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:movixapp/Widgets/custom_text.dart';
 import 'package:movixapp/core/bottom_bar.dart';
-import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/core/services/auth_service.dart';
 import 'package:movixapp/features/auth/widgets/custom_auth_appbar.dart';
 import 'package:movixapp/features/library/cubit/library_cubit.dart';
@@ -23,44 +23,55 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
+
     final currentUser = displayName == null
         ? authService.value.currentUser
         : null;
+
     final libraryState = context.watch<LibraryCubit>().state;
+
     final watchlistMovies = libraryState.watchlist
         .where((i) => i.type != 'tv')
         .length
         .toString();
+
     final watchlistTv = libraryState.watchlist
         .where((i) => i.type == 'tv')
         .length
         .toString();
+
     final favoriteMovies = libraryState.favorites
         .where((i) => i.type != 'tv')
         .length
         .toString();
+
     final favoriteTv = libraryState.favorites
         .where((i) => i.type == 'tv')
         .length
         .toString();
+
     final watchedMovies = libraryState.history
         .where((i) => i.type != 'tv')
         .length
         .toString();
+
     final watchedTv = libraryState.history
         .where((i) => i.type == 'tv')
         .length
         .toString();
 
     // Opens Library on the right tab with the Movies / TV filter applied.
-    void openLibrary(LibraryTab tab, MediaFilter filter) =>
-        BottomBar.open(context, 2, libraryTab: tab, libraryFilter: filter);
+    void openLibrary(LibraryTab tab, MediaFilter filter) {
+      BottomBar.open(context, 2, libraryTab: tab, libraryFilter: filter);
+    }
 
     return Scaffold(
+      backgroundColor: colors.surface,
       bottomNavigationBar: const BottomBar(),
       appBar: CustomAppbar(title: l10n.profile, back: false),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(15.0),
+        padding: const EdgeInsets.all(15),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
@@ -80,23 +91,23 @@ class ProfileScreen extends StatelessWidget {
                           height: 124,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: AppColors.primary.withValues(alpha: 0.09),
+                            color: colors.primary.withValues(alpha: 0.09),
                           ),
                         ),
                         Container(
                           width: 114,
                           height: 114,
-                          decoration: const BoxDecoration(
+                          decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: AppColors.primary,
+                            color: colors.primary,
                           ),
                         ),
                         Container(
                           width: 109,
                           height: 109,
-                          decoration: const BoxDecoration(
+                          decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: AppColors.background,
+                            color: colors.surface,
                           ),
                         ),
                         Container(
@@ -108,9 +119,9 @@ class ProfileScreen extends StatelessWidget {
                           ),
                           child: ClipOval(
                             child: imagePath == ''
-                                ? const Icon(
+                                ? Icon(
                                     Icons.person,
-                                    color: AppColors.primary,
+                                    color: colors.primary,
                                     size: 70,
                                   )
                                 : Image.file(
@@ -126,16 +137,16 @@ class ProfileScreen extends StatelessWidget {
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: AppColors.stackBackground3,
+                              color: colors.surfaceContainerHighest,
                               border: Border.all(
-                                color: AppColors.primary,
+                                color: colors.primary,
                                 width: 1,
                               ),
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Symbols.photo_camera,
                               size: 18,
-                              color: AppColors.primary,
+                              color: colors.primary,
                             ),
                           ),
                         ),
@@ -145,12 +156,12 @@ class ProfileScreen extends StatelessWidget {
                 },
               ),
             ),
-            Gap(12),
+            const Gap(12),
             CustomText(
               text: displayName ?? currentUser?.displayName ?? l10n.user,
               weight: FontWeight.bold,
             ),
-            Gap(15),
+            const Gap(15),
             Align(
               alignment: Alignment.centerLeft,
               child: Column(
@@ -166,7 +177,7 @@ class ProfileScreen extends StatelessWidget {
                         onTap: () =>
                             openLibrary(LibraryTab.history, MediaFilter.movies),
                       ),
-                      Gap(12),
+                      const Gap(12),
                       ProfileStatCard(
                         title: l10n.totalWatchedTvShows,
                         icon: Icons.tv_outlined,
@@ -177,7 +188,7 @@ class ProfileScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-                  Gap(12),
+                  const Gap(12),
                   ProfileSection(
                     title: l10n.watchlist,
                     cards: [
@@ -191,7 +202,7 @@ class ProfileScreen extends StatelessWidget {
                           MediaFilter.movies,
                         ),
                       ),
-                      Gap(12),
+                      const Gap(12),
                       ProfileStatCard(
                         title: l10n.tvShowsInWatchlist,
                         icon: Icons.bookmark_border,
@@ -202,7 +213,7 @@ class ProfileScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-                  Gap(12),
+                  const Gap(12),
                   ProfileSection(
                     title: l10n.allTimeFavorites,
                     cards: [
@@ -216,7 +227,7 @@ class ProfileScreen extends StatelessWidget {
                           MediaFilter.movies,
                         ),
                       ),
-                      Gap(12),
+                      const Gap(12),
                       ProfileStatCard(
                         title: l10n.favoriteTvShows,
                         icon: Icons.favorite,
