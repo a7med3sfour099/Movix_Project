@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
-
+import 'package:movixapp/l10n/app_localizations.dart';
 
 class MediaPoster extends StatelessWidget {
   final String? url;
@@ -25,12 +25,6 @@ class MediaPoster extends StatelessWidget {
     this.compact = false,
   });
 
-  static const comingSoon = 'COMING SOON';
-  static const stayTuned = 'STAY TUNED';
-  // Fixed text for the Watch feature (it is not available yet for any title)
-  static const watchSoon = 'WATCHING SOON';
-
-
   static const _grayscale = ColorFilter.matrix(<double>[
     0.2126, 0.7152, 0.0722, 0, 0, //
     0.2126, 0.7152, 0.0722, 0, 0,
@@ -45,8 +39,11 @@ class MediaPoster extends StatelessWidget {
   }
 
   /// Shows COMING SOON for known future dates, or STAY TUNED when no date is set.
-  static String bannerFor(String? date) =>
-      (date == null || date.isEmpty) ? stayTuned : comingSoon;
+  static String bannerFor(BuildContext context, String? date) {
+    final l10n = AppLocalizations.of(context)!;
+
+    return (date == null || date.isEmpty) ? l10n.stayTuned : l10n.comingSoon;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +58,9 @@ class MediaPoster extends StatelessWidget {
             if (banner == null)
               _image()
             else ...[
-              compact ? _image() : ColorFiltered(colorFilter: _grayscale, child: _image()),
+              compact
+                  ? _image()
+                  : ColorFiltered(colorFilter: _grayscale, child: _image()),
               if (compact)
                 Align(
                   alignment: Alignment.topLeft,
@@ -69,7 +68,9 @@ class MediaPoster extends StatelessWidget {
                 )
               else ...[
                 const ColoredBox(color: Color(0x99000000)),
-                Center(child: _Banner(text: banner, color: accentColor)),
+                Center(
+                  child: _Banner(text: banner, color: accentColor),
+                ),
               ],
             ],
             ...overlays,
@@ -85,8 +86,12 @@ class MediaPoster extends StatelessWidget {
       child: placeholderIcon == null
           ? null
           : Center(
-        child: Icon(placeholderIcon, color: AppColors.subtleBorder, size: 48),
-      ),
+              child: Icon(
+                placeholderIcon,
+                color: AppColors.subtleBorder,
+                size: 48,
+              ),
+            ),
     );
     final link = url;
     if (link == null) return placeholder;

@@ -3,7 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movixapp/Widgets/details_scaffold.dart';
 import 'package:movixapp/core/bottom_bar_cubit.dart';
+import 'package:movixapp/core/network/app_exception_localizer.dart';
+import 'package:movixapp/core/network/app_exceptions.dart';
 import 'package:movixapp/core/network/internet_cubit.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 class TestInternetCubit extends Cubit<InternetState>
     with WidgetsBindingObserver
@@ -19,7 +22,7 @@ void main() {
   Widget createWidget({
     required String title,
     bool loading = false,
-    String? error,
+    AppException? error,
     VoidCallback? onRetry,
     Widget? body,
     Widget? loadingBody,
@@ -30,6 +33,8 @@ void main() {
         BlocProvider<BottomBarCubit>(create: (_) => BottomBarCubit()),
       ],
       child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: DetailsScaffold(
           title: title,
           loading: loading,
@@ -45,10 +50,7 @@ void main() {
   group('DetailsScaffold', () {
     testWidgets('renders title and body content', (tester) async {
       await tester.pumpWidget(
-        createWidget(
-          title: 'Movie Details',
-          body: const Text('Body Content'),
-        ),
+        createWidget(title: 'Movie Details', body: const Text('Body Content')),
       );
 
       expect(find.text('Movie Details'), findsOneWidget);
@@ -57,10 +59,7 @@ void main() {
 
     testWidgets('renders loading state when loading is true', (tester) async {
       await tester.pumpWidget(
-        createWidget(
-          title: 'Movie Details',
-          loading: true,
-        ),
+        createWidget(title: 'Movie Details', loading: true),
       );
 
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
@@ -78,23 +77,35 @@ void main() {
       expect(find.text('Custom Loader'), findsOneWidget);
     });
 
-    testWidgets('renders error message and retry button when error is provided', (tester) async {
-      bool retried = false;
-      await tester.pumpWidget(
-        createWidget(
-          title: 'Movie Details',
-          error: 'Failed to load details',
-          onRetry: () => retried = true,
-        ),
-      );
+    testWidgets(
+      'renders error message and retry button when error is provided',
+      (tester) async {
+        bool retried = false;
+        await tester.pumpWidget(
+          createWidget(
+            title: 'Movie Details',
+            error: const UnknownException(),
+            onRetry: () => retried = true,
+          ),
+        );
 
-      expect(find.text('Failed to load details'), findsOneWidget);
-      expect(find.text('Try again'), findsOneWidget);
+        final context = tester.element(find.byType(DetailsScaffold));
+        final l10n = AppLocalizations.of(context)!;
 
-      await tester.tap(find.text('Try again'));
-      await tester.pump();
+        expect(
+          find.text(
+            AppExceptionLocalizer.getMessage(l10n, const UnknownException()),
+          ),
+          findsOneWidget,
+        );
 
-      expect(retried, isTrue);
-    });
+        expect(find.text(l10n.tryAgain), findsOneWidget);
+
+        await tester.tap(find.text('Try again'));
+        await tester.pump();
+
+        expect(retried, isTrue);
+      },
+    );
   });
 }

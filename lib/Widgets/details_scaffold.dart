@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:movixapp/Widgets/custom_back_button.dart';
 import 'package:movixapp/core/bottom_bar.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
+import 'package:movixapp/core/network/app_exception_localizer.dart';
+import 'package:movixapp/core/network/app_exceptions.dart';
+import 'package:movixapp/features/auth/widgets/custom_auth_appbar.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
-/// Shared layout for detail screens, including loading and error states
+/// Shared layout for detail screens, including loading and error states.
 class DetailsScaffold extends StatelessWidget {
   final String title;
   final bool loading;
-  final String? error;
+  final AppException? error;
   final VoidCallback? onRetry;
   final Widget? body;
   final Widget? loadingBody;
@@ -32,48 +35,43 @@ class DetailsScaffold extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  const Align(
-                    alignment: Alignment.centerLeft,
-                    child: CustomBackButton(),
-                  ),
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
+              child: CustomAppbar(title: title, back: true),
             ),
-            Expanded(child: _content()),
+            Expanded(child: _content(context)),
           ],
         ),
       ),
     );
   }
 
-  Widget _content() {
+  Widget _content(BuildContext context) {
     if (loading) {
-      return loadingBody ?? const Center(
-        child: CircularProgressIndicator(color: AppColors.primary),
-      );
+      return loadingBody ??
+          const Center(
+            child: CircularProgressIndicator(color: AppColors.primary),
+          );
     }
+
     if (error != null) {
+      final l10n = AppLocalizations.of(context)!;
+      final message = AppExceptionLocalizer.getMessage(l10n, error!);
+
       return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(error!, style: const TextStyle(color: Colors.white)),
-            TextButton(onPressed: onRetry, child: const Text('Try again')),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.white),
+            ),
+            if (onRetry != null)
+              TextButton(onPressed: onRetry, child: Text(l10n.tryAgain)),
           ],
         ),
       );
     }
+
     return body ?? const SizedBox.shrink();
   }
 }
