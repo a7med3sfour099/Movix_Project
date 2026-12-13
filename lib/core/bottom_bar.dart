@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -10,7 +12,7 @@ import 'package:movixapp/features/library/views/library_view.dart';
 import 'package:movixapp/features/profile/views/profile_screen.dart';
 import 'package:movixapp/features/search/data/search_filters.dart';
 import 'package:movixapp/features/search/screens/search_screen.dart';
-import 'package:movixapp/core/constants/app_colors.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 class BottomBar extends StatelessWidget {
   const BottomBar({super.key});
@@ -21,8 +23,6 @@ class BottomBar extends StatelessWidget {
     Symbols.video_library,
     Symbols.person,
   ];
-
-  static const names = ['Discover', 'Search', 'Library', 'Profile'];
 
   static Route<void> _routeFor(
     int index,
@@ -90,26 +90,137 @@ class BottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final isRTL = Directionality.of(context) == TextDirection.rtl;
+
+    final l10n = AppLocalizations.of(context)!;
+
+    final names = [l10n.discover, l10n.search, l10n.library, l10n.profile];
+
     return BlocBuilder<InternetCubit, InternetState>(
       builder: (context, internetState) {
         final isOffline = !internetState.isConnected;
 
         return BlocBuilder<BottomBarCubit, int>(
           builder: (context, selected) {
-            return Material(
-              color: AppColors.root,
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(20),
-              ),
-              child: SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 6, bottom: 2),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: List.generate(
-                      4,
-                      (index) => buildItem(context, index, selected, isOffline),
+            final cubit = context.read<BottomBarCubit>();
+
+            final safeSelected = selected.clamp(0, icons.length - 1);
+
+            final previousIndex = cubit.previousIndex.clamp(
+              0,
+              icons.length - 1,
+            );
+
+            final distance = (safeSelected - previousIndex).abs();
+
+            // Duration increases with distance to keep sliding speed consistent.
+            final animationDuration = Duration(
+              milliseconds: 180 * distance.clamp(1, 3),
+            );
+
+            return SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(26),
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: colors.surface.withValues(
+                          alpha: isDark ? 0.76 : 0.82,
+                        ),
+                        borderRadius: BorderRadius.circular(26),
+                        border: Border.all(
+                          color: colors.outlineVariant.withValues(
+                            alpha: isDark ? 0.35 : 0.65,
+                          ),
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(
+                              alpha: isDark ? 0.22 : 0.07,
+                            ),
+                            blurRadius: 24,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
+                      ),
+                      child: SizedBox(
+                        height: 66,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            Positioned.fill(
+                              child: TweenAnimationBuilder<double>(
+                                tween: Tween<double>(
+                                  begin: previousIndex.toDouble(),
+                                  end: safeSelected.toDouble(),
+                                ),
+                                duration: animationDuration,
+                                curve: Curves.linear,
+                                builder: (context, value, child) {
+                                  final alignment = isRTL
+                                      ? 1 - (value * 2 / 3)
+                                      : -1 + (value * 2 / 3);
+
+                                  return Align(
+                                    alignment: Alignment(alignment, 0),
+                                    child: FractionallySizedBox(
+                                      widthFactor: 0.25,
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 5,
+                                        ),
+                                        child: child,
+                                      ),
+                                    ),
+                                  );
+                                },
+                                child: Container(
+                                  height: 48,
+                                  decoration: BoxDecoration(
+                                    color: colors.primary.withValues(
+                                      alpha: isDark ? 0.17 : 0.10,
+                                    ),
+                                    borderRadius: BorderRadius.circular(19),
+                                    border: Border.all(
+                                      color: colors.primary.withValues(
+                                        alpha: isDark ? 0.20 : 0.18,
+                                      ),
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: colors.primary.withValues(
+                                          alpha: isDark ? 0.10 : 0.06,
+                                        ),
+                                        blurRadius: 14,
+                                        spreadRadius: 1,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Row(
+                              children: List.generate(
+                                icons.length,
+                                (index) => buildItem(
+                                  context,
+                                  index,
+                                  safeSelected,
+                                  isOffline,
+                                  names[index],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -126,46 +237,56 @@ class BottomBar extends StatelessWidget {
     int index,
     int selected,
     bool isOffline,
+    String label,
   ) {
+    final colors = Theme.of(context).colorScheme;
     final isSelected = index == selected;
 
     final color = isOffline
-        ? const Color(0xFF66716C)
+        ? colors.onSurfaceVariant.withValues(alpha: 0.40)
         : isSelected
-        ? AppColors.primary
-        : AppColors.mutedText;
+        ? colors.primary
+        : colors.onSurfaceVariant;
 
-    return InkWell(
-      borderRadius: BorderRadius.circular(12),
-      onTap: isOffline ? null : () => open(context, index),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              icons[index],
-              color: color,
-              size: 22,
-              fill: isSelected ? 1 : 0,
-            ),
-            const SizedBox(height: 2),
-            Text(
-              names[index],
-              style: TextStyle(
-                color: color,
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
+    return Expanded(
+      child: InkWell(
+        onTap: isOffline ? null : () => open(context, index),
+        borderRadius: BorderRadius.circular(20),
+        splashColor: colors.primary.withValues(alpha: 0.08),
+        highlightColor: colors.primary.withValues(alpha: 0.04),
+        child: SizedBox(
+          height: 66,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              AnimatedScale(
+                scale: isSelected && !isOffline ? 1.10 : 1.0,
+                duration: const Duration(milliseconds: 250),
+                curve: Curves.easeOutBack,
+                child: Icon(
+                  icons[index],
+                  color: color,
+                  size: 23,
+                  fill: isSelected ? 1 : 0,
+                ),
               ),
-            ),
-            const SizedBox(height: 2),
-            CircleAvatar(
-              radius: 2,
-              backgroundColor: isSelected && !isOffline
-                  ? AppColors.primary
-                  : Colors.transparent,
-            ),
-          ],
+              const SizedBox(height: 3),
+              AnimatedDefaultTextStyle(
+                duration: const Duration(milliseconds: 250),
+                curve: Curves.easeInOut,
+                style: TextStyle(
+                  color: color,
+                  fontSize: 10.5,
+                  fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                ),
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
