@@ -22,7 +22,11 @@ class LocaleCubit extends Cubit<Locale> {
 
     if (state.languageCode == languageCode) return;
 
-    await _preferences.setString(_languageKey, languageCode);
+    final saved = await _preferences.setString(_languageKey, languageCode);
+
+    if (!saved) {
+      throw StateError('Failed to save language preference.');
+    }
 
     emit(Locale(languageCode));
   }

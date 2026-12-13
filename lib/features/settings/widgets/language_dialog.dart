@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:movixapp/Widgets/custom_text.dart';
@@ -13,9 +12,36 @@ class LanguageDialog extends StatelessWidget {
 
   const LanguageDialog({super.key, required this.currentLanguage});
 
-  void _confirmLanguage(BuildContext context, String languageCode) {
-    context.read<LocaleCubit>().changeLanguage(languageCode);
-    Navigator.pop(context);
+  Future<void> _confirmLanguage(
+    BuildContext context,
+    String languageCode,
+  ) async {
+    final selectionCubit = context.read<LanguageSelectionCubit>();
+
+    if (selectionCubit.state.isSaving) return;
+
+    selectionCubit.setSaving(true);
+
+    try {
+      await context.read<LocaleCubit>().changeLanguage(languageCode);
+
+      if (!context.mounted) return;
+
+      selectionCubit.setSaving(false);
+      Navigator.pop(context);
+    } catch (_) {
+      if (selectionCubit.isClosed) return;
+
+      selectionCubit.setSaving(false);
+
+      if (!context.mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not save language. Please try again.'),
+        ),
+      );
+    }
   }
 
   @override
@@ -23,14 +49,12 @@ class LanguageDialog extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final backgroundColor =
-        isDark ? AppColors.background : LightColors.background;
-    final titleColor =
-        isDark ? AppColors.secondary : LightColors.secondary;
-    final subtitleColor =
-        isDark ? AppColors.mutedText : LightColors.tertiary;
-    final primaryColor =
-        isDark ? AppColors.primary : LightColors.primary;
+    final backgroundColor = isDark
+        ? AppColors.background
+        : LightColors.background;
+    final titleColor = isDark ? AppColors.secondary : LightColors.secondary;
+    final subtitleColor = isDark ? AppColors.mutedText : LightColors.tertiary;
+    final primaryColor = isDark ? AppColors.primary : LightColors.primary;
 
     return BlocProvider(
       create: (_) => LanguageSelectionCubit(currentLanguage),
@@ -61,10 +85,7 @@ class LanguageDialog extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text(
                     l10n.selectYourPreferredLanguage,
-                    style: TextStyle(
-                      color: subtitleColor,
-                      fontSize: 13,
-                    ),
+                    style: TextStyle(color: subtitleColor, fontSize: 13),
                   ),
                   const SizedBox(height: 24),
 
@@ -111,20 +132,32 @@ class LanguageDialog extends StatelessWidget {
                       const SizedBox(width: 12),
                       Expanded(
                         child: ElevatedButton(
-                          onPressed: () {
-                            _confirmLanguage(context, state.selectedLanguage);
-                          },
+                          onPressed: state.isSaving
+                              ? null
+                              : () => _confirmLanguage(
+                                  context,
+                                  state.selectedLanguage,
+                                ),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: primaryColor.withValues(
                               alpha: 0.75,
                             ),
                             foregroundColor: titleColor,
                           ),
-                          child: CustomText(
-                            text: l10n.confirm,
-                            color: isDark ? Colors.white : Colors.white,
-                            weight: FontWeight.bold,
-                          ),
+                          child: state.isSaving
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : CustomText(
+                                  text: l10n.confirm,
+                                  color: Colors.white,
+                                  weight: FontWeight.bold,
+                                ),
                         ),
                       ),
                     ],
@@ -158,12 +191,9 @@ class _LanguageOption extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final primaryColor =
-        isDark ? AppColors.primary : LightColors.primary;
-    final titleColor =
-        isDark ? AppColors.secondary : LightColors.secondary;
-    final subtitleColor =
-        isDark ? AppColors.mutedText : LightColors.tertiary;
+    final primaryColor = isDark ? AppColors.primary : LightColors.primary;
+    final titleColor = isDark ? AppColors.secondary : LightColors.secondary;
+    final subtitleColor = isDark ? AppColors.mutedText : LightColors.tertiary;
 
     final unselectedBackground = isDark
         ? Colors.white.withValues(alpha: 0.04)
@@ -208,10 +238,7 @@ class _LanguageOption extends StatelessWidget {
                     const SizedBox(height: 3),
                     Text(
                       subtitle,
-                      style: TextStyle(
-                        color: subtitleColor,
-                        fontSize: 12,
-                      ),
+                      style: TextStyle(color: subtitleColor, fontSize: 12),
                     ),
                   ],
                 ),
