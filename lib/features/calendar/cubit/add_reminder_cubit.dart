@@ -14,9 +14,12 @@ class AddReminderCubit extends Cubit<AddReminderState> {
   final TextEditingController titleController = TextEditingController();
   final TextEditingController searchController = TextEditingController();
 
-  AddReminderCubit({this.initialItem, SearchApi? searchApi})
-    : _searchApi = searchApi ?? SearchApi(),
-      super(const AddReminderState()) {
+  AddReminderCubit({
+    this.initialItem,
+    SearchApi? searchApi,
+    String Function()? languageCode,
+  }) : _searchApi = searchApi ?? SearchApi(languageCode: languageCode),
+       super(const AddReminderState()) {
     if (initialItem != null) {
       titleController.text = initialItem!.title;
       TimeOfDay? parsedTime;
@@ -192,11 +195,19 @@ class AddReminderCubit extends Cubit<AddReminderState> {
       return false;
     }
     if (state.selectedDate == null) {
-      emit(state.copyWith(validationMessage: AddReminderValidationMessage.dateRequired));
+      emit(
+        state.copyWith(
+          validationMessage: AddReminderValidationMessage.dateRequired,
+        ),
+      );
       return false;
     }
     if (state.selectedTime == null) {
-      emit(state.copyWith(validationMessage: AddReminderValidationMessage.timeRequired));
+      emit(
+        state.copyWith(
+          validationMessage: AddReminderValidationMessage.timeRequired,
+        ),
+      );
       return false;
     }
     emit(state.copyWith(isSaving: true));

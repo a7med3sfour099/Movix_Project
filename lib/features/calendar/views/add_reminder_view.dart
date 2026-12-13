@@ -5,6 +5,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:movixapp/Widgets/custom_elevated_button.dart';
 import 'package:movixapp/Widgets/custom_text.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
+import 'package:movixapp/core/localization/locale_cubit.dart';
 import 'package:movixapp/core/network/app_exception_localizer.dart';
 import 'package:movixapp/features/calendar/cubit/add_reminder_cubit.dart';
 import 'package:movixapp/features/calendar/cubit/add_reminder_state.dart';
@@ -49,7 +50,11 @@ class AddReminderView extends StatelessWidget {
     );
     return cubit == null
         ? BlocProvider(
-            create: (_) => AddReminderCubit(initialItem: initialItem),
+            create: (context) => AddReminderCubit(
+              initialItem: initialItem,
+              languageCode: () =>
+                  context.read<LocaleCubit>().state.languageCode,
+            ),
             child: child,
           )
         : BlocProvider<AddReminderCubit>.value(value: cubit!, child: child);
