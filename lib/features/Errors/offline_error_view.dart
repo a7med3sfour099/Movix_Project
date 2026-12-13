@@ -11,23 +11,26 @@ import 'package:movixapp/features/auth/widgets/custom_snackbar.dart';
 import 'package:movixapp/core/bottom_bar.dart';
 import 'package:movixapp/features/library/data/library_filter.dart';
 import 'package:movixapp/core/routes/nav_key.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 class OfflineErrorView extends StatelessWidget {
   const OfflineErrorView({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return BlocListener<InternetCubit, InternetState>(
       listenWhen: (previous, current) =>
-          current.errorMessage != null &&
-          previous.errorMessage != current.errorMessage,
+          current.errorType != null && previous.errorType != current.errorType,
       listener: (context, state) {
-        if (state.errorMessage != null) {
-          showCustomSnackBar(
-            context,
-            message: state.errorMessage!,
-            isError: true,
-          );
+        final message = switch (state.errorType) {
+          InternetErrorType.noConnection => l10n.internetNoConnection,
+          InternetErrorType.unknown => l10n.internetUnknownError,
+          null => null,
+        };
+
+        if (message != null) {
+          showCustomSnackBar(context, message: message, isError: true);
         }
       },
       child: Scaffold(
@@ -44,14 +47,13 @@ class OfflineErrorView extends StatelessWidget {
                     CustomCircularIcon(icon: Icons.cloud_off),
                     Gap(8),
                     CustomText(
-                      text: "You're Offline",
+                      text: l10n.youreOffline,
                       size: 28,
                       weight: FontWeight.bold,
                     ),
                     Gap(12),
                     CustomText(
-                      text:
-                          "Displaying cached favorites and watchlist.\nPlease check your network to sync new data.",
+                      text: l10n.offlineDescription,
                       height: 1.2,
                       maxLines: 3,
                       weight: FontWeight.w300,
@@ -73,7 +75,7 @@ class OfflineErrorView extends StatelessWidget {
                           ),
                           Gap(5),
                           CustomText(
-                            text: "Go to Library",
+                            text: l10n.goToLibrary,
                             color: AppColors.background,
                             weight: FontWeight.bold,
                           ),
@@ -115,7 +117,7 @@ class OfflineErrorView extends StatelessWidget {
                               ),
                               Gap(5),
                               CustomText(
-                                text: "Retry connection",
+                                text: l10n.retryConnection,
                                 color: AppColors.background,
                                 weight: FontWeight.bold,
                               ),

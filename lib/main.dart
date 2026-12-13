@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:movixapp/core/bottom_bar_cubit.dart';
 import 'package:movixapp/core/network/env_config.dart';
+import 'package:movixapp/core/network/tmdb_config.dart';
 import 'package:movixapp/core/routes/app_routes.dart';
 import 'package:movixapp/core/routes/nav_key.dart';
 import 'package:movixapp/core/services/app_link_service.dart';
@@ -47,12 +48,16 @@ void main() async {
         AppNavigationService.instance.handleEmailVerificationLink,
   );
   await EnvConfig.init();
-  GenresService.instance.ensureLoaded();
+  final localeCubit = await LocaleCubit.create();
+  TmdbConfig.updateLanguage(localeCubit.state.languageCode);
+
+  GenresService.instance.ensureLoaded(
+    languageCode: localeCubit.state.languageCode,
+  );
   const resetOnboarding = bool.fromEnvironment('RESET_ONBOARDING');
   if (resetOnboarding) await OnboardingPrefs.reset();
 
   final onboardingSeen = await OnboardingPrefs.isSeen();
-  final localeCubit = await LocaleCubit.create();
   runApp(
     MyApp(
       onboardingSeen: onboardingSeen,
@@ -96,76 +101,86 @@ class MyApp extends StatelessWidget {
           },
         ),
       ],
-      child: ResponsiveSizer(
-        builder: (context, orientation, screenType) {
-          return BlocBuilder<LocaleCubit, Locale>(
-            builder: (context, locale) {
-              return MaterialApp(
-                debugShowCheckedModeBanner: false,
-                navigatorKey: NavKey.navigatorKey,
-                locale: locale,
-                localizationsDelegates: const [
-                  AppLocalizations.delegate,
-                  GlobalMaterialLocalizations.delegate,
-                  GlobalWidgetsLocalizations.delegate,
-                  GlobalCupertinoLocalizations.delegate,
-                ],
-                supportedLocales: AppLocalizations.supportedLocales,
-                theme: AppTheme.darkTheme,
-                builder: (context, child) {
-                  return BlocBuilder<InternetCubit, InternetState>(
-                    builder: (context, state) {
-                      return Stack(
-                        children: [
-                          child ?? const SizedBox.shrink(),
-                          if (!state.isConnected && state.showOfflineScreen)
-                            const Positioned.fill(child: OfflineErrorView()),
-                        ],
-                      );
-                    },
-                  );
-                },
-                home: SplashScreen(
-                  onFinished: () async {
-                    final navigation = AppNavigationService.instance;
+      child: BlocListener<LocaleCubit, Locale>(
+        listener: (context, locale) {
+          TmdbConfig.updateLanguage(locale.languageCode);
 
-                    if (navigation.hasPendingEmailVerificationLink) {
-                      await navigation.handlePendingEmailVerificationLink();
-                    } else if (navigation.hasPendingPasswordResetLink) {
-                      await navigation.handlePendingPasswordResetLink();
-                    } else {
-                      navigation.handlePendingNotificationNavigation();
-                    }
-                  },
-                  next: StreamBuilder<User?>(
-                    stream: authStateChangesStream,
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState == ConnectionState.waiting) {
-                        return const Scaffold(
-                          body: Center(child: CircularProgressIndicator()),
-                        );
-                      }
-
-                      final user = snapshot.data;
-
-                      if (user != null &&
-                          (user.isAnonymous || user.emailVerified)) {
-                        return const HomeScreen();
-                      }
-
-                      // onboarding only the first time after installing the app,
-                      // after that (even after log out) go straight to login
-                      return onboardingSeen
-                          ? const LoginView()
-                          : const OnboardingScreen();
-                    },
-                  ),
-                ),
-                routes: AppRoutes.routes,
-              );
-            },
+          GenresService.instance.ensureLoaded(
+            languageCode: locale.languageCode,
           );
         },
+        child: ResponsiveSizer(
+          builder: (context, orientation, screenType) {
+            return BlocBuilder<LocaleCubit, Locale>(
+              builder: (context, locale) {
+                return MaterialApp(
+                  debugShowCheckedModeBanner: false,
+                  navigatorKey: NavKey.navigatorKey,
+                  locale: locale,
+                  localizationsDelegates: const [
+                    AppLocalizations.delegate,
+                    GlobalMaterialLocalizations.delegate,
+                    GlobalWidgetsLocalizations.delegate,
+                    GlobalCupertinoLocalizations.delegate,
+                  ],
+                  supportedLocales: AppLocalizations.supportedLocales,
+                  theme: AppTheme.darkTheme,
+                  builder: (context, child) {
+                    return BlocBuilder<InternetCubit, InternetState>(
+                      builder: (context, state) {
+                        return Stack(
+                          children: [
+                            child ?? const SizedBox.shrink(),
+                            if (!state.isConnected && state.showOfflineScreen)
+                              const Positioned.fill(child: OfflineErrorView()),
+                          ],
+                        );
+                      },
+                    );
+                  },
+                  home: SplashScreen(
+                    onFinished: () async {
+                      final navigation = AppNavigationService.instance;
+
+                      if (navigation.hasPendingEmailVerificationLink) {
+                        await navigation.handlePendingEmailVerificationLink();
+                      } else if (navigation.hasPendingPasswordResetLink) {
+                        await navigation.handlePendingPasswordResetLink();
+                      } else {
+                        navigation.handlePendingNotificationNavigation();
+                      }
+                    },
+                    next: StreamBuilder<User?>(
+                      stream: authStateChangesStream,
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState ==
+                            ConnectionState.waiting) {
+                          return const Scaffold(
+                            body: Center(child: CircularProgressIndicator()),
+                          );
+                        }
+
+                        final user = snapshot.data;
+
+                        if (user != null &&
+                            (user.isAnonymous || user.emailVerified)) {
+                          return const HomeScreen();
+                        }
+
+                        // onboarding only the first time after installing the app,
+                        // after that (even after log out) go straight to login
+                        return onboardingSeen
+                            ? const LoginView()
+                            : const OnboardingScreen();
+                      },
+                    ),
+                  ),
+                  routes: AppRoutes.routes,
+                );
+              },
+            );
+          },
+        ),
       ),
     );
   }
