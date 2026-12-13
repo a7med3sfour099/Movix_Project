@@ -1,8 +1,6 @@
-
 import 'package:flutter/material.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 
-// Tabs with a green underline and optional count pills next to labels.
 class UnderlineTabs extends StatelessWidget {
   final List<String> tabs;
   final List<int?>? counts;
@@ -19,17 +17,14 @@ class UnderlineTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
 
-    final borderColor = isDark
-        ? AppColors.border
-        : LightColors.border;
+    final borderColor = isDark ? AppColors.border : LightColors.border;
 
     return Container(
       decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: borderColor),
-        ),
+        border: Border(bottom: BorderSide(color: borderColor)),
       ),
       child: Row(
         children: List.generate(
@@ -41,23 +36,20 @@ class UnderlineTabs extends StatelessWidget {
   }
 
   Widget _tab(BuildContext context, int index) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
     final selected = index == selectedIndex;
     final count = counts == null ? null : counts![index];
 
-    final primaryColor = Theme.of(context).colorScheme.primary;
-
-    final unselectedTextColor = isDark
-        ? AppColors.mutedText
-        : LightColors.mutedText;
+    final unselectedTextColor = colorScheme.onSurfaceVariant;
 
     final countBackgroundColor = isDark
         ? AppColors.quaternary
-        : LightColors.inputSurface;
+        : LightColors.cardSurface.withValues(alpha: 0.55);
 
-    final countTextColor = isDark
-        ? AppColors.secondary
-        : LightColors.secondary;
+    final countTextColor = colorScheme.onSurfaceVariant;
 
     return InkWell(
       onTap: () => onTap(index),
@@ -66,7 +58,7 @@ class UnderlineTabs extends StatelessWidget {
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
-              color: selected ? primaryColor : Colors.transparent,
+              color: selected ? colorScheme.primary : Colors.transparent,
               width: 2.5,
             ),
           ),
@@ -81,7 +73,7 @@ class UnderlineTabs extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: selected ? primaryColor : unselectedTextColor,
+                  color: selected ? colorScheme.primary : unselectedTextColor,
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                 ),
@@ -90,10 +82,7 @@ class UnderlineTabs extends StatelessWidget {
             if (count != null) ...[
               const SizedBox(width: 6),
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 2,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
                   color: countBackgroundColor,
                   borderRadius: BorderRadius.circular(10),
@@ -103,6 +92,7 @@ class UnderlineTabs extends StatelessWidget {
                   style: TextStyle(
                     color: countTextColor,
                     fontSize: 13,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),

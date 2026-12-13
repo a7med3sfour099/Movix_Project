@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:movixapp/Widgets/custom_text.dart';
 import 'package:movixapp/Widgets/custom_text_button.dart';
-import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/core/network/app_exception_localizer.dart';
 import 'package:movixapp/features/home/widgets/media_card.dart';
 import 'package:movixapp/features/home/widgets/section_skeleton.dart';
@@ -31,6 +30,8 @@ class RecommendationSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colorScheme = Theme.of(context).colorScheme;
+
     return BlocBuilder<RecommendationCubit, RecommendationState>(
       builder: (context, state) {
         if (state.loading) {
@@ -41,21 +42,24 @@ class RecommendationSection extends StatelessWidget {
           return SizedBox(
             height: 150,
             child: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    AppExceptionLocalizer.getMessage(l10n, state.error!),
-                    style: const TextStyle(color: Colors.white),
-                    textAlign: TextAlign.center,
-                  ),
-                  TextButton(
-                    onPressed: () {
-                      context.read<RecommendationCubit>().retry();
-                    },
-                    child: Text(l10n.tryAgain),
-                  ),
-                ],
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      AppExceptionLocalizer.getMessage(l10n, state.error!),
+                      style: TextStyle(color: colorScheme.onSurface),
+                      textAlign: TextAlign.center,
+                    ),
+                    TextButton(
+                      onPressed: () {
+                        context.read<RecommendationCubit>().retry();
+                      },
+                      child: Text(l10n.tryAgain),
+                    ),
+                  ],
+                ),
               ),
             ),
           );
@@ -73,14 +77,14 @@ class RecommendationSection extends StatelessWidget {
               children: [
                 CustomText(
                   text: l10n.recommendedForYou,
-                  color: AppColors.secondary,
+                  color: colorScheme.onSurface,
                   size: 18,
                   weight: FontWeight.w800,
                 ),
                 CustomTextButton(
                   onPressed: () => _openRecommendations(context),
                   text: l10n.seeMore,
-                  color: AppColors.primary,
+                  color: colorScheme.primary,
                   size: 12,
                   weight: FontWeight.bold,
                 ),

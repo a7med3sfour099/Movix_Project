@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:movixapp/core/constants/app_colors.dart';
 
 /// The layout shared by all onboarding pages:
 /// illustration on top, then tagline, title and description.
@@ -19,45 +18,53 @@ class OnboardingPageLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Takes all the space that is left above the texts.
           Expanded(child: illustration),
+
           const SizedBox(height: 20),
+
           Text(
             tagline.toUpperCase(),
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'JakartaSans',
-              color: AppColors.primary,
+              color: colorScheme.primary,
               fontSize: 11,
               fontWeight: FontWeight.w700,
               letterSpacing: 1,
             ),
           ),
+
           const SizedBox(height: 8),
+
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'JakartaSans',
-              color: Colors.white,
+              color: colorScheme.onSurface,
               fontSize: 28,
               fontWeight: FontWeight.w800,
               height: 1.15,
             ),
           ),
+
           const SizedBox(height: 10),
+
           Text(
             description,
             style: TextStyle(
               fontFamily: 'JakartaSans',
-              color: Colors.white.withValues(alpha: 0.65),
+              color: colorScheme.onSurface.withValues(alpha: 0.65),
               fontSize: 14,
               height: 1.45,
             ),
           ),
+
           const SizedBox(height: 16),
         ],
       ),

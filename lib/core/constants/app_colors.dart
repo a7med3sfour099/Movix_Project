@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 // ================= DARK MODE =================
@@ -26,8 +25,6 @@ class AppColors {
   static const Color cardSurface = Color(0xFF1B2823);
   static const Color inputSurface = Color(0xFF13221C);
   static const Color highLight = Color(0xFF2A3D35);
-
-  // Backward compatibility with previous spelling
   static const Color highlLight = highLight;
 
   static const Color inputFieldBackground = Color(0xFF102B27);
@@ -45,9 +42,12 @@ class AppColors {
   static const Color danger = Color(0xFFE53935);
   static const Color dangerBackground = Color(0xFF331718);
   static const Color error = Color(0xFFFF0000);
+  static const Color errorContainer = dangerBackground;
+  static const Color onErrorContainer = Color(0xFFF2B8B5);
 }
 
 // ================= LIGHT MODE =================
+
 class LightColors {
   LightColors._();
 
@@ -63,19 +63,17 @@ class LightColors {
 
   // Text
   static const Color secondary = Color(0xFF172B23);
-  static const Color tertiary = Color(0xFF52695D);
-  static const Color mutedText = Color(0xFF63756C);
-  static const Color subtleText = Color(0xFF63786D);
+  static const Color tertiary = Color(0xFF40584C);
+  static const Color mutedText = Color(0xFF40584C);
+  static const Color subtleText = Color(0xFF52695D);
   static const Color disabledText = Color(0xFFAFC2B6);
 
   // Surfaces
   static const Color quaternary = Color(0xFFF6F9F7);
   static const Color darkSurface = Color(0xFF263A31);
-  static const Color cardSurface = Color(0xFFC6D8CD);
+  static const Color cardSurface = Color(0xFFD5E3DA);
   static const Color inputSurface = Color(0xFFBDD5C7);
   static const Color highLight = Color(0xFFAFC2B6);
-
-  // Backward compatibility with previous spelling
   static const Color highlLight = highLight;
 
   static const Color inputFieldBackground = Color(0xFFD0DED6);
@@ -83,7 +81,7 @@ class LightColors {
   // Stack
   static const Color stackBackground1 = Color(0xFFF6F9F7);
   static const Color stackBackground2 = Color(0xFFBDD5C7);
-  static const Color stackBackground3 = Color(0xFFC6D8CD);
+  static const Color stackBackground3 = Color(0xFFD5E3DA);
 
   // Borders
   static const Color border = Color(0xFFD0DED6);
@@ -97,11 +95,13 @@ class LightColors {
     Color(0xFF63786D),
     Color(0xFFAFC2B6),
     Color(0xFFBDD5C7),
-    Color(0xFFC6D8CD),
+    Color(0xFFD5E3DA),
   ];
 
-  // Status (Shared)
-  static const Color danger = AppColors.danger;
-  static const Color dangerBackground = AppColors.dangerBackground;
-  static const Color error = AppColors.error;
+  // Status
+  static const Color danger = Color(0xFFA83232);
+  static const Color dangerBackground = Color(0xFFFCE8E6);
+  static const Color error = danger;
+  static const Color errorContainer = dangerBackground;
+  static const Color onErrorContainer = Color(0xFF601410);
 }

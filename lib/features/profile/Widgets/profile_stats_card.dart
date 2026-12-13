@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:movixapp/Widgets/custom_text.dart';
-import 'package:movixapp/core/constants/app_colors.dart';
 
 class ProfileStatCard extends StatelessWidget {
   const ProfileStatCard({
@@ -21,6 +20,8 @@ class ProfileStatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Expanded(
       child: GestureDetector(
         onTap: onTap,
@@ -28,11 +29,9 @@ class ProfileStatCard extends StatelessWidget {
           height: 112,
           padding: const EdgeInsets.all(15),
           decoration: BoxDecoration(
-            color: AppColors.inputFieldBackground,
+            color: colors.surfaceContainer,
             borderRadius: BorderRadius.circular(15),
-            border: Border.all(
-              color: AppColors.primary.withValues(alpha: 0.30),
-            ),
+            border: Border.all(color: colors.primary.withValues(alpha: 0.30)),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -48,20 +47,20 @@ class ProfileStatCard extends StatelessWidget {
                       maxLines: 2,
                       textAlign: TextAlign.start,
                       height: 1.4,
-                      color: AppColors.secondary,
+                      color: colors.onSurface,
                     ),
                   ),
                   Container(
                     width: 36,
                     height: 36,
                     decoration: BoxDecoration(
-                      color: AppColors.inputFieldBackground,
+                      color: colors.surface,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: AppColors.primary.withValues(alpha: 0.3),
+                        color: colors.primary.withValues(alpha: 0.3),
                       ),
                     ),
-                    child: Icon(icon, color: AppColors.primary, size: 20),
+                    child: Icon(icon, color: colors.primary, size: 20),
                   ),
                 ],
               ),
@@ -73,10 +72,15 @@ class ProfileStatCard extends StatelessWidget {
                     text: count,
                     size: 32,
                     weight: FontWeight.bold,
-                    color: AppColors.primary,
+                    color: colors.primary,
                   ),
-                  Gap(5),
-                  CustomText(text: subtitle, size: 10, weight: FontWeight.bold),
+                  const Gap(5),
+                  CustomText(
+                    text: subtitle,
+                    size: 10,
+                    weight: FontWeight.bold,
+                    color: colors.onSurfaceVariant,
+                  ),
                 ],
               ),
             ],

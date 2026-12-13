@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:movixapp/core/constants/app_colors.dart';
 
 class RecommendationGridSkeleton extends StatelessWidget {
   final int itemCount;
@@ -8,6 +7,9 @@ class RecommendationGridSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final skeletonColor = colorScheme.surfaceContainerHighest;
+
     return LayoutBuilder(
       builder: (context, constraints) {
         const spacing = 12.0;
@@ -28,19 +30,19 @@ class RecommendationGridSkeleton extends StatelessWidget {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const AspectRatio(
+                AspectRatio(
                   aspectRatio: 2 / 3,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: AppColors.quaternary,
-                      borderRadius: BorderRadius.all(Radius.circular(14)),
+                      color: skeletonColor,
+                      borderRadius: BorderRadius.circular(14),
                     ),
                     child: Center(
                       child: CircleAvatar(
                         radius: 24,
-                        backgroundColor: AppColors.primary,
+                        backgroundColor: colorScheme.primary,
                         child: CircularProgressIndicator(
-                          color: Colors.white,
+                          color: colorScheme.onPrimary,
                           strokeWidth: 2.5,
                         ),
                       ),
@@ -52,7 +54,7 @@ class RecommendationGridSkeleton extends StatelessWidget {
                   height: 11,
                   width: 75,
                   decoration: BoxDecoration(
-                    color: AppColors.quaternary,
+                    color: skeletonColor,
                     borderRadius: BorderRadius.circular(6),
                   ),
                 ),
@@ -61,7 +63,7 @@ class RecommendationGridSkeleton extends StatelessWidget {
                   height: 14,
                   width: 110,
                   decoration: BoxDecoration(
-                    color: AppColors.quaternary,
+                    color: skeletonColor,
                     borderRadius: BorderRadius.circular(6),
                   ),
                 ),

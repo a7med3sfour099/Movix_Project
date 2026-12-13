@@ -14,12 +14,10 @@ import 'package:movixapp/features/library/cubit/library_view_cubit.dart';
 import 'package:movixapp/features/library/cubit/library_view_state.dart';
 import 'package:movixapp/features/library/data/library_filter.dart';
 import 'package:movixapp/features/library/widgets/library_card_widget.dart';
-import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/l10n/app_localizations.dart';
 
 class LibraryView extends StatelessWidget {
   final LibraryTab? initialTab;
-
   final MediaFilter initialFilter;
 
   const LibraryView({
@@ -75,6 +73,7 @@ class _LibraryViewBody extends StatelessWidget {
       LibraryTab.watchlist => state.watchlist.reversed,
       LibraryTab.history => state.history,
     };
+
     return all.where(_filterOf(viewState, tab).matches).toList();
   }
 
@@ -89,6 +88,7 @@ class _LibraryViewBody extends StatelessWidget {
 
   void _remove(BuildContext context, MediaItem item, LibraryTab tab) {
     final cubit = context.read<LibraryCubit>();
+
     switch (tab) {
       case LibraryTab.favorites:
         cubit.removeFromFavorites(item);
@@ -106,8 +106,11 @@ class _LibraryViewBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Scaffold(
-      backgroundColor: AppColors.darkSurface,
+      backgroundColor: theme.scaffoldBackgroundColor,
       bottomNavigationBar: const BottomBar(),
       body: SafeArea(
         child: BlocBuilder<LibraryCubit, LibraryState>(
@@ -116,7 +119,6 @@ class _LibraryViewBody extends StatelessWidget {
                 builder: (context, viewState) {
                   return Column(
                     children: [
-                      // Header
                       Padding(
                         padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                         child: Stack(
@@ -125,7 +127,7 @@ class _LibraryViewBody extends StatelessWidget {
                             Text(
                               l10n.library,
                               style: TextStyle(
-                                color: Colors.white,
+                                color: colorScheme.onSurface,
                                 fontSize: 20,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -133,7 +135,6 @@ class _LibraryViewBody extends StatelessWidget {
                           ],
                         ),
                       ),
-
                       UnderlineTabs(
                         tabs: [for (final tab in _tabs) _tabLabel(tab, l10n)],
                         counts: [
@@ -215,6 +216,7 @@ class _LibraryViewBody extends StatelessWidget {
             : width < 900
             ? 3
             : 4;
+
         final cellWidth =
             (width - horizontalPadding * 2 - gap * (columns - 1)) / columns;
         final extent = cellWidth * 1.5 + (isHistory ? 130 : 135);
@@ -260,7 +262,6 @@ class _LibraryViewBody extends StatelessWidget {
         isFavorite: cubit.isFavorite(item.id, item.type),
         onTap: () => _openDetails(context, item),
         onDelete: () => cubit.removeFromHistory(item),
-        // add to Favorites, or remove it if it is already there
         onFavorite: () {
           if (cubit.isFavorite(item.id, item.type)) {
             cubit.toggleFavorite(item);
@@ -280,7 +281,6 @@ class _LibraryViewBody extends StatelessWidget {
       isInWatchlist: cubit.isInWatchlist(item.id, item.type),
       onTap: () => _openDetails(context, item),
       onDelete: () => _remove(context, item, tab),
-      // add to History, or remove it if it is already there
       onToggleHistory: () {
         if (cubit.isWatched(item.id, item.type)) {
           cubit.removeFromHistory(item);
@@ -310,6 +310,8 @@ class _LibraryViewBody extends StatelessWidget {
     LibraryTab tab,
   ) {
     final l10n = AppLocalizations.of(context)!;
+    final colorScheme = Theme.of(context).colorScheme;
+
     final (icon, title, subtitle) = switch (tab) {
       LibraryTab.favorites => (
         Symbols.favorite,
@@ -327,6 +329,7 @@ class _LibraryViewBody extends StatelessWidget {
         l10n.watchedMoviesAndShowsAppearHere,
       ),
     };
+
     final filter = _filterOf(state, tab);
     final filtered = filter != MediaFilter.all;
 
@@ -334,12 +337,12 @@ class _LibraryViewBody extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 48, color: AppColors.primary),
+          Icon(icon, size: 48, color: colorScheme.primary),
           const SizedBox(height: 12),
           Text(
             title,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: colorScheme.onSurface,
               fontSize: 16,
               fontWeight: FontWeight.w700,
             ),
@@ -350,7 +353,7 @@ class _LibraryViewBody extends StatelessWidget {
                 ? l10n.nothingForFilter(_filterLabel(filter, l10n))
                 : subtitle,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.tertiary, fontSize: 13),
+            style: TextStyle(color: colorScheme.onSurfaceVariant, fontSize: 13),
           ),
         ],
       ),

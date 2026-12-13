@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/core/services/genres_service.dart';
 import 'package:movixapp/features/details/data/media_details.dart';
 import 'package:movixapp/features/onboarding/data/onboarding_data.dart';
@@ -23,6 +22,7 @@ class OnboardingScene3 extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           PosterImage(url: movie?.backdrop, radius: 0),
+
           DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -30,12 +30,13 @@ class OnboardingScene3 extends StatelessWidget {
                 end: Alignment.bottomCenter,
                 colors: [
                   Colors.black.withValues(alpha: 0.2),
-                  AppColors.background.withValues(alpha: 0.96),
+                  const Color(0xFF10251D).withValues(alpha: 0.96),
                 ],
                 stops: const [0.0, 0.85],
               ),
             ),
           ),
+
           if (movie != null)
             Padding(
               padding: const EdgeInsets.all(14),
@@ -43,10 +44,10 @@ class OnboardingScene3 extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _header(context, movie),
+
                   Expanded(
                     child: LayoutBuilder(
                       builder: (context, c) {
-                        // Scales the card down on small screens.
                         return FittedBox(
                           fit: BoxFit.scaleDown,
                           alignment: AlignmentDirectional.bottomStart,
@@ -68,6 +69,7 @@ class OnboardingScene3 extends StatelessWidget {
 
   Widget _header(BuildContext context, MediaDetails movie) {
     final l10n = AppLocalizations.of(context)!;
+    final primary = Theme.of(context).colorScheme.primary;
 
     final genre = movie.id == 0
         ? GenresService.instance.nameFor('movie', 878) ??
@@ -88,6 +90,7 @@ class OnboardingScene3 extends StatelessWidget {
         : minutes == 0
         ? '$hours${l10n.hours}'
         : '$hours${l10n.hours} $minutes${l10n.minutes}';
+
     final meta = [
       movie.year,
       if (genre != null && genre.isNotEmpty) genre,
@@ -101,13 +104,15 @@ class OnboardingScene3 extends StatelessWidget {
           l10n.aboutTheFilm,
           style: TextStyle(
             fontFamily: 'JakartaSans',
-            color: AppColors.primary,
+            color: primary,
             fontSize: 10,
             fontWeight: FontWeight.w700,
             letterSpacing: 1,
           ),
         ),
+
         const SizedBox(height: 4),
+
         Text(
           movie.title,
           maxLines: 1,
@@ -119,7 +124,9 @@ class OnboardingScene3 extends StatelessWidget {
             fontWeight: FontWeight.w800,
           ),
         ),
+
         const SizedBox(height: 4),
+
         Row(
           children: [
             Text(
@@ -130,9 +137,13 @@ class OnboardingScene3 extends StatelessWidget {
                 fontSize: 11,
               ),
             ),
+
             const SizedBox(width: 10),
-            const Icon(Symbols.star, size: 13, color: AppColors.primary),
+
+            Icon(Symbols.star, size: 13, color: primary),
+
             const SizedBox(width: 3),
+
             Text(
               movie.rating,
               style: const TextStyle(
@@ -150,6 +161,8 @@ class OnboardingScene3 extends StatelessWidget {
 
   Widget _aboutCard(BuildContext context, MediaDetails movie) {
     final l10n = AppLocalizations.of(context)!;
+    final primary = Theme.of(context).colorScheme.primary;
+
     final cast = movie.cast.isEmpty ? null : movie.cast.first;
 
     final overview = movie.id == 0
@@ -166,7 +179,7 @@ class OnboardingScene3 extends StatelessWidget {
               Expanded(
                 child: Text(
                   l10n.about,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontFamily: 'JakartaSans',
                     color: Colors.white,
                     fontSize: 20,
@@ -174,15 +187,18 @@ class OnboardingScene3 extends StatelessWidget {
                   ),
                 ),
               ),
+
               Icon(
                 Symbols.auto_awesome,
-                color: AppColors.primary.withValues(alpha: 0.8),
+                color: primary.withValues(alpha: 0.8),
                 size: 20,
               ),
             ],
           ),
+
           if (overview.isNotEmpty) ...[
             const SizedBox(height: 6),
+
             Text(
               overview,
               maxLines: 3,
@@ -195,8 +211,10 @@ class OnboardingScene3 extends StatelessWidget {
               ),
             ),
           ],
+
           if (cast != null) ...[
             const SizedBox(height: 10),
+
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
@@ -210,7 +228,9 @@ class OnboardingScene3 extends StatelessWidget {
                     height: 32,
                     child: PosterImage(url: cast.image, radius: 16),
                   ),
+
                   const SizedBox(width: 10),
+
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -226,6 +246,7 @@ class OnboardingScene3 extends StatelessWidget {
                             fontWeight: FontWeight.w700,
                           ),
                         ),
+
                         if (cast.character.isNotEmpty)
                           Text(
                             l10n.asCharacter(cast.character),
@@ -240,26 +261,27 @@ class OnboardingScene3 extends StatelessWidget {
                       ],
                     ),
                   ),
+
                   Text(
                     l10n.fullCast,
                     style: TextStyle(
                       fontFamily: 'JakartaSans',
-                      color: AppColors.primary,
+                      color: primary,
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
+
                   const SizedBox(width: 3),
-                  const Icon(
-                    Symbols.north_east,
-                    size: 12,
-                    color: AppColors.primary,
-                  ),
+
+                  Icon(Symbols.north_east, size: 12, color: primary),
                 ],
               ),
             ),
           ],
+
           const SizedBox(height: 10),
+
           Row(
             children: [
               _Tab(label: l10n.cast, selected: true),
@@ -283,17 +305,17 @@ class _Tab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final primary = Theme.of(context).colorScheme.primary;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       decoration: BoxDecoration(
         color: selected
-            ? AppColors.primary.withValues(alpha: 0.15)
+            ? primary.withValues(alpha: 0.15)
             : Colors.black.withValues(alpha: 0.3),
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: selected
-              ? AppColors.primary
-              : Colors.white.withValues(alpha: 0.25),
+          color: selected ? primary : Colors.white.withValues(alpha: 0.25),
         ),
       ),
       child: Text(

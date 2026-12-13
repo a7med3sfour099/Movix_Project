@@ -13,7 +13,6 @@ class OnboardingScene1 extends StatelessWidget {
 
   const OnboardingScene1({super.key, required this.data});
 
-  /// Poster of the n-th trending movie (null if it is not loaded).
   String? _trendingPoster(int index) {
     final list = data?.trending ?? [];
     return index < list.length ? list[index].image : null;
@@ -21,7 +20,8 @@ class OnboardingScene1 extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Center: the main movie. Sides: two other trending movies.
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     final center = data?.featured.poster;
     final left = _trendingPoster(1);
     final right = _trendingPoster(0);
@@ -29,25 +29,29 @@ class OnboardingScene1 extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(24),
       child: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: RadialGradient(
-            center: Alignment(0.0, -0.3),
+            center: const Alignment(0.0, -0.3),
             radius: 1.0,
-            colors: [AppColors.onboardingGradientStart, AppColors.background],
+            colors: isDark
+                ? const [
+                    AppColors.onboardingGradientStart,
+                    AppColors.background,
+                  ]
+                : const [Color(0xFFE5F0E9), LightColors.background],
           ),
         ),
         child: LayoutBuilder(
           builder: (context, c) {
             final w = c.maxWidth;
             final h = c.maxHeight;
-            // Poster sizes follow the height, so they never overflow.
+
             final heightCenter = h * 0.54;
             final heightSide = h * 0.45;
             final widthCenter = heightCenter * 2 / 3;
 
             return Stack(
               children: [
-                // Back posters first, so the center one is on top of them.
                 Positioned(
                   left: w * 0.03,
                   top: h * 0.07,
@@ -58,6 +62,7 @@ class OnboardingScene1 extends StatelessWidget {
                     child: PosterImage(url: left),
                   ),
                 ),
+
                 Positioned(
                   right: w * 0.03,
                   top: h * 0.07,
@@ -68,6 +73,7 @@ class OnboardingScene1 extends StatelessWidget {
                     child: PosterImage(url: right),
                   ),
                 ),
+
                 Positioned(
                   left: (w - widthCenter) / 2,
                   top: h * 0.02,
@@ -75,6 +81,7 @@ class OnboardingScene1 extends StatelessWidget {
                   height: heightCenter,
                   child: PosterImage(url: center),
                 ),
+
                 Positioned(
                   left: w * 0.06,
                   right: w * 0.06,
@@ -91,6 +98,8 @@ class OnboardingScene1 extends StatelessWidget {
 
   Widget _sceneCard(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final primary = Theme.of(context).colorScheme.primary;
+
     return GlassCard(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -101,7 +110,7 @@ class OnboardingScene1 extends StatelessWidget {
               Expanded(
                 child: Text(
                   l10n.setYourScene,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontFamily: 'JakartaSans',
                     color: Colors.white,
                     fontSize: 16,
@@ -111,12 +120,14 @@ class OnboardingScene1 extends StatelessWidget {
               ),
               Icon(
                 Symbols.auto_awesome,
-                color: AppColors.primary.withValues(alpha: 0.8),
+                color: primary.withValues(alpha: 0.8),
                 size: 20,
               ),
             ],
           ),
+
           const SizedBox(height: 2),
+
           Text(
             l10n.pickTypeAndGenres,
             style: TextStyle(
@@ -125,7 +136,9 @@ class OnboardingScene1 extends StatelessWidget {
               fontSize: 12,
             ),
           ),
+
           const SizedBox(height: 12),
+
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -137,10 +150,12 @@ class OnboardingScene1 extends StatelessWidget {
               _SceneChip(label: l10n.romanceGenre),
             ],
           ),
+
           const SizedBox(height: 12),
+
           Row(
             children: [
-              const Icon(Symbols.tune, size: 14, color: AppColors.primary),
+              Icon(Symbols.tune, size: 14, color: primary),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
@@ -149,7 +164,7 @@ class OnboardingScene1 extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontFamily: 'JakartaSans',
-                    color: AppColors.primary.withValues(alpha: 0.9),
+                    color: primary.withValues(alpha: 0.9),
                     fontSize: 10,
                   ),
                 ),
@@ -170,17 +185,19 @@ class _SceneChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final primary = Theme.of(context).colorScheme.primary;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.6)),
+        border: Border.all(color: primary.withValues(alpha: 0.6)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 14, color: AppColors.primary),
+            Icon(icon, size: 14, color: primary),
             const SizedBox(width: 5),
           ],
           Text(

@@ -12,12 +12,10 @@ import 'package:movixapp/features/search/data/search_filters.dart';
 import 'package:movixapp/features/search/data/search_result.dart';
 import 'package:movixapp/features/search/widgets/search_result_tile.dart';
 import 'package:movixapp/features/search/widgets/search_sheets.dart';
-import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/features/search/widgets/search_skeleton.dart';
 import 'package:movixapp/l10n/app_localizations.dart';
 
 class SearchScreen extends StatelessWidget {
-  /// Opens the page with this text already searched (used by the Home search bar).
   final String initialQuery;
 
   const SearchScreen({super.key, this.initialQuery = ''});
@@ -40,9 +38,11 @@ class SearchScreen extends StatelessWidget {
 
   Widget _buildSearchScreen(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Scaffold(
       appBar: CustomAppbar(title: l10n.search),
-      backgroundColor: AppColors.darkSurface,
+      backgroundColor: colorScheme.surface,
       bottomNavigationBar: const BottomBar(),
       body: SafeArea(
         child: Column(
@@ -131,18 +131,21 @@ class SearchScreen extends StatelessWidget {
         runSpacing: 8,
         children: [
           _chip(
+            context,
             icon: Symbols.tune,
             label: active == 0 ? l10n.filter : l10n.filterWithCount(active),
             highlighted: active > 0,
             onTap: () => _openFilters(context, state),
           ),
           _chip(
+            context,
             icon: Symbols.swap_vert,
             label: sortText,
             highlighted: state.sort != SearchSort.popularity || state.ascending,
             onTap: () => _openSort(context, state),
           ),
           _chip(
+            context,
             icon: Symbols.translate,
             label: l10n.arabicOnly,
             highlighted: state.filters.arabicOnly,
@@ -154,23 +157,30 @@ class SearchScreen extends StatelessWidget {
     );
   }
 
-  Widget _chip({
+  Widget _chip(
+    BuildContext context, {
     required IconData icon,
     required String label,
     required bool highlighted,
     required VoidCallback onTap,
     bool selected = false,
   }) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(20),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: selected ? AppColors.primary : AppColors.quaternary,
+          color: selected
+              ? colorScheme.primary
+              : colorScheme.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: highlighted ? AppColors.primary : AppColors.subtleBorder,
+            color: highlighted
+                ? colorScheme.primary
+                : colorScheme.outlineVariant,
           ),
         ),
         child: Row(
@@ -179,7 +189,7 @@ class SearchScreen extends StatelessWidget {
             Icon(
               icon,
               size: 16,
-              color: selected ? AppColors.darkSurface : AppColors.primary,
+              color: selected ? colorScheme.onPrimary : colorScheme.primary,
             ),
             const SizedBox(width: 6),
             Flexible(
@@ -188,7 +198,9 @@ class SearchScreen extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: selected ? AppColors.darkSurface : Colors.white,
+                  color: selected
+                      ? colorScheme.onPrimary
+                      : colorScheme.onSurface,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
@@ -200,30 +212,32 @@ class SearchScreen extends StatelessWidget {
     );
   }
 
-  Widget _message(IconData icon, String text) {
+  Widget _message(BuildContext context, IconData icon, String text) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 44, color: const Color(0xFF3B4A44)),
+          Icon(icon, size: 44, color: colorScheme.onSurfaceVariant),
           const SizedBox(height: 12),
           Text(
             text,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.tertiary, fontSize: 14),
+            style: TextStyle(color: colorScheme.onSurfaceVariant, fontSize: 14),
           ),
         ],
       ),
     );
   }
 
-  // Shown when the search box is empty.
   Widget _historyView(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+
     return BlocBuilder<HistoryCubit, HistoryState>(
       builder: (context, history) {
         if (history.searches.isEmpty && history.viewed.isEmpty) {
-          return _message(Symbols.search, l10n.searchEmptyHint);
+          return _message(context, Symbols.search, l10n.searchEmptyHint);
         }
 
         return ListView(
@@ -274,13 +288,15 @@ class SearchScreen extends StatelessWidget {
     String text,
     VoidCallback onClear,
   ) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Row(
       children: [
         Expanded(
           child: Text(
             text,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: colorScheme.onSurface,
               fontSize: 16,
               fontWeight: FontWeight.w800,
             ),
@@ -289,11 +305,11 @@ class SearchScreen extends StatelessWidget {
         InkWell(
           onTap: onClear,
           customBorder: const CircleBorder(),
-          child: const Padding(
-            padding: EdgeInsets.all(6),
+          child: Padding(
+            padding: const EdgeInsets.all(6),
             child: Icon(
               Symbols.delete,
-              color: AppColors.disabledText,
+              color: colorScheme.onSurfaceVariant,
               size: 22,
             ),
           ),
@@ -303,6 +319,8 @@ class SearchScreen extends StatelessWidget {
   }
 
   Widget _historyChip(BuildContext context, String text) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return InkWell(
       onTap: () => _useSearch(context, text),
       borderRadius: BorderRadius.circular(20),
@@ -310,19 +328,18 @@ class SearchScreen extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: AppColors.cardSurface,
+          color: colorScheme.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Text(
           text,
-          style: const TextStyle(color: Colors.white, fontSize: 13),
+          style: TextStyle(color: colorScheme.onSurface, fontSize: 13),
         ),
       ),
     );
   }
 
   Widget _body(BuildContext context, SearchState state) {
-    // Empty box and no filters: history. Empty box + filters: their results.
     if (state.query.isEmpty && !state.browsing) {
       return _historyView(context);
     }
@@ -332,6 +349,8 @@ class SearchScreen extends StatelessWidget {
     }
 
     if (state.error != null) {
+      final colorScheme = Theme.of(context).colorScheme;
+
       return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -341,7 +360,7 @@ class SearchScreen extends StatelessWidget {
                 AppLocalizations.of(context)!,
                 state.error!,
               ),
-              style: const TextStyle(color: Colors.white),
+              style: TextStyle(color: colorScheme.onSurface),
             ),
             TextButton(
               onPressed: context.read<SearchCubit>().retry,
@@ -356,6 +375,7 @@ class SearchScreen extends StatelessWidget {
 
     if (items.isEmpty) {
       return _message(
+        context,
         Symbols.search_off,
         state.results.isEmpty
             ? AppLocalizations.of(context)!.noSearchResults

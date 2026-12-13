@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 
-/// Dark, slightly see-through card with a green border (used in all scenes).
+/// A glass-style card used across onboarding scenes.
 class GlassCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -14,15 +14,23 @@ class GlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: const Color(0xFF0E1F1B).withValues(alpha: 0.88),
+        // Keep the cinematic dark card in both themes
+        // because its scene content uses light-colored text.
+        color: isDark
+            ? const Color(0xFF0E1F1B).withValues(alpha: 0.88)
+            : LightColors.darkSurface.withValues(alpha: 0.94),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.25)),
+        border: Border.all(
+          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.25),
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.35),
+            color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.12),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
@@ -33,8 +41,8 @@ class GlassCard extends StatelessWidget {
   }
 }
 
-/// An image with rounded corners (from the app assets or the network).
-/// If the url is missing or fails, a dark green box is shown instead.
+/// An image with rounded corners (from assets or the network).
+/// Displays a theme-aware fallback when the image is unavailable.
 class PosterImage extends StatelessWidget {
   final String? url;
   final double radius;
@@ -43,12 +51,16 @@ class PosterImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     final fallback = Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF1D4A40), Color(0xFF0E1F1B)],
+          colors: isDark
+              ? const [Color(0xFF1D4A40), Color(0xFF0E1F1B)]
+              : const [Color(0xFFD0DED6), Color(0xFFBDD5C7)],
         ),
       ),
     );
@@ -59,15 +71,15 @@ class PosterImage extends StatelessWidget {
           ? fallback
           : url!.startsWith('assets/')
           ? Image.asset(
-        url!,
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => fallback,
-      )
+              url!,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => fallback,
+            )
           : Image.network(
-        url!,
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => fallback,
-      ),
+              url!,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => fallback,
+            ),
     );
   }
 }

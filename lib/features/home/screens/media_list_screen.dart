@@ -1,26 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/symbols.dart';
+
 import 'package:movixapp/core/bottom_bar.dart';
+import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/core/data/media_repository.dart';
 import 'package:movixapp/features/auth/widgets/custom_auth_appbar.dart';
 import 'package:movixapp/features/home/cubit/media_grid_cubit.dart';
 import 'package:movixapp/features/home/cubit/media_grid_state.dart';
-import 'package:movixapp/features/home/widgets/search_bar_field.dart';
 import 'package:movixapp/features/home/screens/media_grid_view.dart';
-import 'package:movixapp/core/constants/app_colors.dart';
+import 'package:movixapp/features/home/widgets/search_bar_field.dart';
 import 'package:movixapp/l10n/app_localizations.dart';
 
-/// Used for: Popular Movies, Popular TV Shows, Top Movies, Top TV Shows,
-/// Trending, Discover, Now Playing ("See More" from the home sections).
-/// Has a search bar (by title) and a Sort button that work on the list.
 class MediaListScreen extends StatelessWidget {
   final String title;
   final String path;
   final String type;
   final Map<String, dynamic>? params;
-
-  /// Shows the "COMING SOON" overlay on every card and only upcoming movies.
   final bool upcoming;
 
   const MediaListScreen({
@@ -44,9 +40,19 @@ class MediaListScreen extends StatelessWidget {
   void _openSort(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final cubit = context.read<MediaGridCubit>();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final colors = Theme.of(context).colorScheme;
+
+    final sheetBackground = isDark
+        ? AppColors.quaternary
+        : LightColors.quaternary;
+
+    final textColor = isDark ? AppColors.secondary : LightColors.secondary;
+
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: AppColors.quaternary,
+      backgroundColor: sheetBackground,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -61,7 +67,7 @@ class MediaListScreen extends StatelessWidget {
                 Text(
                   l10n.sortBy,
                   style: TextStyle(
-                    color: Colors.white,
+                    color: textColor,
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
                   ),
@@ -72,10 +78,10 @@ class MediaListScreen extends StatelessWidget {
                     contentPadding: EdgeInsets.zero,
                     title: Text(
                       sortLabel(l10n, option),
-                      style: const TextStyle(color: Colors.white),
+                      style: TextStyle(color: textColor),
                     ),
                     trailing: cubit.sort == option
-                        ? const Icon(Symbols.check, color: AppColors.primary)
+                        ? Icon(Symbols.check, color: colors.primary)
                         : null,
                     onTap: () {
                       Navigator.pop(sheetContext);
@@ -94,6 +100,12 @@ class MediaListScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final repo = MediaRepository.instance;
     final l10n = AppLocalizations.of(context)!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final backgroundColor = isDark
+        ? AppColors.darkSurface
+        : LightColors.background;
+
     return BlocProvider(
       create: (_) => MediaGridCubit(
         (page) => upcoming
@@ -102,7 +114,7 @@ class MediaListScreen extends StatelessWidget {
       )..load(),
       child: Builder(
         builder: (context) => Scaffold(
-          backgroundColor: AppColors.darkSurface,
+          backgroundColor: backgroundColor,
           bottomNavigationBar: const BottomBar(),
           body: SafeArea(
             child: Column(
@@ -154,6 +166,17 @@ class MediaListScreen extends StatelessWidget {
   }
 
   Widget _sortButton(BuildContext context, {required bool highlighted}) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = Theme.of(context).colorScheme;
+
+    final backgroundColor = isDark
+        ? AppColors.quaternary
+        : LightColors.quaternary;
+
+    final borderColor = isDark
+        ? AppColors.subtleBorder
+        : LightColors.subtleBorder;
+
     return Tooltip(
       message: AppLocalizations.of(context)!.sortBy,
       child: InkWell(
@@ -163,13 +186,13 @@ class MediaListScreen extends StatelessWidget {
           width: 48,
           height: 48,
           decoration: BoxDecoration(
-            color: AppColors.quaternary,
+            color: backgroundColor,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: highlighted ? AppColors.primary : AppColors.subtleBorder,
+              color: highlighted ? colors.primary : borderColor,
             ),
           ),
-          child: const Icon(Symbols.swap_vert, color: AppColors.primary),
+          child: Icon(Symbols.swap_vert, color: colors.primary),
         ),
       ),
     );
