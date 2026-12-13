@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:movixapp/Widgets/custom_text.dart';
@@ -19,16 +20,47 @@ class ReminderTypeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    final backgroundColor = isDark
+        ? AppColors.inputSurface
+        : LightColors.quaternary;
+
+    final borderColor = isSelected
+        ? theme.colorScheme.primary
+        : isDark
+            ? AppColors.border
+            : LightColors.border;
+
+    final iconBackgroundColor = isSelected
+        ? isDark
+            ? AppColors.highLight
+            : LightColors.cardSurface
+        : isDark
+            ? AppColors.cardSurface
+            : LightColors.inputSurface;
+
+    final iconColor = isSelected
+        ? theme.colorScheme.primary
+        : isDark
+            ? AppColors.subtleText
+            : LightColors.tertiary;
+
+    final textColor = isSelected
+        ? theme.colorScheme.primary
+        : theme.colorScheme.onSurface;
+
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
         decoration: BoxDecoration(
-          color: const Color(0xFF13221C),
+          color: backgroundColor,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected ? AppColors.primary : const Color(0xFF23352E),
+            color: borderColor,
             width: isSelected ? 1.5 : 1.0,
           ),
         ),
@@ -39,14 +71,12 @@ class ReminderTypeCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(5),
               decoration: BoxDecoration(
-                color: isSelected
-                    ? const Color(0xFF183B2E)
-                    : const Color(0xFF1B2B25),
+                color: iconBackgroundColor,
                 borderRadius: BorderRadius.circular(6),
               ),
               child: Icon(
                 icon,
-                color: isSelected ? AppColors.primary : AppColors.subtleText,
+                color: iconColor,
                 size: 16,
               ),
             ),
@@ -56,7 +86,7 @@ class ReminderTypeCard extends StatelessWidget {
                 text: title,
                 size: 13,
                 weight: FontWeight.bold,
-                color: isSelected ? AppColors.primary : Colors.white,
+                color: textColor,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),

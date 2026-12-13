@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
@@ -23,8 +24,20 @@ class CalendarView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    final primaryColor = theme.colorScheme.primary;
+    final badgeBackground = isDark
+        ? AppColors.quaternary
+        : LightColors.inputSurface;
+
+    final badgeBorder = isDark
+        ? AppColors.border
+        : LightColors.border;
+
     final child = Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
         child: BlocConsumer<CalendarCubit, CalendarState>(
           listenWhen: (previous, current) =>
@@ -45,7 +58,13 @@ class CalendarView extends StatelessWidget {
               CalendarErrorMessage.failedToSaveReminder =>
                 l10n.failedToSaveReminder,
             };
-            showCustomSnackBar(context, message: message, isError: true);
+
+            showCustomSnackBar(
+              context,
+              message: message,
+              isError: true,
+            );
+
             context.read<CalendarCubit>().clearError();
           },
           builder: (context, state) {
@@ -61,6 +80,7 @@ class CalendarView extends StatelessWidget {
                 // App Bar
                 CustomAppbar(title: l10n.calendar, back: true),
                 const Gap(16),
+
                 // Body content
                 Expanded(
                   child: ListView(
@@ -75,7 +95,8 @@ class CalendarView extends StatelessWidget {
                         onNextMonth: () => cubit.nextMonth(),
                       ),
                       const Gap(24),
-                      // SCHEDULED QUEUE Header
+
+                      // Scheduled Queue Header
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -83,7 +104,9 @@ class CalendarView extends StatelessWidget {
                             text: l10n.scheduledQueue,
                             size: 12,
                             weight: FontWeight.bold,
-                            color: AppColors.subtleText,
+                            color: isDark
+                                ? AppColors.subtleText
+                                : LightColors.subtleText,
                           ),
                           Container(
                             padding: const EdgeInsets.symmetric(
@@ -91,19 +114,17 @@ class CalendarView extends StatelessWidget {
                               vertical: 6,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF0F261E),
+                              color: badgeBackground,
                               borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
-                                color: const Color(0xFF1B4033),
-                              ),
+                              border: Border.all(color: badgeBorder),
                             ),
                             child: Row(
                               children: [
                                 Container(
                                   width: 6,
                                   height: 6,
-                                  decoration: const BoxDecoration(
-                                    color: AppColors.primary,
+                                  decoration: BoxDecoration(
+                                    color: primaryColor,
                                     shape: BoxShape.circle,
                                   ),
                                 ),
@@ -114,7 +135,7 @@ class CalendarView extends StatelessWidget {
                                   ),
                                   size: 11,
                                   weight: FontWeight.w600,
-                                  color: AppColors.primary,
+                                  color: primaryColor,
                                 ),
                               ],
                             ),
@@ -122,6 +143,7 @@ class CalendarView extends StatelessWidget {
                         ],
                       ),
                       const Gap(16),
+
                       // Reminder List
                       ReminderListSection(
                         reminders: state.reminders,
@@ -131,18 +153,22 @@ class CalendarView extends StatelessWidget {
                     ],
                   ),
                 ),
+
+                // Add Reminder Button
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                   child: CustomElevatedbutton(
                     text: l10n.addReminder,
-                    backgroundColor: AppColors.primary,
+                    backgroundColor: primaryColor,
                     isLoading: false,
                     onPressed: () {
                       showModalBottomSheet(
                         context: context,
                         isScrollControlled: true,
                         backgroundColor: Colors.transparent,
-                        builder: (_) => AddReminderView(calendarCubit: cubit),
+                        builder: (_) => AddReminderView(
+                          calendarCubit: cubit,
+                        ),
                       );
                     },
                     child: Row(
@@ -151,14 +177,14 @@ class CalendarView extends StatelessWidget {
                         Icon(
                           Symbols.notification_add,
                           size: 22,
-                          color: AppColors.darkSurface,
+                          color: isDark ? AppColors.darkSurface : Colors.white,
                         ),
-                        Gap(8),
+                        const Gap(8),
                         CustomText(
                           text: l10n.addReminder,
                           size: 16,
                           weight: FontWeight.bold,
-                          color: AppColors.darkSurface,
+                          color: isDark ? AppColors.darkSurface : Colors.white,
                         ),
                       ],
                     ),
@@ -170,8 +196,15 @@ class CalendarView extends StatelessWidget {
         ),
       ),
     );
+
     return cubit == null
-        ? BlocProvider(create: (_) => CalendarCubit(), child: child)
-        : BlocProvider<CalendarCubit>.value(value: cubit!, child: child);
+        ? BlocProvider(
+            create: (_) => CalendarCubit(),
+            child: child,
+          )
+        : BlocProvider<CalendarCubit>.value(
+            value: cubit!,
+            child: child,
+          );
   }
 }

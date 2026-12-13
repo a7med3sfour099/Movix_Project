@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -24,6 +25,31 @@ class ReminderCardWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    final textColor = theme.colorScheme.onSurface;
+    final primaryColor = theme.colorScheme.primary;
+
+    final cardBackground = isDark
+        ? AppColors.inputSurface
+        : LightColors.quaternary;
+
+    final cardBorder = isDark
+        ? AppColors.border
+        : LightColors.border;
+
+    final secondaryTextColor = isDark
+        ? AppColors.subtleText
+        : LightColors.subtleText;
+
+    final iconColor = isDark
+        ? AppColors.mutedText
+        : LightColors.tertiary;
+
+    final repeatBackground = isDark
+        ? AppColors.cardSurface
+        : LightColors.inputSurface;
 
     final repeatLabel = switch (item.repeat) {
       'daily' => l10n.daily,
@@ -47,9 +73,9 @@ class ReminderCardWidget extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFF131D1B),
+        color: cardBackground,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFF23322E)),
+        border: Border.all(color: cardBorder),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -64,9 +90,9 @@ class ReminderCardWidget extends StatelessWidget {
                       item.posterUrl,
                       fit: BoxFit.cover,
                       errorBuilder: (context, error, stackTrace) =>
-                          _posterPlaceholder(),
+                          _posterPlaceholder(context),
                     )
-                  : _posterPlaceholder(),
+                  : _posterPlaceholder(context),
             ),
           ),
           const Gap(12),
@@ -81,16 +107,16 @@ class ReminderCardWidget extends StatelessWidget {
                       text: categoryLabel,
                       size: 12,
                       weight: FontWeight.bold,
-                      color: AppColors.primary,
+                      color: primaryColor,
                     ),
                     Row(
                       children: [
                         InkWell(
                           onTap: onEdit,
-                          child: const Icon(
+                          child: Icon(
                             Symbols.edit,
                             size: 18,
-                            color: AppColors.mutedText,
+                            color: iconColor,
                           ),
                         ),
                         const Gap(12),
@@ -105,7 +131,8 @@ class ReminderCardWidget extends StatelessWidget {
                                 ),
                                 icon: Symbols.notifications_off,
                                 iconColor: AppColors.danger,
-                                iconBackgroundColor: AppColors.dangerBackground,
+                                iconBackgroundColor:
+                                    AppColors.dangerBackground,
                                 confirmText: l10n.remove,
                                 cancelText: l10n.cancel,
                                 confirmIcon: Symbols.delete,
@@ -117,10 +144,10 @@ class ReminderCardWidget extends StatelessWidget {
                               ),
                             );
                           },
-                          child: const Icon(
+                          child: Icon(
                             Symbols.delete,
                             size: 18,
-                            color: AppColors.mutedText,
+                            color: iconColor,
                           ),
                         ),
                       ],
@@ -132,7 +159,7 @@ class ReminderCardWidget extends StatelessWidget {
                   text: item.title,
                   size: 15,
                   weight: FontWeight.bold,
-                  color: Colors.white,
+                  color: textColor,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -141,7 +168,7 @@ class ReminderCardWidget extends StatelessWidget {
                   text: subtitleLabel,
                   size: 12,
                   weight: FontWeight.w400,
-                  color: AppColors.subtleText,
+                  color: secondaryTextColor,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -151,17 +178,17 @@ class ReminderCardWidget extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Symbols.notifications,
                           size: 16,
-                          color: AppColors.primary,
+                          color: primaryColor,
                         ),
                         const Gap(4),
                         CustomText(
                           text: item.time,
                           size: 13,
                           weight: FontWeight.bold,
-                          color: AppColors.primary,
+                          color: primaryColor,
                         ),
                         if (repeatLabel != null) ...[
                           const Gap(8),
@@ -171,14 +198,14 @@ class ReminderCardWidget extends StatelessWidget {
                               vertical: 3,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF1D2C28),
+                              color: repeatBackground,
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: CustomText(
                               text: repeatLabel,
                               size: 10,
                               weight: FontWeight.w500,
-                              color: AppColors.primary,
+                              color: primaryColor,
                             ),
                           ),
                         ],
@@ -189,10 +216,12 @@ class ReminderCardWidget extends StatelessWidget {
                       child: Switch(
                         value: item.isEnabled,
                         onChanged: onToggle,
-                        activeThumbColor: AppColors.darkSurface,
-                        activeTrackColor: AppColors.primary,
-                        inactiveTrackColor: AppColors.border,
-                        inactiveThumbColor: AppColors.subtleText,
+                        activeThumbColor: isDark
+                            ? AppColors.darkSurface
+                            : Colors.white,
+                        activeTrackColor: primaryColor,
+                        inactiveTrackColor: cardBorder,
+                        inactiveThumbColor: secondaryTextColor,
                       ),
                     ),
                   ],
@@ -205,11 +234,17 @@ class ReminderCardWidget extends StatelessWidget {
     );
   }
 
-  Widget _posterPlaceholder() {
+  Widget _posterPlaceholder(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
-      color: const Color(0xFF1B2825),
-      child: const Center(
-        child: Icon(Symbols.movie, color: AppColors.primary, size: 32),
+      color: isDark ? AppColors.cardSurface : LightColors.inputSurface,
+      child: Center(
+        child: Icon(
+          Symbols.movie,
+          color: Theme.of(context).colorScheme.primary,
+          size: 32,
+        ),
       ),
     );
   }

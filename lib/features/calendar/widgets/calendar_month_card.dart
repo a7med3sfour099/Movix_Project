@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:movixapp/Widgets/custom_text.dart';
@@ -23,6 +24,32 @@ class CalendarMonthCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    final textColor = theme.colorScheme.onSurface;
+    final primaryColor = theme.colorScheme.primary;
+
+    final cardBackground = isDark
+        ? AppColors.inputSurface
+        : LightColors.quaternary;
+
+    final cardBorder = isDark
+        ? AppColors.border
+        : LightColors.border;
+
+    final secondaryTextColor = isDark
+        ? AppColors.tertiary
+        : LightColors.mutedText;
+
+    final inactiveDayColor = isDark
+        ? AppColors.subtleBorder
+        : LightColors.disabledText;
+
+    final navigationBackground = isDark
+        ? AppColors.cardSurface
+        : LightColors.inputSurface;
+
     final materialLocalizations = MaterialLocalizations.of(context);
 
     final monthName = materialLocalizations.formatMonthYear(currentMonth);
@@ -31,13 +58,20 @@ class CalendarMonthCard extends StatelessWidget {
     final weekDays = materialLocalizations.narrowWeekdays;
     final firstDayOfWeek = materialLocalizations.firstDayOfWeekIndex;
 
-    final firstDayOfMonth = DateTime(currentMonth.year, currentMonth.month, 1);
+    final firstDayOfMonth = DateTime(
+      currentMonth.year,
+      currentMonth.month,
+      1,
+    );
+
     final daysInMonth = DateTime(
       currentMonth.year,
       currentMonth.month + 1,
       0,
     ).day;
-    final startingWeekday = (firstDayOfMonth.weekday - 1 - firstDayOfWeek) % 7;
+
+    final startingWeekday =
+        (firstDayOfMonth.weekday - 1 - firstDayOfWeek) % 7;
 
     final prevMonthDays = DateTime(
       currentMonth.year,
@@ -48,9 +82,9 @@ class CalendarMonthCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF131D1B),
+        color: cardBackground,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFF23322E)),
+        border: Border.all(color: cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -65,14 +99,14 @@ class CalendarMonthCard extends StatelessWidget {
                     text: monthName,
                     size: 18,
                     weight: FontWeight.bold,
-                    color: Colors.white,
+                    color: textColor,
                   ),
                   const Gap(2),
                   CustomText(
                     text: yearName,
                     size: 18,
                     weight: FontWeight.bold,
-                    color: Colors.white,
+                    color: textColor,
                   ),
                 ],
               ),
@@ -81,11 +115,15 @@ class CalendarMonthCard extends StatelessWidget {
                   _navButton(
                     icon: Icons.chevron_left_rounded,
                     onTap: onPreviousMonth,
+                    backgroundColor: navigationBackground,
+                    iconColor: secondaryTextColor,
                   ),
                   const Gap(8),
                   _navButton(
                     icon: Icons.chevron_right_rounded,
                     onTap: onNextMonth,
+                    backgroundColor: navigationBackground,
+                    iconColor: secondaryTextColor,
                   ),
                 ],
               ),
@@ -103,7 +141,7 @@ class CalendarMonthCard extends StatelessWidget {
                   text: weekDays[dayIndex],
                   size: 13,
                   weight: FontWeight.w600,
-                  color: const Color(0xFF6B7C76),
+                  color: secondaryTextColor,
                   textAlign: TextAlign.center,
                 ),
               );
@@ -138,12 +176,15 @@ class CalendarMonthCard extends StatelessWidget {
                 currentMonth.month,
                 dayNumber,
               );
+
               final isSelected =
                   isCurrentMonth &&
                   selectedDate.year == currentMonth.year &&
                   selectedDate.month == currentMonth.month &&
                   selectedDate.day == dayNumber;
-              final hasDot = isCurrentMonth && reminderDays.contains(dayNumber);
+
+              final hasDot =
+                  isCurrentMonth && reminderDays.contains(dayNumber);
 
               return GestureDetector(
                 onTap: () {
@@ -162,16 +203,21 @@ class CalendarMonthCard extends StatelessWidget {
                         shape: BoxShape.circle,
                         color: Colors.transparent,
                         border: isSelected
-                            ? Border.all(color: AppColors.primary, width: 2)
+                            ? Border.all(
+                                color: primaryColor,
+                                width: 2,
+                              )
                             : null,
                       ),
                       child: CustomText(
                         text: '$dayNumber',
                         size: 14,
-                        weight: isSelected ? FontWeight.bold : FontWeight.w500,
+                        weight: isSelected
+                            ? FontWeight.bold
+                            : FontWeight.w500,
                         color: !isCurrentMonth
-                            ? const Color(0xFF3B4844)
-                            : (isSelected ? AppColors.primary : Colors.white),
+                            ? inactiveDayColor
+                            : (isSelected ? primaryColor : textColor),
                         textAlign: TextAlign.center,
                       ),
                     ),
@@ -180,8 +226,8 @@ class CalendarMonthCard extends StatelessWidget {
                       Container(
                         width: 4,
                         height: 4,
-                        decoration: const BoxDecoration(
-                          color: AppColors.primary,
+                        decoration: BoxDecoration(
+                          color: primaryColor,
                           shape: BoxShape.circle,
                         ),
                       )
@@ -197,7 +243,12 @@ class CalendarMonthCard extends StatelessWidget {
     );
   }
 
-  Widget _navButton({required IconData icon, required VoidCallback onTap}) {
+  Widget _navButton({
+    required IconData icon,
+    required VoidCallback onTap,
+    required Color backgroundColor,
+    required Color iconColor,
+  }) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(10),
@@ -205,10 +256,14 @@ class CalendarMonthCard extends StatelessWidget {
         width: 36,
         height: 36,
         decoration: BoxDecoration(
-          color: const Color(0xFF1B2825),
+          color: backgroundColor,
           borderRadius: BorderRadius.circular(10),
         ),
-        child: Icon(icon, color: AppColors.mutedText, size: 20),
+        child: Icon(
+          icon,
+          color: iconColor,
+          size: 20,
+        ),
       ),
     );
   }

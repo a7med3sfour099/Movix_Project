@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:movixapp/Widgets/custom_text.dart';
@@ -41,14 +42,23 @@ class ReminderListSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+
+    final textColor = theme.colorScheme.onSurface;
+
+    final secondaryTextColor =
+        theme.brightness == Brightness.dark
+            ? AppColors.subtleText
+            : LightColors.subtleText;
+
     if (reminders.isEmpty) {
       return Padding(
-        padding: EdgeInsets.symmetric(vertical: 32),
+        padding: const EdgeInsets.symmetric(vertical: 32),
         child: Center(
           child: CustomText(
             text: l10n.noRemindersScheduled,
             size: 14,
-            color: AppColors.subtleText,
+            color: secondaryTextColor,
           ),
         ),
       );
@@ -58,6 +68,7 @@ class ReminderListSection extends StatelessWidget {
       ..sort((a, b) => a.date.compareTo(b.date));
 
     final Map<String, List<ReminderItem>> grouped = {};
+
     for (final item in sortedReminders) {
       final key = '${item.date.year}-${item.date.month}-${item.date.day}';
       grouped.putIfAbsent(key, () => []).add(item);
@@ -77,7 +88,7 @@ class ReminderListSection extends StatelessWidget {
               text: headerText,
               size: 18,
               weight: FontWeight.bold,
-              color: Colors.white,
+              color: textColor,
             ),
             const Gap(12),
             ListView.separated(
@@ -87,9 +98,11 @@ class ReminderListSection extends StatelessWidget {
               separatorBuilder: (context, index) => const Gap(12),
               itemBuilder: (context, index) {
                 final item = items[index];
+
                 return ReminderCardWidget(
                   item: item,
-                  onToggle: (value) => cubit.setReminderEnabled(item.id, value),
+                  onToggle: (value) =>
+                      cubit.setReminderEnabled(item.id, value),
                   onDelete: () => cubit.removeReminder(item.id),
                   onEdit: () {
                     showModalBottomSheet(

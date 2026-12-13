@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:movixapp/Widgets/custom_text.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
@@ -16,16 +17,35 @@ class SchedulePickerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    final backgroundColor = isDark
+        ? AppColors.inputSurface
+        : LightColors.quaternary;
+
+    final borderColor = isSelected
+        ? theme.colorScheme.primary
+        : isDark
+            ? AppColors.border
+            : LightColors.border;
+
+    final textColor = isSelected
+        ? theme.colorScheme.primary
+        : isDark
+            ? AppColors.subtleText
+            : LightColors.mutedText;
+
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
         decoration: BoxDecoration(
-          color: const Color(0xFF13221C),
+          color: backgroundColor,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected ? AppColors.primary : const Color(0xFF23352E),
+            color: borderColor,
             width: isSelected ? 1.5 : 1.0,
           ),
         ),
@@ -34,7 +54,7 @@ class SchedulePickerCard extends StatelessWidget {
             text: text,
             size: 13,
             weight: FontWeight.w600,
-            color: isSelected ? AppColors.primary : const Color(0xFF5C6C66),
+            color: textColor,
           ),
         ),
       ),

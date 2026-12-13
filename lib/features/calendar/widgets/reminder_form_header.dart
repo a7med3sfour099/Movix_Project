@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -13,6 +14,23 @@ class ReminderFormHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    final textColor = theme.colorScheme.onSurface;
+
+    final subtitleColor = isDark
+        ? AppColors.subtleText
+        : LightColors.subtleText;
+
+    final closeBackground = isDark
+        ? AppColors.cardSurface
+        : LightColors.inputSurface;
+
+    final closeIconColor = isDark
+        ? AppColors.mutedText
+        : LightColors.tertiary;
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -23,13 +41,13 @@ class ReminderFormHeader extends StatelessWidget {
               text: isEditing ? l10n.editReminder : l10n.appReminder,
               size: 22,
               weight: FontWeight.bold,
-              color: Colors.white,
+              color: textColor,
             ),
             const Gap(4),
             CustomText(
               text: l10n.scheduleAlertsDescription,
               size: 13,
-              color: AppColors.subtleText,
+              color: subtitleColor,
             ),
           ],
         ),
@@ -38,13 +56,13 @@ class ReminderFormHeader extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           child: Container(
             padding: const EdgeInsets.all(8),
-            decoration: const BoxDecoration(
-              color: Color(0xFF1B2A25),
+            decoration: BoxDecoration(
+              color: closeBackground,
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Symbols.close,
-              color: AppColors.mutedText,
+              color: closeIconColor,
               size: 20,
             ),
           ),

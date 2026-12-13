@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
@@ -33,10 +34,14 @@ class AddReminderView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     final child = Container(
-      decoration: const BoxDecoration(
-        color: AppColors.quaternary,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(24),
+        ),
       ),
       padding: EdgeInsets.only(
         bottom: MediaQuery.viewInsetsOf(context).bottom + 16,
@@ -48,6 +53,7 @@ class AddReminderView extends StatelessWidget {
         child: _ReminderForm(calendarCubit: calendarCubit),
       ),
     );
+
     return cubit == null
         ? BlocProvider(
             create: (context) => AddReminderCubit(
@@ -57,7 +63,10 @@ class AddReminderView extends StatelessWidget {
             ),
             child: child,
           )
-        : BlocProvider<AddReminderCubit>.value(value: cubit!, child: child);
+        : BlocProvider<AddReminderCubit>.value(
+            value: cubit!,
+            child: child,
+          );
   }
 }
 
@@ -68,6 +77,33 @@ class _ReminderForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    final textColor = theme.colorScheme.onSurface;
+    final primaryColor = theme.colorScheme.primary;
+
+    final fieldBackground = isDark
+        ? AppColors.inputSurface
+        : LightColors.inputFieldBackground;
+
+    final fieldBorder = isDark
+        ? AppColors.border
+        : LightColors.border;
+
+    final hintColor = isDark
+        ? AppColors.tertiary
+        : LightColors.mutedText;
+
+    final pickerTheme = theme.copyWith(
+      colorScheme: theme.colorScheme.copyWith(
+        primary: primaryColor,
+        onPrimary: isDark ? AppColors.darkSurface : Colors.white,
+        surface: theme.colorScheme.surface,
+        onSurface: textColor,
+      ),
+    );
+
     return BlocConsumer<AddReminderCubit, AddReminderState>(
       listenWhen: (previous, current) =>
           (current.error != null && current.error != previous.error) ||
@@ -75,6 +111,7 @@ class _ReminderForm extends StatelessWidget {
               current.validationMessage != previous.validationMessage),
       listener: (context, state) {
         final l10n = AppLocalizations.of(context)!;
+
         if (state.error != null) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -85,25 +122,26 @@ class _ReminderForm extends StatelessWidget {
           );
           context.read<AddReminderCubit>().clearError();
         }
+
         if (state.validationMessage != null) {
           final message = switch (state.validationMessage!) {
             AddReminderValidationMessage.mediaOrTitleRequired =>
               l10n.selectMediaOrEnterTitle,
-            AddReminderValidationMessage.dateRequired => l10n.pleaseSelectDate,
-            AddReminderValidationMessage.timeRequired => l10n.pleaseSelectTime,
+            AddReminderValidationMessage.dateRequired =>
+              l10n.pleaseSelectDate,
+            AddReminderValidationMessage.timeRequired =>
+              l10n.pleaseSelectTime,
             AddReminderValidationMessage.saveFailed =>
               l10n.failedToSaveReminder,
           };
 
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(message)));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(message)),
+          );
 
           context.read<AddReminderCubit>().clearValidationMessage();
         }
       },
-      // Typing in the search box must NOT rebuild the whole sheet.
-      // The search part has its own BlocBuilder (_SearchSection).
       buildWhen: (previous, current) =>
           previous.type != current.type ||
           previous.selectedDate != current.selectedDate ||
@@ -125,18 +163,16 @@ class _ReminderForm extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Header
             ReminderFormHeader(isEditing: state.isEditing),
             const Gap(20),
-            const Divider(color: AppColors.border),
+            Divider(color: fieldBorder),
             const Gap(16),
 
-            // Reminder Type
             CustomText(
               text: l10n.reminderType,
               size: 14,
               weight: FontWeight.bold,
-              color: Colors.white,
+              color: textColor,
             ),
             const Gap(10),
             Row(
@@ -168,46 +204,50 @@ class _ReminderForm extends StatelessWidget {
                   : l10n.selectShow,
               size: 14,
               weight: FontWeight.bold,
-              color: Colors.white,
+              color: textColor,
             ),
             const Gap(10),
             const ReminderSearchSection(),
             const Gap(20),
 
-            // Reminder Title
             CustomText(
               text: l10n.reminderTitle,
               size: 14,
               weight: FontWeight.bold,
-              color: Colors.white,
+              color: textColor,
             ),
             const Gap(10),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14),
               decoration: BoxDecoration(
-                color: const Color(0xFF13221C),
+                color: fieldBackground,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFF23352E)),
+                border: Border.all(color: fieldBorder),
               ),
               child: TextField(
                 controller: cubit.titleController,
                 onChanged: (val) => cubit.updateTitle(val),
-                style: const TextStyle(color: Colors.white, fontSize: 14),
+                style: TextStyle(
+                  color: textColor,
+                  fontSize: 14,
+                ),
                 decoration: InputDecoration(
                   hintText: l10n.enterTitle,
-                  hintStyle: TextStyle(color: Color(0xFF5C6C66), fontSize: 14),
+                  hintStyle: TextStyle(
+                    color: hintColor,
+                    fontSize: 14,
+                  ),
                   border: InputBorder.none,
                 ),
               ),
             ),
             const Gap(20),
 
-            // Reminder Schedule
             CustomText(
               text: l10n.reminderSchedule,
               size: 14,
               weight: FontWeight.bold,
-              color: Colors.white,
+              color: textColor,
             ),
             const Gap(10),
             Row(
@@ -224,18 +264,12 @@ class _ReminderForm extends StatelessWidget {
                         lastDate: DateTime(2030),
                         builder: (context, child) {
                           return Theme(
-                            data: ThemeData.dark().copyWith(
-                              colorScheme: const ColorScheme.dark(
-                                primary: AppColors.primary,
-                                onPrimary: AppColors.darkSurface,
-                                surface: Color(0xFF13221C),
-                                onSurface: Colors.white,
-                              ),
-                            ),
+                            data: pickerTheme,
                             child: child!,
                           );
                         },
                       );
+
                       if (picked != null) {
                         cubit.selectDate(picked);
                       }
@@ -255,18 +289,12 @@ class _ReminderForm extends StatelessWidget {
                         initialTime: state.selectedTime ?? TimeOfDay.now(),
                         builder: (context, child) {
                           return Theme(
-                            data: ThemeData.dark().copyWith(
-                              colorScheme: const ColorScheme.dark(
-                                primary: AppColors.primary,
-                                onPrimary: AppColors.darkSurface,
-                                surface: Color(0xFF13221C),
-                                onSurface: Colors.white,
-                              ),
-                            ),
+                            data: pickerTheme,
                             child: child!,
                           );
                         },
                       );
+
                       if (picked != null) {
                         cubit.selectTime(picked);
                       }
@@ -277,12 +305,11 @@ class _ReminderForm extends StatelessWidget {
             ),
             const Gap(20),
 
-            // Repeat Frequency
             CustomText(
               text: l10n.repeatFrequency,
               size: 14,
               weight: FontWeight.bold,
-              color: Colors.white,
+              color: textColor,
             ),
             const Gap(10),
             Row(
@@ -317,20 +344,25 @@ class _ReminderForm extends StatelessWidget {
             ),
             const Gap(32),
 
-            // Save Button
             CustomElevatedbutton(
-              text: state.isEditing ? l10n.saveChanges : l10n.saveReminder,
-              backgroundColor: AppColors.primary,
+              text: state.isEditing
+                  ? l10n.saveChanges
+                  : l10n.saveReminder,
+              backgroundColor: primaryColor,
               isLoading: state.isSaving,
               onPressed: state.isSaving
                   ? null
                   : () async {
-                      final success = await cubit.saveReminder(calendarCubit);
+                      final success =
+                          await cubit.saveReminder(calendarCubit);
 
                       if (!context.mounted) return;
 
                       if (success) {
-                        await Future.delayed(const Duration(milliseconds: 500));
+                        await Future.delayed(
+                          const Duration(milliseconds: 500),
+                        );
+
                         if (!context.mounted) return;
                         Navigator.of(context).pop();
                       }
@@ -338,10 +370,10 @@ class _ReminderForm extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(
+                  Icon(
                     Symbols.notification_add,
                     size: 20,
-                    color: AppColors.darkSurface,
+                    color: isDark ? AppColors.darkSurface : Colors.white,
                   ),
                   const Gap(8),
                   CustomText(
@@ -350,7 +382,7 @@ class _ReminderForm extends StatelessWidget {
                         : l10n.saveReminder,
                     size: 16,
                     weight: FontWeight.bold,
-                    color: AppColors.darkSurface,
+                    color: isDark ? AppColors.darkSurface : Colors.white,
                   ),
                 ],
               ),
