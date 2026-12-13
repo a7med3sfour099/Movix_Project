@@ -1,9 +1,7 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/features/calendar/cubit/add_reminder_cubit.dart';
 import 'package:movixapp/features/calendar/cubit/add_reminder_state.dart';
 import 'package:movixapp/features/calendar/widgets/selected_media_card.dart';
@@ -18,26 +16,16 @@ class ReminderSearchSection extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final cubit = context.read<AddReminderCubit>();
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final colors = theme.colorScheme;
+    final inputTheme = theme.inputDecorationTheme;
 
-    final surfaceColor = isDark
-        ? AppColors.inputSurface
-        : LightColors.inputFieldBackground;
-
-    final borderColor = isDark
-        ? AppColors.border
-        : LightColors.border;
-
-    final secondaryTextColor = isDark
-        ? AppColors.subtleText
-        : LightColors.subtleText;
-
-    final placeholderColor = isDark
-        ? AppColors.cardSurface
-        : LightColors.inputSurface;
-
-    final textColor = theme.colorScheme.onSurface;
-    final primaryColor = theme.colorScheme.primary;
+    final surfaceColor = inputTheme.fillColor ?? colors.surfaceContainer;
+    final borderColor = colors.outline;
+    final secondaryTextColor =
+        inputTheme.hintStyle?.color ?? colors.onSurfaceVariant;
+    final placeholderColor = colors.surfaceContainerHigh;
+    final textColor = colors.onSurface;
+    final primaryColor = colors.primary;
 
     return BlocBuilder<AddReminderCubit, AddReminderState>(
       buildWhen: (previous, current) =>
@@ -58,11 +46,7 @@ class ReminderSearchSection extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  Icon(
-                    Symbols.search,
-                    color: secondaryTextColor,
-                    size: 20,
-                  ),
+                  Icon(Symbols.search, color: secondaryTextColor, size: 20),
                   const Gap(10),
                   Expanded(
                     child: TextField(
@@ -70,11 +54,10 @@ class ReminderSearchSection extends StatelessWidget {
                       onChanged: cubit.onSearchChanged,
                       onSubmitted: cubit.search,
                       textInputAction: TextInputAction.search,
-                      style: TextStyle(
-                        color: textColor,
-                        fontSize: 14,
-                      ),
+                      style: TextStyle(color: textColor, fontSize: 14),
                       decoration: InputDecoration(
+                        filled: false,
+                        fillColor: Colors.transparent,
                         hintText: state.type == SearchType.movies
                             ? l10n.searchMovies
                             : l10n.searchTvShows,
@@ -83,6 +66,15 @@ class ReminderSearchSection extends StatelessWidget {
                           fontSize: 14,
                         ),
                         border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        disabledBorder: InputBorder.none,
+                        errorBorder: InputBorder.none,
+                        focusedErrorBorder: InputBorder.none,
+                        contentPadding: const EdgeInsets.symmetric(
+                          vertical: 14,
+                        ),
+                        isDense: true,
                       ),
                     ),
                   ),
@@ -112,10 +104,8 @@ class ReminderSearchSection extends StatelessWidget {
                 child: ListView.separated(
                   shrinkWrap: true,
                   itemCount: state.searchResults.length,
-                  separatorBuilder: (context, index) => Divider(
-                    color: borderColor,
-                    height: 1,
-                  ),
+                  separatorBuilder: (context, index) =>
+                      Divider(color: borderColor, height: 1),
                   itemBuilder: (context, index) {
                     final item = state.searchResults[index];
 

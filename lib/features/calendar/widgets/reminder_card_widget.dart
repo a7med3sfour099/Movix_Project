@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -35,21 +34,15 @@ class ReminderCardWidget extends StatelessWidget {
         ? AppColors.inputSurface
         : LightColors.quaternary;
 
-    final cardBorder = isDark
-        ? AppColors.border
-        : LightColors.border;
+    final cardBorder = isDark ? AppColors.border : LightColors.border;
 
     final secondaryTextColor = isDark
         ? AppColors.subtleText
         : LightColors.subtleText;
 
-    final iconColor = isDark
-        ? AppColors.mutedText
-        : LightColors.tertiary;
+    final iconColor = isDark ? AppColors.mutedText : LightColors.tertiary;
 
-    final repeatBackground = isDark
-        ? AppColors.cardSurface
-        : LightColors.inputSurface;
+    final repeatBackground = cardBackground.withValues(alpha: 0.7);
 
     final repeatLabel = switch (item.repeat) {
       'daily' => l10n.daily,
@@ -113,11 +106,7 @@ class ReminderCardWidget extends StatelessWidget {
                       children: [
                         InkWell(
                           onTap: onEdit,
-                          child: Icon(
-                            Symbols.edit,
-                            size: 18,
-                            color: iconColor,
-                          ),
+                          child: Icon(Symbols.edit, size: 18, color: iconColor),
                         ),
                         const Gap(12),
                         InkWell(
@@ -131,8 +120,7 @@ class ReminderCardWidget extends StatelessWidget {
                                 ),
                                 icon: Symbols.notifications_off,
                                 iconColor: AppColors.danger,
-                                iconBackgroundColor:
-                                    AppColors.dangerBackground,
+                                iconBackgroundColor: AppColors.dangerBackground,
                                 confirmText: l10n.remove,
                                 cancelText: l10n.cancel,
                                 confirmIcon: Symbols.delete,

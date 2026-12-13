@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
@@ -39,9 +38,7 @@ class AddReminderView extends StatelessWidget {
     final child = Container(
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(24),
-        ),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: EdgeInsets.only(
         bottom: MediaQuery.viewInsetsOf(context).bottom + 16,
@@ -63,10 +60,7 @@ class AddReminderView extends StatelessWidget {
             ),
             child: child,
           )
-        : BlocProvider<AddReminderCubit>.value(
-            value: cubit!,
-            child: child,
-          );
+        : BlocProvider<AddReminderCubit>.value(value: cubit!, child: child);
   }
 }
 
@@ -83,17 +77,15 @@ class _ReminderForm extends StatelessWidget {
     final textColor = theme.colorScheme.onSurface;
     final primaryColor = theme.colorScheme.primary;
 
-    final fieldBackground = isDark
-        ? AppColors.inputSurface
-        : LightColors.inputFieldBackground;
+    final inputTheme = theme.inputDecorationTheme;
 
-    final fieldBorder = isDark
-        ? AppColors.border
-        : LightColors.border;
+    final fieldBackground =
+        inputTheme.fillColor ?? theme.colorScheme.surfaceContainer;
 
-    final hintColor = isDark
-        ? AppColors.tertiary
-        : LightColors.mutedText;
+    final fieldBorder = theme.colorScheme.outline;
+
+    final hintColor =
+        inputTheme.hintStyle?.color ?? theme.colorScheme.onSurfaceVariant;
 
     final pickerTheme = theme.copyWith(
       colorScheme: theme.colorScheme.copyWith(
@@ -127,17 +119,15 @@ class _ReminderForm extends StatelessWidget {
           final message = switch (state.validationMessage!) {
             AddReminderValidationMessage.mediaOrTitleRequired =>
               l10n.selectMediaOrEnterTitle,
-            AddReminderValidationMessage.dateRequired =>
-              l10n.pleaseSelectDate,
-            AddReminderValidationMessage.timeRequired =>
-              l10n.pleaseSelectTime,
+            AddReminderValidationMessage.dateRequired => l10n.pleaseSelectDate,
+            AddReminderValidationMessage.timeRequired => l10n.pleaseSelectTime,
             AddReminderValidationMessage.saveFailed =>
               l10n.failedToSaveReminder,
           };
 
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(message)),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(message)));
 
           context.read<AddReminderCubit>().clearValidationMessage();
         }
@@ -227,17 +217,20 @@ class _ReminderForm extends StatelessWidget {
               child: TextField(
                 controller: cubit.titleController,
                 onChanged: (val) => cubit.updateTitle(val),
-                style: TextStyle(
-                  color: textColor,
-                  fontSize: 14,
-                ),
+                style: TextStyle(color: textColor, fontSize: 14),
                 decoration: InputDecoration(
+                  filled: false,
+                  fillColor: Colors.transparent,
                   hintText: l10n.enterTitle,
-                  hintStyle: TextStyle(
-                    color: hintColor,
-                    fontSize: 14,
-                  ),
+                  hintStyle: TextStyle(color: hintColor, fontSize: 14),
                   border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  disabledBorder: InputBorder.none,
+                  errorBorder: InputBorder.none,
+                  focusedErrorBorder: InputBorder.none,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                  isDense: true,
                 ),
               ),
             ),
@@ -263,10 +256,7 @@ class _ReminderForm extends StatelessWidget {
                         firstDate: DateTime.now(),
                         lastDate: DateTime(2030),
                         builder: (context, child) {
-                          return Theme(
-                            data: pickerTheme,
-                            child: child!,
-                          );
+                          return Theme(data: pickerTheme, child: child!);
                         },
                       );
 
@@ -288,10 +278,7 @@ class _ReminderForm extends StatelessWidget {
                         context: context,
                         initialTime: state.selectedTime ?? TimeOfDay.now(),
                         builder: (context, child) {
-                          return Theme(
-                            data: pickerTheme,
-                            child: child!,
-                          );
+                          return Theme(data: pickerTheme, child: child!);
                         },
                       );
 
@@ -345,23 +332,18 @@ class _ReminderForm extends StatelessWidget {
             const Gap(32),
 
             CustomElevatedbutton(
-              text: state.isEditing
-                  ? l10n.saveChanges
-                  : l10n.saveReminder,
+              text: state.isEditing ? l10n.saveChanges : l10n.saveReminder,
               backgroundColor: primaryColor,
               isLoading: state.isSaving,
               onPressed: state.isSaving
                   ? null
                   : () async {
-                      final success =
-                          await cubit.saveReminder(calendarCubit);
+                      final success = await cubit.saveReminder(calendarCubit);
 
                       if (!context.mounted) return;
 
                       if (success) {
-                        await Future.delayed(
-                          const Duration(milliseconds: 500),
-                        );
+                        await Future.delayed(const Duration(milliseconds: 500));
 
                         if (!context.mounted) return;
                         Navigator.of(context).pop();

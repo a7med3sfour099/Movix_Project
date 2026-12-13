@@ -13,7 +13,7 @@ class SettingsCubit extends Cubit<bool> {
            notificationService ?? NotificationService.instance,
        _database = database ?? ProfileDatabase(),
        _firebaseAuth = firebaseAuth ?? FirebaseAuth.instance,
-       super(true) {
+       super(false) {
     _loadNotificationSetting();
   }
 
@@ -24,10 +24,12 @@ class SettingsCubit extends Cubit<bool> {
   int _toggleGeneration = 0;
 
   Future<void> _loadNotificationSetting() async {
+    final generation = _toggleGeneration;
+
     try {
       final isEnabled = await _notificationService.areNotificationsEnabled();
 
-      if (!isClosed) {
+      if (!isClosed && generation == _toggleGeneration) {
         emit(isEnabled);
       }
     } catch (error, stackTrace) {
@@ -38,6 +40,7 @@ class SettingsCubit extends Cubit<bool> {
 
   Future<void> toggleNotifications(bool value) async {
     final generation = ++_toggleGeneration;
+
     try {
       await _notificationService.setNotificationsEnabled(value);
 
@@ -61,20 +64,49 @@ class SettingsCubit extends Cubit<bool> {
       return;
     }
 
-    if (value) {
-      try {
-        final permissionGranted = await _notificationService
-            .requestNotificationPermission();
+    if (!value) return;
 
-        if (!permissionGranted) {
-          debugPrint('Notification permission was not granted.');
-          return;
-        }
-        await _restoreActiveReminders();
-      } catch (error, stackTrace) {
-        debugPrint('Failed to restore active reminders: $error');
-        debugPrintStack(stackTrace: stackTrace);
-      }
+    bool permissionGranted;
+
+    try {
+      permissionGranted = await _notificationService
+          .requestNotificationPermission();
+    } catch (error, stackTrace) {
+      debugPrint('Failed to request notification permission: $error');
+      debugPrintStack(stackTrace: stackTrace);
+
+      await _disableAfterPermissionFailure(generation);
+      return;
+    }
+
+    if (isClosed || generation != _toggleGeneration) return;
+
+    if (!permissionGranted) {
+      debugPrint('Notification permission was not granted.');
+      await _disableAfterPermissionFailure(generation);
+      return;
+    }
+
+    try {
+      await _restoreActiveReminders();
+    } catch (error, stackTrace) {
+      debugPrint('Failed to restore active reminders: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    }
+  }
+
+  Future<void> _disableAfterPermissionFailure(int generation) async {
+    if (isClosed || generation != _toggleGeneration) return;
+
+    try {
+      await _notificationService.setNotificationsEnabled(false);
+    } catch (error, stackTrace) {
+      debugPrint('Failed to reset notification preference: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    }
+
+    if (!isClosed && generation == _toggleGeneration) {
+      emit(false);
     }
   }
 

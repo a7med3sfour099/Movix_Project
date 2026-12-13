@@ -1,3 +1,4 @@
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -23,26 +24,22 @@ void main() {
 
     when(
       () => notificationService.areNotificationsEnabled(),
-    ).thenAnswer((_) async => true);
+    ).thenAnswer((_) async => false);
   });
 
-  test('Initial state should be true', () async {
+  test('Initial state should be false', () async {
     final cubit = SettingsCubit(
       notificationService: notificationService,
       database: database,
       firebaseAuth: firebaseAuth,
     );
 
-    expect(cubit.state, true);
+    expect(cubit.state, false);
 
     await cubit.close();
   });
 
   test('Should load notification setting as false', () async {
-    when(
-      () => notificationService.areNotificationsEnabled(),
-    ).thenAnswer((_) async => false);
-
     final cubit = SettingsCubit(
       notificationService: notificationService,
       database: database,
@@ -56,31 +53,13 @@ void main() {
     await cubit.close();
   });
 
-  test('Should disable notifications successfully', () async {
-    when(
-      () => notificationService.setNotificationsEnabled(false),
-    ).thenAnswer((_) async {});
-
-    final cubit = SettingsCubit(
-      notificationService: notificationService,
-      database: database,
-      firebaseAuth: firebaseAuth,
-    );
-
-    await Future<void>.delayed(Duration.zero);
-
-    await cubit.toggleNotifications(false);
-
-    expect(cubit.state, false);
-
-    verify(() => notificationService.setNotificationsEnabled(false)).called(1);
-
-    await cubit.close();
-  });
-
-  test('Should not restore reminders when permission is denied', () async {
+  test('Should disable notifications when permission is denied', () async {
     when(
       () => notificationService.setNotificationsEnabled(true),
+    ).thenAnswer((_) async {});
+
+    when(
+      () => notificationService.setNotificationsEnabled(false),
     ).thenAnswer((_) async {});
 
     when(
@@ -97,9 +76,71 @@ void main() {
 
     await cubit.toggleNotifications(true);
 
+    expect(cubit.state, false);
+
+    verify(
+      () => notificationService.requestNotificationPermission(),
+    ).called(1);
+
+    verify(
+      () => notificationService.setNotificationsEnabled(false),
+    ).called(1);
+
+    verifyNever(() => database.getReminders(any()));
+
+    await cubit.close();
+  });
+
+  test('Should restore saved enabled setting', () async {
+    when(
+      () => notificationService.areNotificationsEnabled(),
+    ).thenAnswer((_) async => true);
+
+    final cubit = SettingsCubit(
+      notificationService: notificationService,
+      database: database,
+      firebaseAuth: firebaseAuth,
+    );
+
+    await Future<void>.delayed(Duration.zero);
+
     expect(cubit.state, true);
 
-    verify(() => notificationService.requestNotificationPermission()).called(1);
+    await cubit.close();
+  });
+
+  test('Should not restore reminders when permission is denied', () async {
+    when(
+      () => notificationService.setNotificationsEnabled(true),
+    ).thenAnswer((_) async {});
+
+    when(
+      () => notificationService.setNotificationsEnabled(false),
+    ).thenAnswer((_) async {});
+
+    when(
+      () => notificationService.requestNotificationPermission(),
+    ).thenAnswer((_) async => false);
+
+    final cubit = SettingsCubit(
+      notificationService: notificationService,
+      database: database,
+      firebaseAuth: firebaseAuth,
+    );
+
+    await Future<void>.delayed(Duration.zero);
+
+    await cubit.toggleNotifications(true);
+
+    expect(cubit.state, false);
+
+    verify(
+      () => notificationService.requestNotificationPermission(),
+    ).called(1);
+
+    verify(
+      () => notificationService.setNotificationsEnabled(false),
+    ).called(1);
 
     verifyNever(() => database.getReminders(any()));
 
@@ -107,15 +148,15 @@ void main() {
   });
 
   test('Should restore saved setting when updating fails', () async {
-    when(() => notificationService.setNotificationsEnabled(false)).thenAnswer((
-      _,
-    ) async {
-      throw Exception('Failed to save setting');
-    });
-
     when(
       () => notificationService.areNotificationsEnabled(),
     ).thenAnswer((_) async => true);
+
+    when(
+      () => notificationService.setNotificationsEnabled(false),
+    ).thenAnswer((_) async {
+      throw Exception('Failed to save setting');
+    });
 
     final cubit = SettingsCubit(
       notificationService: notificationService,

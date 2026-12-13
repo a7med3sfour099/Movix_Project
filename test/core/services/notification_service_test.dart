@@ -26,13 +26,12 @@ void main() {
     );
 
     registerFallbackValue(tz.TZDateTime.utc(2026, 1, 1));
-
     registerFallbackValue(const NotificationDetails());
-
     registerFallbackValue(AndroidScheduleMode.exactAllowWhileIdle);
   });
 
   setUp(() {
+    // A new user has notifications disabled by default.
     SharedPreferences.setMockInitialValues({});
 
     plugin = MockFlutterLocalNotificationsPlugin();
@@ -81,8 +80,8 @@ void main() {
   });
 
   group('areNotificationsEnabled', () {
-    test('Should return true by default', () async {
-      expect(await notificationService.areNotificationsEnabled(), true);
+    test('Should return false by default for a new user', () async {
+      expect(await notificationService.areNotificationsEnabled(), false);
     });
 
     test('Should return false when saved setting is false', () async {
@@ -112,12 +111,22 @@ void main() {
 
       expect(preferences.getBool('notifications_enabled'), true);
     });
+
+    test('Should save false successfully', () async {
+      await notificationService.setNotificationsEnabled(false);
+
+      final preferences = await SharedPreferences.getInstance();
+
+      expect(preferences.getBool('notifications_enabled'), false);
+    });
   });
 
   group('scheduleReminder', () {
     test(
       'Should schedule daily reminder with correct repeat setting',
       () async {
+        SharedPreferences.setMockInitialValues({'notifications_enabled': true});
+
         await notificationService.scheduleReminder(
           id: 'daily_movie',
           title: 'Daily Movie',
@@ -142,6 +151,8 @@ void main() {
     );
 
     test('Should include movie information in notification payload', () async {
+      SharedPreferences.setMockInitialValues({'notifications_enabled': true});
+
       await notificationService.scheduleReminder(
         id: 'movie_payload',
         title: 'Test Movie',
@@ -190,6 +201,8 @@ void main() {
     });
 
     test('Should schedule a reminder successfully', () async {
+      SharedPreferences.setMockInitialValues({'notifications_enabled': true});
+
       final reminderDate = DateTime.now().add(const Duration(days: 1));
 
       await notificationService.scheduleReminder(
@@ -220,6 +233,8 @@ void main() {
     });
 
     test('Should not schedule a reminder with a past date', () async {
+      SharedPreferences.setMockInitialValues({'notifications_enabled': true});
+
       await notificationService.scheduleReminder(
         id: 'movie_past',
         title: 'Past Movie',
@@ -244,6 +259,8 @@ void main() {
 
   group('cancelNotification', () {
     test('Should cancel the correct notification', () async {
+      SharedPreferences.setMockInitialValues({'notifications_enabled': true});
+
       await notificationService.scheduleReminder(
         id: 'movie_cancel',
         title: 'Cancel Movie',
@@ -270,13 +287,13 @@ void main() {
 
       verify(() => plugin.cancel(id: scheduledId)).called(1);
     });
+  });
 
-    group('cancelAllNotifications', () {
-      test('Should cancel all scheduled notifications', () async {
-        await notificationService.cancelAllNotifications();
+  group('cancelAllNotifications', () {
+    test('Should cancel all scheduled notifications', () async {
+      await notificationService.cancelAllNotifications();
 
-        verify(() => plugin.cancelAll()).called(1);
-      });
+      verify(() => plugin.cancelAll()).called(1);
     });
   });
 }

@@ -83,7 +83,7 @@ class NotificationService {
   Future<bool> areNotificationsEnabled() async {
     final preferences = await SharedPreferences.getInstance();
 
-    final value = preferences.getBool(_notificationsEnabledKey) ?? true;
+    final value = preferences.getBool(_notificationsEnabledKey) ?? false;
     return value;
   }
 
