@@ -49,7 +49,7 @@ class ChangePassword extends StatelessWidget {
                   children: [
                     /// Current Password field
                     CustomTextfield(
-                      hint: 'Enter your current password',
+                      hint: l10n.enterCurrentPassword,
                       isPass: true,
                       controller: cubit.currentPasswordController,
                       icon: Icons.lock_outlined,
@@ -81,7 +81,7 @@ class ChangePassword extends StatelessWidget {
 
                     /// New Password field
                     CustomTextfield(
-                      hint: 'Enter your new password',
+                      hint: l10n.enterNewPassword,
                       isPass: true,
                       controller: cubit.newPasswordController,
                       icon: Icons.lock_outlined,
@@ -105,7 +105,7 @@ class ChangePassword extends StatelessWidget {
 
                     /// Confirm Password field
                     CustomTextfield(
-                      hint: "Password Confirmation",
+                      hint: l10n.passwordConfirmation,
                       isPass: true,
                       controller: cubit.confirmPasswordController,
                       icon: Icons.lock_outlined,

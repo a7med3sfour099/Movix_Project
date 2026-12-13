@@ -66,7 +66,7 @@ class _ResetPasswordBody extends StatelessWidget {
                   children: [
                     /// New Password field
                     CustomTextfield(
-                      hint: 'Enter your new password',
+                      hint: l10n.enterNewPassword,
                       isPass: true,
                       controller: cubit.newPasswordController,
                       icon: Icons.lock_outlined,
@@ -89,7 +89,7 @@ class _ResetPasswordBody extends StatelessWidget {
 
                     /// Confirm Password field
                     CustomTextfield(
-                      hint: "Password Confirmation",
+                      hint: l10n.passwordConfirmation,
                       isPass: true,
                       controller: cubit.confirmPasswordController,
                       icon: Icons.lock_outlined,

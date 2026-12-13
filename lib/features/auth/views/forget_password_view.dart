@@ -24,78 +24,83 @@ class ForgetPassword extends StatelessWidget {
     final theme = Theme.of(context);
     final descriptionColor = theme.colorScheme.onSurface;
 
-    return Scaffold(
-      resizeToAvoidBottomInset: true,
-      backgroundColor: theme.scaffoldBackgroundColor,
-      appBar: CustomAppbar(
-        title: l10n.forgetPasswordTitle,
-        back: true,
-        onPressed: () => Navigator.pop(context),
-      ),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(15),
-          child: SingleChildScrollView(
-            child: Form(
-              key: cubit.formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  /// Email field
-                  CustomTextfield(
-                    hint: 'example@ex.com',
-                    isPass: false,
-                    controller: cubit.emailController,
-                    icon: Icons.email_outlined,
-                    textFieldName: l10n.email,
-                    validator: (value) =>
-                        AuthValidators.validateEmail(value, l10n),
-                  ),
-                  const Gap(12),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 8.0),
-                    child: CustomText(
-                      text: l10n.forgetPasswordDescription,
-                      color: descriptionColor,
-                      size: isArabic ? 15 : 12,
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onTap: () => FocusScope.of(context).unfocus(),
+      child: Scaffold(
+        resizeToAvoidBottomInset: true,
+        backgroundColor: theme.scaffoldBackgroundColor,
+        appBar: CustomAppbar(
+          title: l10n.forgetPasswordTitle,
+          back: true,
+          onPressed: () => Navigator.pop(context),
+        ),
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(15),
+            child: SingleChildScrollView(
+              child: Form(
+                key: cubit.formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    /// Email field
+                    CustomTextfield(
+                      hint: 'example@ex.com',
+                      isPass: false,
+                      controller: cubit.emailController,
+                      keyboard: TextInputType.emailAddress,
+                      icon: Icons.email_outlined,
+                      textFieldName: l10n.email,
+                      validator: (value) =>
+                          AuthValidators.validateEmail(value, l10n),
                     ),
-                  ),
-                  const Gap(20),
-                  BlocConsumer<ForgetPasswordCubit, ForgetPasswordState>(
-                    listener: (context, state) {
-                      if (state is ForgetPasswordSuccess) {
-                        showCustomSnackBar(
-                          context,
-                          message: l10n.passwordResetEmailSent,
-                        );
-                        cubit.clearControllers();
-                      }
-
-                      if (state is ForgetPasswordFailure) {
-                        showCustomSnackBar(
-                          context,
-                          message: AuthErrorLocalizer.getMessage(
+                    const Gap(12),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 8.0),
+                      child: CustomText(
+                        text: l10n.forgetPasswordDescription,
+                        color: descriptionColor,
+                        size: isArabic ? 15 : 12,
+                      ),
+                    ),
+                    const Gap(20),
+                    BlocConsumer<ForgetPasswordCubit, ForgetPasswordState>(
+                      listener: (context, state) {
+                        if (state is ForgetPasswordSuccess) {
+                          showCustomSnackBar(
                             context,
-                            state.message,
-                          ),
-                          isError: true,
+                            message: l10n.passwordResetEmailSent,
+                          );
+                          cubit.clearControllers();
+                        }
+
+                        if (state is ForgetPasswordFailure) {
+                          showCustomSnackBar(
+                            context,
+                            message: AuthErrorLocalizer.getMessage(
+                              context,
+                              state.message,
+                            ),
+                            isError: true,
+                          );
+                        }
+                      },
+                      builder: (context, state) {
+                        return CustomElevatedbutton(
+                          text: l10n.resetPassword,
+                          size: isArabic ? 18 : 16,
+                          isLoading: state is ForgetPasswordLoading,
+                          onPressed: () {
+                            if (cubit.formKey.currentState!.validate()) {
+                              cubit.forgetPassword();
+                            }
+                          },
                         );
-                      }
-                    },
-                    builder: (context, state) {
-                      return CustomElevatedbutton(
-                        text: l10n.resetPassword,
-                        size: isArabic ? 18 : 16,
-                        isLoading: state is ForgetPasswordLoading,
-                        onPressed: () {
-                          if (cubit.formKey.currentState!.validate()) {
-                            cubit.forgetPassword();
-                          }
-                        },
-                      );
-                    },
-                  ),
-                ],
+                      },
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

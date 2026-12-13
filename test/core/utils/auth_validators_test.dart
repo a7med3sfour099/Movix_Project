@@ -207,6 +207,15 @@ void main() {
       test('should accept non-empty password', () {
         expect(AuthValidators.loginPassword('123', l10n), isNull);
       });
+      test('should require confirmation when password is empty', () {
+        expect(
+          AuthValidators.validateConfirmPassword('', 'Ahmed123!', l10n),
+          l10n.validationConfirmPassword,
+        );
+      });
+      test('should accept valid name with surrounding spaces', () {
+        expect(AuthValidators.validateName(' Ahmed ', l10n), isNull);
+      });
     });
   });
 }

@@ -51,7 +51,7 @@ class SignupView extends StatelessWidget {
                       children: [
                         /// Name field
                         CustomTextfield(
-                          hint: 'Enter your name',
+                          hint: l10n.enterYourName,
                           isPass: false,
                           controller: cubit.nameController,
                           icon: Icons.person_2_outlined,
@@ -66,6 +66,7 @@ class SignupView extends StatelessWidget {
                           hint: 'example@ex.com',
                           isPass: false,
                           controller: cubit.signupEmailController,
+                          keyboard: TextInputType.emailAddress,
                           icon: Icons.email_outlined,
                           textFieldName: l10n.email,
                           validator: (value) =>
@@ -75,7 +76,7 @@ class SignupView extends StatelessWidget {
 
                         /// Password field
                         CustomTextfield(
-                          hint: 'Enter your password',
+                          hint: l10n.enterYourPassword,
                           isPass: true,
                           controller: cubit.passwordController,
                           icon: Icons.lock_outlined,
@@ -108,7 +109,7 @@ class SignupView extends StatelessWidget {
 
                         /// Confirm password field
                         CustomTextfield(
-                          hint: 'Password Confirmation',
+                          hint: l10n.passwordConfirmation,
                           isPass: true,
                           controller: cubit.confirmPasswordController,
                           icon: Icons.lock_outlined,

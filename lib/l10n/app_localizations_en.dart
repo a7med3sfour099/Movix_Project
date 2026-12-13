@@ -234,6 +234,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signUp => 'Sign Up';
 
   @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get enterYourName => 'Enter your name';
+
+  @override
+  String get enterYourPassword => 'Enter your password';
+
+  @override
+  String get passwordConfirmation => 'Password Confirmation';
+
+  @override
+  String get enterCurrentPassword => 'Enter your current password';
+
+  @override
+  String get enterNewPassword => 'Enter your new password';
+
+  @override
   String get continueWithGoogle => 'Continue with Google';
 
   @override

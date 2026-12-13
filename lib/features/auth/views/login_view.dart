@@ -72,7 +72,7 @@ class LoginView extends StatelessWidget {
                     /// Password field
                     CustomTextfield(
                       textFieldName: l10n.password,
-                      hint: 'Enter your password',
+                      hint: l10n.enterYourPassword,
                       isPass: true,
                       controller: cubit.passwordController,
                       textInputAction: TextInputAction.done,
