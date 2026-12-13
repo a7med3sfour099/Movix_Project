@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movixapp/features/home/data/media_item.dart';
 import 'package:movixapp/features/library/widgets/history_card_widget.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 void main() {
   final item = MediaItem(
@@ -15,6 +16,8 @@ void main() {
 
   Widget buildCard({bool isFavorite = false, VoidCallback? onFavorite}) {
     return MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: SizedBox(
           width: 200,
@@ -41,22 +44,38 @@ void main() {
 
     testWidgets('shows Add to favorite when not favorited', (tester) async {
       await tester.pumpWidget(buildCard());
-      expect(find.text('Add to favorite'), findsOneWidget);
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(HistoryCard)),
+      )!;
+      expect(find.text(l10n.addToFavorites), findsOneWidget);
     });
 
     testWidgets('shows In favorite when already favorited', (tester) async {
       await tester.pumpWidget(buildCard(isFavorite: true));
-      expect(find.text('In favorite'), findsOneWidget);
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(HistoryCard)),
+      )!;
+      expect(find.text(l10n.inFavorites), findsOneWidget);
     });
 
     testWidgets('calls onFavorite', (tester) async {
-      var called = false;
-      await tester.pumpWidget(buildCard(onFavorite: () => called = true));
+      bool wasFavoriteCalled = false;
 
-      await tester.tap(find.text('Add to favorite'));
-      await tester.pump();
+      await tester.pumpWidget(
+        buildCard(
+          onFavorite: () {
+            wasFavoriteCalled = true;
+          },
+        ),
+      );
 
-      expect(called, isTrue);
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(HistoryCard)),
+      )!;
+
+      await tester.tap(find.text(l10n.addToFavorites));
+
+      expect(wasFavoriteCalled, isTrue);
     });
   });
 }

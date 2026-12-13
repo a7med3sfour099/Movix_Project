@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:movixapp/features/home/data/media_item.dart';
 import 'package:movixapp/features/library/widgets/library_card_widget.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 void main() {
   final item = MediaItem(
@@ -24,6 +25,8 @@ void main() {
     VoidCallback? onToggleWatchlist,
   }) {
     return MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: SizedBox(
           width: 200,
@@ -54,14 +57,20 @@ void main() {
 
     testWidgets('shows Add to history for unwatched item', (tester) async {
       await tester.pumpWidget(buildCard());
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(LibraryCard)),
+      )!;
 
-      expect(find.text('Add to history'), findsOneWidget);
+      expect(find.text(l10n.addToHistory), findsOneWidget);
     });
 
     testWidgets('shows In history for watched item', (tester) async {
       await tester.pumpWidget(buildCard(isWatched: true));
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(LibraryCard)),
+      )!;
 
-      expect(find.text('In history'), findsOneWidget);
+      expect(find.text(l10n.inHistory), findsOneWidget);
     });
 
     testWidgets('calls onTap and onToggleHistory', (tester) async {

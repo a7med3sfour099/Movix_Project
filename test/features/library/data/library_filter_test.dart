@@ -46,10 +46,5 @@ void main() {
       expect(MediaFilter.tv.matches(movie), isFalse);
     });
 
-    test('has the expected display labels', () {
-      expect(MediaFilter.all.label, 'All');
-      expect(MediaFilter.movies.label, 'Movies');
-      expect(MediaFilter.tv.label, 'TV Shows');
-    });
   });
 }

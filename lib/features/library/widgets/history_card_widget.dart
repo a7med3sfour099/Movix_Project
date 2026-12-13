@@ -6,6 +6,7 @@ import 'package:movixapp/Widgets/custom_text.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/features/home/data/media_item.dart';
 import 'package:movixapp/Widgets/media_poster.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 class HistoryCard extends StatelessWidget {
   final MediaItem item;
@@ -27,6 +28,7 @@ class HistoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return GestureDetector(
       onTap: onTap,
       child: Column(
@@ -100,14 +102,14 @@ class HistoryCard extends StatelessWidget {
                     showDialog(
                       context: context,
                       builder: (dialogContext) => AreYouSureDialog(
-                        title: 'Delete from History',
-                        description:
-                            'Are you sure you want to remove this item?',
-                        icon: Symbols.heart_broken_sharp,
+                        title: l10n.deleteFromHistoryTitle,
+                        description: l10n.removeHistoryItemConfirmation,
+                        icon: Symbols.history,
                         iconColor: AppColors.danger,
                         iconBackgroundColor: AppColors.dangerBackground,
                         confirmIcon: Symbols.delete,
-                        confirmText: 'Remove',
+                        confirmText: l10n.remove,
+                        cancelText: l10n.cancel,
                         confirmColor: const Color(0xFF990000),
                         onConfirm: () {
                           Navigator.of(dialogContext).pop();
@@ -159,7 +161,7 @@ class HistoryCard extends StatelessWidget {
                           const Gap(8),
                           CustomText(
                             text: item.type == 'tv'
-                                ? 'TV Show'
+                                ? l10n.tvShows
                                 : (item.date.isNotEmpty ? item.date : ''),
                             color: AppColors.tertiary,
                             size: 13,
@@ -192,7 +194,7 @@ class HistoryCard extends StatelessWidget {
                       elevation: 0,
                     ),
                     child: Text(
-                      isFavorite ? 'In favorite' : 'Add to favorite',
+                      isFavorite ? l10n.inFavorites : l10n.addToFavorites,
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,

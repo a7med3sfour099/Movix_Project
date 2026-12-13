@@ -15,6 +15,7 @@ import 'package:movixapp/features/library/cubit/library_view_state.dart';
 import 'package:movixapp/features/library/data/library_filter.dart';
 import 'package:movixapp/features/library/widgets/library_card_widget.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 class LibraryView extends StatelessWidget {
   final LibraryTab? initialTab;
@@ -44,6 +45,22 @@ class _LibraryViewBody extends StatelessWidget {
   const _LibraryViewBody();
 
   static const _tabs = LibraryTab.values;
+
+  String _tabLabel(LibraryTab tab, AppLocalizations l10n) {
+    return switch (tab) {
+      LibraryTab.favorites => l10n.favorites,
+      LibraryTab.watchlist => l10n.watchlist,
+      LibraryTab.history => l10n.history,
+    };
+  }
+
+  String _filterLabel(MediaFilter filter, AppLocalizations l10n) {
+    return switch (filter) {
+      MediaFilter.all => l10n.all,
+      MediaFilter.movies => l10n.movies,
+      MediaFilter.tv => l10n.tvShows,
+    };
+  }
 
   MediaFilter _filterOf(LibraryViewState state, LibraryTab tab) =>
       state.filters[tab] ?? MediaFilter.all;
@@ -88,6 +105,7 @@ class _LibraryViewBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.darkSurface,
       bottomNavigationBar: const BottomBar(),
@@ -104,8 +122,8 @@ class _LibraryViewBody extends StatelessWidget {
                         child: Stack(
                           alignment: Alignment.center,
                           children: [
-                            const Text(
-                              'Library',
+                            Text(
+                              l10n.library,
                               style: TextStyle(
                                 color: Colors.white,
                                 fontSize: 20,
@@ -117,7 +135,7 @@ class _LibraryViewBody extends StatelessWidget {
                       ),
 
                       UnderlineTabs(
-                        tabs: const ['Favorites', 'Watchlist', 'History'],
+                        tabs: [for (final tab in _tabs) _tabLabel(tab, l10n)],
                         counts: [
                           libraryState.favorites.length,
                           libraryState.watchlist.length,
@@ -159,9 +177,12 @@ class _LibraryViewBody extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
       child: Align(
-        alignment: Alignment.centerLeft,
+        alignment: AlignmentDirectional.centerStart,
         child: HomeTabs(
-          tabs: [for (final f in MediaFilter.values) f.label],
+          tabs: [
+            for (final filter in MediaFilter.values)
+              _filterLabel(filter, AppLocalizations.of(context)!),
+          ],
           selectedIndex: MediaFilter.values.indexOf(_filterOf(state, tab)),
           onTap: (index) => context.read<LibraryViewCubit>().setFilter(
             tab,
@@ -205,7 +226,7 @@ class _LibraryViewBody extends StatelessWidget {
             if (items.isEmpty)
               SliverFillRemaining(
                 hasScrollBody: false,
-                child: _emptyState(viewState, tab),
+                child: _emptyState(context, viewState, tab),
               )
             else
               SliverPadding(
@@ -230,6 +251,7 @@ class _LibraryViewBody extends StatelessWidget {
   }
 
   Widget _card(BuildContext context, MediaItem item, LibraryTab tab) {
+    final l10n = AppLocalizations.of(context)!;
     final cubit = context.read<LibraryCubit>();
 
     if (tab == LibraryTab.history) {
@@ -242,10 +264,10 @@ class _LibraryViewBody extends StatelessWidget {
         onFavorite: () {
           if (cubit.isFavorite(item.id, item.type)) {
             cubit.toggleFavorite(item);
-            _snack(context, 'Removed from favorites');
+            _snack(context, l10n.removedFromFavorites);
           } else {
             cubit.addToFavorites(item);
-            _snack(context, 'Added to favorites');
+            _snack(context, l10n.addedToFavorites);
           }
         },
       );
@@ -262,42 +284,47 @@ class _LibraryViewBody extends StatelessWidget {
       onToggleHistory: () {
         if (cubit.isWatched(item.id, item.type)) {
           cubit.removeFromHistory(item);
-          _snack(context, 'Removed from history');
+          _snack(context, l10n.removedFromHistory);
         } else {
           cubit.markWatched(item);
-          _snack(context, 'Added to history');
+          _snack(context, l10n.addedToHistory);
         }
       },
       onToggleWatchlist: () {
         if (cubit.isWatched(item.id, item.type)) {
-          _snack(context, 'Already watched, so it can\'t go to the watchlist');
+          _snack(context, l10n.alreadyWatchedCannotAddToWatchlist);
         } else if (cubit.isInWatchlist(item.id, item.type)) {
           cubit.removeFromWatchlist(item);
-          _snack(context, 'Removed from watchlist');
+          _snack(context, l10n.removedFromWatchlist);
         } else {
           cubit.addFavoriteToWatchlist(item);
-          _snack(context, 'Added to watchlist');
+          _snack(context, l10n.addedToWatchlist);
         }
       },
     );
   }
 
-  Widget _emptyState(LibraryViewState state, LibraryTab tab) {
+  Widget _emptyState(
+    BuildContext context,
+    LibraryViewState state,
+    LibraryTab tab,
+  ) {
+    final l10n = AppLocalizations.of(context)!;
     final (icon, title, subtitle) = switch (tab) {
       LibraryTab.favorites => (
         Symbols.favorite,
-        'No favorites yet',
-        'Saved movies and shows will show up here',
+        l10n.noFavoritesYet,
+        l10n.savedMoviesAndShowsAppearHere,
       ),
       LibraryTab.watchlist => (
         Symbols.bookmark,
-        'Your watchlist is empty',
-        'Saved movies and shows will show up here',
+        l10n.yourWatchlistIsEmpty,
+        l10n.savedMoviesAndShowsAppearHere,
       ),
       LibraryTab.history => (
         Symbols.history,
-        'No History Yet',
-        'Movies and shows you mark as watched will show up here',
+        l10n.noHistoryYet,
+        l10n.watchedMoviesAndShowsAppearHere,
       ),
     };
     final filter = _filterOf(state, tab);
@@ -319,7 +346,9 @@ class _LibraryViewBody extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            filtered ? 'Nothing here for "${filter.label}"' : subtitle,
+            filtered
+                ? l10n.nothingForFilter(_filterLabel(filter, l10n))
+                : subtitle,
             textAlign: TextAlign.center,
             style: const TextStyle(color: AppColors.tertiary, fontSize: 13),
           ),

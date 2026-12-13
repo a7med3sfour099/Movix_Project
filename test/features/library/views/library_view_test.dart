@@ -8,6 +8,7 @@ import 'package:movixapp/features/library/cubit/library_cubit.dart';
 import 'package:movixapp/features/library/cubit/library_state.dart';
 import 'package:movixapp/features/library/data/library_filter.dart';
 import 'package:movixapp/features/library/views/library_view.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 class MockLibraryCubit extends Mock implements LibraryCubit {}
 
@@ -35,6 +36,8 @@ void main() {
           BlocProvider<BottomBarCubit>(create: (_) => BottomBarCubit()),
         ],
         child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: LibraryView(
             initialTab: LibraryTab.favorites,
             initialFilter: MediaFilter.all,
@@ -44,10 +47,12 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Library'), findsWidgets);
-    expect(find.text('Favorites'), findsOneWidget);
-    expect(find.text('Watchlist'), findsOneWidget);
-    expect(find.text('History'), findsOneWidget);
-    expect(find.text('No favorites yet'), findsOneWidget);
+    final l10n = AppLocalizations.of(tester.element(find.byType(LibraryView)))!;
+
+    expect(find.text(l10n.library), findsWidgets);
+    expect(find.text(l10n.favorites), findsOneWidget);
+    expect(find.text(l10n.watchlist), findsOneWidget);
+    expect(find.text(l10n.history), findsOneWidget);
+    expect(find.text(l10n.noFavoritesYet), findsOneWidget);
   });
 }

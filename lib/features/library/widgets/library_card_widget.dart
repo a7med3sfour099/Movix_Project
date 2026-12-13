@@ -4,6 +4,7 @@ import 'package:movixapp/Widgets/are_you_sure_dialog.dart';
 import 'package:movixapp/Widgets/media_poster.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/features/home/data/media_item.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 class LibraryCard extends StatelessWidget {
   final MediaItem item;
@@ -29,6 +30,7 @@ class LibraryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final year = item.year;
     final rating = item.rating;
 
@@ -139,17 +141,18 @@ class LibraryCard extends StatelessWidget {
                       context: context,
                       builder: (dialogContext) => AreYouSureDialog(
                         title: isFavoriteTab
-                            ? 'Remove from favorites?'
-                            : 'Remove from watchlist?',
+                            ? l10n.removeFromFavoritesTitle
+                            : l10n.removeFromWatchlistTitle,
                         description: isFavoriteTab
-                            ? 'Are you sure you want to remove this movie from your favorites? It will no longer appear in your saved library.'
-                            : 'Are you sure you want to remove this movie from your watchlist? It will no longer appear in your saved library.',
+                            ? l10n.removeMovieFromFavoritesConfirmation
+                            : l10n.removeMovieFromWatchlistConfirmation,
                         icon: isFavoriteTab
                             ? Symbols.favorite
                             : Symbols.bookmark,
                         iconColor: AppColors.danger,
                         iconBackgroundColor: AppColors.dangerBackground,
-                        confirmText: 'Remove',
+                        confirmText: l10n.remove,
+                        cancelText: l10n.cancel,
                         confirmIcon: Symbols.delete,
                         confirmColor: const Color(0xFF990000),
                         onConfirm: () {
@@ -191,7 +194,7 @@ class LibraryCard extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             item.type == 'tv'
-                ? 'TV Show'
+                ? l10n.tvShows
                 : (item.date.isNotEmpty ? item.date : ''),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -220,7 +223,7 @@ class LibraryCard extends StatelessWidget {
                 elevation: 0,
               ),
               child: Text(
-                isWatched ? 'In history' : 'Add to history',
+                isWatched ? l10n.inHistory : l10n.addToHistory,
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,

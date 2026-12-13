@@ -5,12 +5,9 @@ enum LibraryTab { favorites, watchlist, history }
 
 /// Movies / TV filter used inside every Library tab.
 enum MediaFilter {
-  all('All'),
-  movies('Movies'),
-  tv('TV Shows');
-
-  const MediaFilter(this.label);
-  final String label;
+  all,
+  movies,
+  tv;
 
   bool matches(MediaItem item) => switch (this) {
     MediaFilter.all => true,
