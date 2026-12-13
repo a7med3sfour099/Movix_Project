@@ -58,7 +58,7 @@ void main() {
       expect(state.isConnected, isTrue);
       expect(state.isLoading, isFalse);
       expect(state.showOfflineScreen, isFalse);
-      expect(state.errorMessage, isNull);
+      expect(state.errorType, isNull);
     });
 
     test('copyWith should update state values', () {
@@ -68,13 +68,13 @@ void main() {
         isConnected: false,
         isLoading: true,
         showOfflineScreen: true,
-        errorMessage: 'Connection lost',
+        errorType: InternetErrorType.noConnection,
       );
 
       expect(updated.isConnected, isFalse);
       expect(updated.isLoading, isTrue);
       expect(updated.showOfflineScreen, isTrue);
-      expect(updated.errorMessage, 'Connection lost');
+      expect(updated.errorType, InternetErrorType.noConnection);
     });
 
     test('copyWith should preserve existing values', () {
@@ -82,7 +82,7 @@ void main() {
         isConnected: false,
         isLoading: true,
         showOfflineScreen: true,
-        errorMessage: 'Connection lost',
+        errorType: InternetErrorType.unknown,
       );
 
       final updated = state.copyWith();
@@ -90,15 +90,15 @@ void main() {
       expect(updated.isConnected, isFalse);
       expect(updated.isLoading, isTrue);
       expect(updated.showOfflineScreen, isTrue);
-      expect(updated.errorMessage, 'Connection lost');
+      expect(updated.errorType, InternetErrorType.unknown);
     });
 
     test('copyWith should clear error when clearError is true', () {
-      const state = InternetState(errorMessage: 'Connection lost');
+      const state = InternetState(errorType: InternetErrorType.noConnection);
 
       final updated = state.copyWith(clearError: true);
 
-      expect(updated.errorMessage, isNull);
+      expect(updated.errorType, isNull);
     });
   });
 
@@ -150,7 +150,7 @@ void main() {
         expect(cubit.state.isConnected, isTrue);
         expect(cubit.state.isLoading, isFalse);
         expect(cubit.state.showOfflineScreen, isFalse);
-        expect(cubit.state.errorMessage, isNull);
+        expect(cubit.state.errorType, isNull);
       },
     );
 
@@ -182,7 +182,7 @@ void main() {
       expect(cubit.state.isConnected, isTrue);
       expect(cubit.state.isLoading, isFalse);
       expect(cubit.state.showOfflineScreen, isFalse);
-      expect(cubit.state.errorMessage, isNull);
+      expect(cubit.state.errorType, isNull);
     });
 
     test(
@@ -196,10 +196,7 @@ void main() {
 
         expect(cubit.state.isConnected, isFalse);
         expect(cubit.state.showOfflineScreen, isTrue);
-        expect(
-          cubit.state.errorMessage,
-          'No internet connection. Please try again.',
-        );
+        expect(cubit.state.errorType, InternetErrorType.noConnection);
       },
     );
 
@@ -247,6 +244,103 @@ void main() {
       await Future<void>.delayed(Duration.zero);
 
       await cubit.close();
+
+      expect(cubit.isClosed, isTrue);
+    });
+
+    test('should show unknown error when initial check throws', () async {
+      createCubit(
+        connectionResult: () async {
+          await Future<void>.delayed(Duration.zero);
+          throw Exception('Connection check failed');
+        },
+      );
+
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(cubit.state.isConnected, isFalse);
+      expect(cubit.state.showOfflineScreen, isTrue);
+      expect(cubit.state.errorType, InternetErrorType.unknown);
+    });
+
+    test(
+      'checkConnection should show unknown error when check throws',
+      () async {
+        createCubit();
+
+        await Future<void>.delayed(Duration.zero);
+
+        when(
+          () => mockConnection.hasInternetAccess,
+        ).thenThrow(Exception('Connection check failed'));
+
+        await cubit.checkConnection();
+
+        expect(cubit.state.isConnected, isFalse);
+        expect(cubit.state.isLoading, isFalse);
+        expect(cubit.state.showOfflineScreen, isTrue);
+        expect(cubit.state.errorType, InternetErrorType.unknown);
+      },
+    );
+
+    test('should ignore stale connection check results', () async {
+      createCubit();
+
+      await Future<void>.delayed(Duration.zero);
+
+      final firstRequest = Completer<bool>();
+      final secondRequest = Completer<bool>();
+
+      var requestCount = 0;
+
+      when(() => mockConnection.hasInternetAccess).thenAnswer((_) {
+        requestCount++;
+
+        if (requestCount == 1) {
+          return firstRequest.future;
+        }
+
+        return secondRequest.future;
+      });
+
+      final firstCheck = cubit.checkConnection();
+      await Future<void>.delayed(Duration.zero);
+
+      final secondCheck = cubit.checkConnection();
+      await Future<void>.delayed(Duration.zero);
+
+      secondRequest.complete(true);
+      await secondCheck;
+
+      firstRequest.complete(false);
+      await firstCheck;
+
+      expect(cubit.state.isConnected, isTrue);
+      expect(cubit.state.showOfflineScreen, isFalse);
+      expect(cubit.state.isLoading, isFalse);
+    });
+
+    test('should not emit after closing during pending check', () async {
+      createCubit();
+
+      await Future<void>.delayed(Duration.zero);
+
+      final pendingRequest = Completer<bool>();
+
+      when(
+        () => mockConnection.hasInternetAccess,
+      ).thenAnswer((_) => pendingRequest.future);
+
+      final checkFuture = cubit.checkConnection();
+
+      await Future<void>.delayed(Duration.zero);
+
+      await cubit.close();
+
+      pendingRequest.complete(false);
+
+      await expectLater(checkFuture, completes);
 
       expect(cubit.isClosed, isTrue);
     });

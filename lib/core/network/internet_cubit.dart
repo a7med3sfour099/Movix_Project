@@ -4,47 +4,53 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 
+enum InternetErrorType { noConnection, unknown }
+
 class InternetState {
   final bool isConnected;
   final bool isLoading;
   final bool showOfflineScreen;
-  final String? errorMessage;
+  final InternetErrorType? errorType;
 
   const InternetState({
     this.isConnected = true,
     this.isLoading = false,
     this.showOfflineScreen = false,
-    this.errorMessage,
+    this.errorType,
   });
 
   InternetState copyWith({
     bool? isConnected,
     bool? isLoading,
     bool? showOfflineScreen,
-    String? errorMessage,
+    InternetErrorType? errorType,
     bool clearError = false,
   }) {
     return InternetState(
       isConnected: isConnected ?? this.isConnected,
       isLoading: isLoading ?? this.isLoading,
       showOfflineScreen: showOfflineScreen ?? this.showOfflineScreen,
-      errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
+      errorType: clearError ? null : errorType ?? this.errorType,
     );
   }
 }
 
 class InternetCubit extends Cubit<InternetState> with WidgetsBindingObserver {
+  bool _isCurrentCheck(int checkId) {
+    return !isClosed && _isAppResumed && checkId == _checkId;
+  }
+
   InternetCubit({
     InternetConnection? connection,
     this._checkDelay = const Duration(seconds: 5),
     this._offlineRetryDelay = const Duration(seconds: 3),
   }) : _connection = connection ?? InternetConnection(),
-      super(const InternetState()) {
+       super(const InternetState()) {
     WidgetsBinding.instance.addObserver(this);
     _checkInitialConnection();
 
     _subscription = _connection.onStatusChange.listen((status) {
-      if (!_isAppResumed) return;
+      if (!_isAppResumed || isClosed) return;
 
       if (status == InternetStatus.disconnected) {
         _scheduleOfflineCheck();
@@ -76,8 +82,6 @@ class InternetCubit extends Cubit<InternetState> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    debugPrint('APP LIFECYCLE: $state');
-
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.inactive ||
         state == AppLifecycleState.hidden) {
@@ -89,17 +93,25 @@ class InternetCubit extends Cubit<InternetState> with WidgetsBindingObserver {
       _offlineTimer?.cancel();
       _checkId++;
 
-      emit(this.state.copyWith(showOfflineScreen: false, isLoading: false));
+      emit(
+        this.state.copyWith(
+          showOfflineScreen: false,
+          isLoading: false,
+          clearError: true,
+        ),
+      );
 
       _scheduleOfflineCheck();
     }
   }
 
   void dismissOfflineScreen() {
+    if (isClosed) return;
     emit(state.copyWith(showOfflineScreen: false));
   }
 
   void _scheduleOfflineCheck() {
+    if (isClosed || !_isAppResumed) return;
     _offlineTimer?.cancel();
     final currentCheck = ++_checkId;
 
@@ -136,6 +148,7 @@ class InternetCubit extends Cubit<InternetState> with WidgetsBindingObserver {
             isConnected: false,
             isLoading: false,
             showOfflineScreen: true,
+            errorType: InternetErrorType.unknown,
           ),
         );
       }
@@ -145,62 +158,84 @@ class InternetCubit extends Cubit<InternetState> with WidgetsBindingObserver {
   Future<void> _checkInitialConnection() async {
     final checkId = _checkId;
 
-    final connected = await _connection.hasInternetAccess;
+    try {
+      final connected = await _connection.hasInternetAccess;
 
-    if (isClosed || checkId != _checkId) return;
+      if (!_isCurrentCheck(checkId)) return;
 
-    if (connected) {
-      emit(state.copyWith(isConnected: true, showOfflineScreen: false));
-    } else {
-      _scheduleOfflineCheck();
+      if (connected) {
+        emit(
+          state.copyWith(
+            isConnected: true,
+            isLoading: false,
+            showOfflineScreen: false,
+            clearError: true,
+          ),
+        );
+      } else {
+        _scheduleOfflineCheck();
+      }
+    } catch (_) {
+      if (!_isCurrentCheck(checkId)) return;
+
+      emit(
+        state.copyWith(
+          isConnected: false,
+          isLoading: false,
+          showOfflineScreen: true,
+          errorType: InternetErrorType.unknown,
+        ),
+      );
     }
   }
 
   Future<void> checkConnection() async {
+    if (isClosed || !_isAppResumed) return;
+
+    _offlineTimer?.cancel();
+
+    final currentCheck = ++_checkId;
+
     emit(state.copyWith(isLoading: true, clearError: true));
 
     try {
       await Future.delayed(_checkDelay);
 
-      if (isClosed) return;
+      if (!_isCurrentCheck(currentCheck)) return;
 
       final connected = await _connection.hasInternetAccess;
 
-      if (isClosed) return;
+      if (!_isCurrentCheck(currentCheck)) return;
 
-      if (connected) {
-        _offlineTimer?.cancel();
-        _checkId++;
-
-        emit(const InternetState(isConnected: true, showOfflineScreen: false));
-      } else {
-        emit(
-          const InternetState(
-            isConnected: false,
-            showOfflineScreen: true,
-            errorMessage: 'No internet connection. Please try again.',
-          ),
-        );
-      }
+      emit(
+        state.copyWith(
+          isConnected: connected,
+          isLoading: false,
+          showOfflineScreen: !connected,
+          errorType: connected ? null : InternetErrorType.noConnection,
+          clearError: connected,
+        ),
+      );
     } catch (_) {
-      if (!isClosed) {
-        emit(
-          const InternetState(
-            isConnected: false,
-            showOfflineScreen: true,
-            errorMessage: 'Something went wrong. Please try again.',
-          ),
-        );
-      }
+      if (!_isCurrentCheck(currentCheck)) return;
+
+      emit(
+        state.copyWith(
+          isConnected: false,
+          isLoading: false,
+          showOfflineScreen: true,
+          errorType: InternetErrorType.unknown,
+        ),
+      );
     }
   }
 
   @override
-  Future<void> close() {
-    WidgetsBinding.instance.removeObserver(this);
+  Future<void> close() async {
+    _checkId++;
     _offlineTimer?.cancel();
-    _subscription.cancel();
-
-    return super.close();
+    WidgetsBinding.instance.removeObserver(this);
+    await _subscription.cancel();
+    await super.close();
   }
 }

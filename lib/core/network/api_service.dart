@@ -91,6 +91,8 @@ class ApiService {
       final data = response.data;
       try {
         return Success(parser(data));
+      } on AppException catch (e) {
+        return Failure(e);
       } catch (e, st) {
         return Failure(
           ParsingException(

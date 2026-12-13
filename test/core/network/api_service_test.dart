@@ -120,6 +120,21 @@ void main() {
   });
 
   group('ApiService error handling', () {
+    test('preserves AppException thrown by parser', () async {
+      final exception = NotFoundException(debugMessage: 'Movie not found');
+
+      final result = await apiService.get<String>(
+        '/movies',
+        parser: (_) => throw exception,
+      );
+
+      expect(result, isA<Failure<String>>());
+
+      if (result is Failure<String>) {
+        expect(result.exceptionOrNull, same(exception));
+        expect(result.exceptionOrNull, isA<NotFoundException>());
+      }
+    });
     test('returns ParsingException when parser fails', () async {
       final result = await apiService.get<String>(
         '/movies',

@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:movixapp/core/constants/api_endpoints.dart';
 import 'package:movixapp/core/network/api_service.dart';
+import 'package:movixapp/core/network/app_exceptions.dart';
 import 'package:movixapp/core/network/result.dart';
 import 'package:movixapp/features/home/data/media_item.dart';
 import 'package:movixapp/features/home/data/movie_details.dart';
@@ -106,7 +107,9 @@ class MediaRepository {
       cancelToken: cancelToken,
       parser: (json) {
         final results = (json as Map<String, dynamic>)['results'] as List;
-        if (results.isEmpty) throw StateError('Movie not found');
+        if (results.isEmpty) {
+          throw const NotFoundException(debugMessage: 'Movie not found');
+        }
         return results.first['id'] as int;
       },
     );

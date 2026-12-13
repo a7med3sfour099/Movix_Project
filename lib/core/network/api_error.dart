@@ -35,6 +35,7 @@ class ApiError {
   }
 
   static AppException? _fromStatus(int? status, String? serverMessage) {
+    if (status == null) return null;
     final debugMessage = serverMessage ?? 'HTTP Status: $status';
 
     return switch (status) {
@@ -42,7 +43,7 @@ class ApiError {
       403 => ForbiddenException(debugMessage: debugMessage),
       404 => NotFoundException(debugMessage: debugMessage),
       429 => RateLimitException(debugMessage: debugMessage),
-      500 => ServerException(debugMessage: debugMessage),
+      >= 500 && <= 599 => ServerException(debugMessage: debugMessage),
       _ => null,
     };
   }

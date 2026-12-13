@@ -1,4 +1,5 @@
 import 'package:movixapp/core/network/app_exceptions.dart';
+
 sealed class Result<T> {
   const Result();
 
@@ -7,24 +8,23 @@ sealed class Result<T> {
 
   /// Getters
   T? get dataOrNull => switch (this) {
-        Success(:final data) => data,
-        Failure() => null,
-      };
+    Success(:final data) => data,
+    Failure() => null,
+  };
 
   AppException? get exceptionOrNull => switch (this) {
-        Success() => null,
-        Failure(:final exception) => exception,
-      };
+    Success() => null,
+    Failure(:final exception) => exception,
+  };
 
   /// Helpers
   R when<R>({
     required R Function(T data) success,
     required R Function(AppException exception) failure,
-  }) =>
-      switch (this) {
-        Success(:final data) => success(data),
-        Failure(:final exception) => failure(exception),
-      };
+  }) => switch (this) {
+    Success(:final data) => success(data),
+    Failure(:final exception) => failure(exception),
+  };
 }
 
 final class Success<T> extends Result<T> {

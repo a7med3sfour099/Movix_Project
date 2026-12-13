@@ -13,7 +13,8 @@ enum AuthError {
   requiresRecentLogin,
   credentialAlreadyInUse,
   emailNotVerified,
-  unknown, noCurrentUser,
+  unknown,
+  noCurrentUser,
 }
 
 class FirebaseErrorHandler {

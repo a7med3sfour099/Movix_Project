@@ -13,27 +13,60 @@ class GenresService extends Cubit<GenresState> {
       super(const {});
 
   static final GenresService instance = GenresService._();
-  factory GenresService.test({required ApiService api}) =>
-    GenresService._(api: api);
+
+  factory GenresService.test({required ApiService api}) {
+    return GenresService._(api: api);
+  }
+
   final ApiService _api;
 
-  final Map<String, GenreMap> _byType = {};
-  bool _loaded = false;
-  Future<Result<void>>? _loadingFuture;
+  final Map<String, GenresState> _cacheByLanguage = {};
+  final Map<String, Future<Result<void>>> _loadingFutures = {};
 
-  Future<Result<void>> ensureLoaded() {
-    if (_loaded) {
+  String _currentLanguageCode = 'en';
+
+  Future<Result<void>> ensureLoaded({String? languageCode}) {
+    final requestedLanguageCode = languageCode ?? _currentLanguageCode;
+    _currentLanguageCode = requestedLanguageCode;
+
+    // Use cached genres if already loaded for this language.
+    final cached = _cacheByLanguage[requestedLanguageCode];
+
+    if (cached != null) {
+      if (state != cached) {
+        emit(cached);
+      }
+
       return Future.value(const Success(null));
     }
 
-    return _loadingFuture ??= _loadGenres().whenComplete(() {
-      _loadingFuture = null;
+    // Avoid displaying genres from the previous language.
+    if (state.isNotEmpty) {
+      emit(const {});
+    }
+
+    // Reuse an ongoing request for the same language.
+    final existingFuture = _loadingFutures[requestedLanguageCode];
+
+    if (existingFuture != null) {
+      return existingFuture;
+    }
+
+    final future = _loadGenres(requestedLanguageCode).whenComplete(() {
+      _loadingFutures.remove(requestedLanguageCode);
     });
+
+    _loadingFutures[requestedLanguageCode] = future;
+
+    return future;
   }
 
-  Future<Result<void>> _loadGenres() async {
+  Future<Result<void>> _loadGenres(String languageCode) async {
+    final language = _tmdbLanguage(languageCode);
+
     final movieResult = await _api.get<GenreMap>(
       ApiEndpoints.movieGenres,
+      query: {'language': language},
       parser: _parse,
     );
 
@@ -43,6 +76,7 @@ class GenresService extends Cubit<GenresState> {
 
     final tvResult = await _api.get<GenreMap>(
       ApiEndpoints.tvGenres,
+      query: {'language': language},
       parser: _parse,
     );
 
@@ -53,15 +87,28 @@ class GenresService extends Cubit<GenresState> {
     final movies = (movieResult as Success<GenreMap>).data;
     final tv = (tvResult as Success<GenreMap>).data;
 
-    _byType
-      ..['movie'] = Map.unmodifiable(movies)
-      ..['tv'] = Map.unmodifiable(tv);
+    final genres = Map<String, GenreMap>.unmodifiable({
+      'movie': Map<int, String>.unmodifiable(movies),
+      'tv': Map<int, String>.unmodifiable(tv),
+    });
 
-    _loaded = true;
+    // Cache results independently for each language.
+    _cacheByLanguage[languageCode] = genres;
 
-    emit(Map.unmodifiable({'movie': _byType['movie']!, 'tv': _byType['tv']!}));
+    // Do not overwrite the current state if another language
+    // was selected while this request was running.
+    if (!isClosed && _currentLanguageCode == languageCode) {
+      emit(genres);
+    }
 
     return const Success(null);
+  }
+
+  String _tmdbLanguage(String languageCode) {
+    return switch (languageCode) {
+      'ar' => 'ar',
+      _ => 'en-US',
+    };
   }
 
   GenreMap _parse(dynamic json) => {
@@ -70,22 +117,28 @@ class GenresService extends Cubit<GenresState> {
   };
 
   GenreMap forType(String type) {
-    return _byType[type] ?? const {};
+    return state[type] ?? const {};
   }
-  @visibleForTesting
-void setGenresForTesting({
-  required GenreMap movies,
-  required GenreMap tv,
-}) {
-  _byType
-    ..['movie'] = Map.unmodifiable(movies)
-    ..['tv'] = Map.unmodifiable(tv);
-
-  _loaded = true;
-}
 
   String? nameFor(String type, int? id) {
     if (id == null) return null;
-    return _byType[type]?[id];
+    return state[type]?[id];
+  }
+
+  @visibleForTesting
+  void setGenresForTesting({
+    required GenreMap movies,
+    required GenreMap tv,
+    String languageCode = 'en',
+  }) {
+    _currentLanguageCode = languageCode;
+
+    final genres = Map<String, GenreMap>.unmodifiable({
+      'movie': Map<int, String>.unmodifiable(movies),
+      'tv': Map<int, String>.unmodifiable(tv),
+    });
+
+    _cacheByLanguage[languageCode] = genres;
+    emit(genres);
   }
 }

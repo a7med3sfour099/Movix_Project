@@ -1,22 +1,34 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movixapp/core/utils/date_utils.dart';
 
 void main() {
   group('formatDate', () {
-    test('should format valid date correctly', () {
-      expect(formatDate('1995-12-27'), 'Dec 27, 1995');
-    });
+    testWidgets('should format valid date correctly', (tester) async {
+      late BuildContext context;
 
-    test('should return empty string for null date', () {
-      expect(formatDate(null), '');
-    });
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (ctx) {
+              context = ctx;
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
 
-    test('should return empty string for invalid date', () {
-      expect(formatDate('invalid-date'), '');
-    });
-
-    test('should format date with single digit day', () {
-      expect(formatDate('2000-01-05'), 'Jan 5, 2000');
+      final localizations = MaterialLocalizations.of(context);
+      expect(
+        formatDate(context, '1995-12-27'),
+        localizations.formatMediumDate(DateTime(1995, 12, 27)),
+      );
+      expect(formatDate(context, null), '');
+      expect(formatDate(context, 'invalid-date'), '');
+      expect(
+        formatDate(context, '2000-01-05'),
+        localizations.formatMediumDate(DateTime(2000, 1, 5)),
+      );
     });
   });
 

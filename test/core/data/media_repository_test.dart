@@ -29,6 +29,32 @@ void main() {
   });
 
   group('MediaRepository', () {
+
+    test('findMovie should return NotFoundException when no results exist', () async {
+  when(
+    () => api.get<int>(
+      any(),
+      query: any(named: 'query'),
+      cancelToken: any(named: 'cancelToken'),
+      parser: any(named: 'parser'),
+    ),
+  ).thenAnswer((invocation) async {
+    final parser =
+        invocation.namedArguments[#parser] as int Function(dynamic);
+
+    try {
+      return Success(parser({'results': []}));
+    } on AppException catch (e) {
+      return Failure(e);
+    }
+  });
+
+  final result = await repository.findMovie('Unknown Movie', '');
+
+  expect(result, isA<Failure<Movie>>());
+  expect(result.exceptionOrNull, isA<NotFoundException>());
+  expect(result.exceptionOrNull?.debugMessage, 'Movie not found');
+});
     test(
       'getList should parse media items and filter invalid entries',
       () async {
@@ -202,7 +228,7 @@ void main() {
       expect(result.dataOrNull!.id, 101);
       expect(result.dataOrNull!.title, 'Test Movie');
       expect(result.dataOrNull!.genre, 'Action');
-      expect(result.dataOrNull!.time, '2h 5m');
+      expect(result.dataOrNull!.runtimeMinutes, 125);
       expect(result.dataOrNull!.trailer, 'trailer123');
 
       verify(

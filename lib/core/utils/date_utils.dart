@@ -1,13 +1,12 @@
-const _months = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-];
+import 'package:flutter/material.dart';
 
 /// "1995-12-27" -> "Dec 27, 1995". Empty if the date is missing/invalid.
-String formatDate(String? date) {
-  final d = DateTime.tryParse(date ?? '');
-  if (d == null) return '';
-  return '${_months[d.month - 1]} ${d.day}, ${d.year}';
+String formatDate(BuildContext context, String? date) {
+  final parsedDate = DateTime.tryParse(date ?? '');
+  if (parsedDate == null) return '';
+
+  final localizations = MaterialLocalizations.of(context);
+  return localizations.formatMediumDate(parsedDate);
 }
 
 /// Age today, or age at death when [deathday] is given.

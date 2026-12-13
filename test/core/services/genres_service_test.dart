@@ -39,7 +39,11 @@ void main() {
 
   void stubSuccessfulRequests() {
     when(
-      () => api.get<GenreMap>(any(), parser: any(named: 'parser')),
+      () => api.get<GenreMap>(
+        any(),
+        query: any(named: 'query'),
+        parser: any(named: 'parser'),
+      ),
     ).thenAnswer((invocation) async {
       final path = invocation.positionalArguments.first as String;
       final parser =
@@ -82,6 +86,7 @@ void main() {
       verify(
         () => api.get<GenreMap>(
           ApiEndpoints.movieGenres,
+          query: {'language': 'en-US'},
           parser: any(named: 'parser'),
         ),
       ).called(1);
@@ -89,6 +94,7 @@ void main() {
       verify(
         () => api.get<GenreMap>(
           ApiEndpoints.tvGenres,
+          query: {'language': 'en-US'},
           parser: any(named: 'parser'),
         ),
       ).called(1);
@@ -98,7 +104,11 @@ void main() {
       final exception = NetworkException();
 
       when(
-        () => api.get<GenreMap>(any(), parser: any(named: 'parser')),
+        () => api.get<GenreMap>(
+          any(),
+          query: any(named: 'query'),
+          parser: any(named: 'parser'),
+        ),
       ).thenAnswer((_) async => Failure(exception));
 
       final result = await service.ensureLoaded();
@@ -110,6 +120,7 @@ void main() {
       verify(
         () => api.get<GenreMap>(
           ApiEndpoints.movieGenres,
+          query: {'language': 'en-US'},
           parser: any(named: 'parser'),
         ),
       ).called(1);
@@ -126,7 +137,11 @@ void main() {
       final exception = ServerException();
 
       when(
-        () => api.get<GenreMap>(any(), parser: any(named: 'parser')),
+        () => api.get<GenreMap>(
+          any(),
+          query: any(named: 'query'),
+          parser: any(named: 'parser'),
+        ),
       ).thenAnswer((invocation) async {
         final path = invocation.positionalArguments.first as String;
 
@@ -148,7 +163,11 @@ void main() {
       final completer = Completer<Result<GenreMap>>();
 
       when(
-        () => api.get<GenreMap>(any(), parser: any(named: 'parser')),
+        () => api.get<GenreMap>(
+          any(),
+          query: any(named: 'query'),
+          parser: any(named: 'parser'),
+        ),
       ).thenAnswer((_) => completer.future);
 
       final firstRequest = service.ensureLoaded();
@@ -165,6 +184,7 @@ void main() {
       verify(
         () => api.get<GenreMap>(
           ApiEndpoints.movieGenres,
+          query: {'language': 'en-US'},
           parser: any(named: 'parser'),
         ),
       ).called(1);
@@ -172,6 +192,7 @@ void main() {
       verify(
         () => api.get<GenreMap>(
           ApiEndpoints.tvGenres,
+          query: {'language': 'en-US'},
           parser: any(named: 'parser'),
         ),
       ).called(1);

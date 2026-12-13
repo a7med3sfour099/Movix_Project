@@ -64,6 +64,14 @@ void main() {
         expect(result.debugMessage, 'HTTP Status: 500');
       });
 
+      test('Should map 599 to ServerException', () {
+        final result = ApiError.map(createDioException(statusCode: 599));
+
+        expect(result, isA<ServerException>());
+        expect(result.type, AppErrorType.server);
+        expect(result.debugMessage, 'HTTP Status: 599');
+      });
+
       test('Should extract server message from status_message', () {
         final result = ApiError.map(
           createDioException(
@@ -123,7 +131,7 @@ void main() {
 
         expect(result, isA<ServerException>());
         expect(result.type, AppErrorType.server);
-        expect(result.debugMessage, 'Status 502: null');
+        expect(result.debugMessage, 'HTTP Status: 502');
       });
     });
 
@@ -183,7 +191,7 @@ void main() {
 
         expect(result, isA<ServerException>());
         expect(result.type, AppErrorType.server);
-        expect(result.debugMessage, 'Status 502: null');
+        expect(result.debugMessage, 'HTTP Status: 502');
       });
 
       test('Should map unknown errors to UnknownException', () {
