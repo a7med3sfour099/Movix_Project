@@ -15,9 +15,6 @@ class OnboardingData {
 
   const OnboardingData({required this.featured, required this.trending});
 
-  /// Genre names for the ids used below (no API needed to show them).
-  static const genreNames = {878: 'Science Fiction', 12: 'Adventure'};
-
   static const _images = 'assets/images';
 
   static final OnboardingData preset = OnboardingData(
@@ -31,7 +28,7 @@ class OnboardingData {
           'they\'ve ever encountered.',
       date: '2026-12-18',
       year: '2026',
-      runtime: '2h 45m',
+      runtimeMinutes: 165,
       rating: 'NR',
       rawRating: 0,
       voteCount: 0,

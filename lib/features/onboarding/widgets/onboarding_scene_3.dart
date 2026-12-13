@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
+import 'package:movixapp/core/services/genres_service.dart';
 import 'package:movixapp/features/details/data/media_details.dart';
 import 'package:movixapp/features/onboarding/data/onboarding_data.dart';
 import 'package:movixapp/features/onboarding/widgets/onboarding_parts.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 /// Page 3: "About the film" with the story, the cast and the tabs.
 class OnboardingScene3 extends StatelessWidget {
@@ -40,17 +42,17 @@ class OnboardingScene3 extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _header(movie),
+                  _header(context, movie),
                   Expanded(
                     child: LayoutBuilder(
                       builder: (context, c) {
                         // Scales the card down on small screens.
                         return FittedBox(
                           fit: BoxFit.scaleDown,
-                          alignment: Alignment.bottomLeft,
+                          alignment: AlignmentDirectional.bottomStart,
                           child: SizedBox(
                             width: c.maxWidth,
-                            child: _aboutCard(movie),
+                            child: _aboutCard(context, movie),
                           ),
                         );
                       },
@@ -64,18 +66,39 @@ class OnboardingScene3 extends StatelessWidget {
     );
   }
 
-  Widget _header(MediaDetails movie) {
+  Widget _header(BuildContext context, MediaDetails movie) {
+    final l10n = AppLocalizations.of(context)!;
+
+    final genre = movie.id == 0
+        ? GenresService.instance.nameFor('movie', 878) ??
+              l10n.scienceFictionGenre
+        : (movie.genres.isNotEmpty ? movie.genres.first : null);
+
+    final hours = movie.runtimeMinutes ~/ 60;
+    final minutes = movie.runtimeMinutes % 60;
+
+    final runtime = movie.isTv
+        ? (movie.numberOfSeasons > 0
+              ? '${movie.numberOfSeasons} ${movie.numberOfSeasons == 1 ? l10n.season : l10n.seasons}'
+              : '')
+        : movie.runtimeMinutes <= 0
+        ? ''
+        : hours == 0
+        ? '$minutes${l10n.minutes}'
+        : minutes == 0
+        ? '$hours${l10n.hours}'
+        : '$hours${l10n.hours} $minutes${l10n.minutes}';
     final meta = [
       movie.year,
-      if (movie.genres.isNotEmpty) movie.genres.first,
-      movie.runtime,
-    ].where((p) => p.isNotEmpty).join(' \u00b7 ');
+      if (genre != null && genre.isNotEmpty) genre,
+      runtime,
+    ].where((value) => value.isNotEmpty).join(' · ');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'ABOUT THE FILM',
+        Text(
+          l10n.aboutTheFilm,
           style: TextStyle(
             fontFamily: 'JakartaSans',
             color: AppColors.primary,
@@ -125,8 +148,13 @@ class OnboardingScene3 extends StatelessWidget {
     );
   }
 
-  Widget _aboutCard(MediaDetails movie) {
+  Widget _aboutCard(BuildContext context, MediaDetails movie) {
+    final l10n = AppLocalizations.of(context)!;
     final cast = movie.cast.isEmpty ? null : movie.cast.first;
+
+    final overview = movie.id == 0
+        ? l10n.onboardingFeaturedOverview
+        : movie.overview;
 
     return GlassCard(
       child: Column(
@@ -135,9 +163,9 @@ class OnboardingScene3 extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'About',
+                  l10n.about,
                   style: TextStyle(
                     fontFamily: 'JakartaSans',
                     color: Colors.white,
@@ -153,10 +181,10 @@ class OnboardingScene3 extends StatelessWidget {
               ),
             ],
           ),
-          if (movie.overview.isNotEmpty) ...[
+          if (overview.isNotEmpty) ...[
             const SizedBox(height: 6),
             Text(
-              movie.overview,
+              overview,
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -200,7 +228,7 @@ class OnboardingScene3 extends StatelessWidget {
                         ),
                         if (cast.character.isNotEmpty)
                           Text(
-                            'as ${cast.character}',
+                            l10n.asCharacter(cast.character),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -212,8 +240,8 @@ class OnboardingScene3 extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const Text(
-                    'Full cast',
+                  Text(
+                    l10n.fullCast,
                     style: TextStyle(
                       fontFamily: 'JakartaSans',
                       color: AppColors.primary,
@@ -232,13 +260,13 @@ class OnboardingScene3 extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 10),
-          const Row(
+          Row(
             children: [
-              _Tab(label: 'Cast', selected: true),
-              SizedBox(width: 8),
-              _Tab(label: 'Ratings'),
-              SizedBox(width: 8),
-              _Tab(label: 'Details'),
+              _Tab(label: l10n.cast, selected: true),
+              const SizedBox(width: 8),
+              _Tab(label: l10n.ratings),
+              const SizedBox(width: 8),
+              _Tab(label: l10n.details),
             ],
           ),
         ],

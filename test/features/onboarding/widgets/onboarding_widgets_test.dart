@@ -8,18 +8,18 @@ import 'package:movixapp/features/onboarding/widgets/onboarding_scene_1.dart';
 import 'package:movixapp/features/onboarding/widgets/onboarding_scene_2.dart';
 import 'package:movixapp/features/onboarding/widgets/onboarding_scene_3.dart';
 import 'package:movixapp/features/onboarding/widgets/onboarding_scene_4.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 void main() {
   group('OnboardingDots', () {
-    testWidgets('renders correct number of animated containers', (tester) async {
+    testWidgets('renders correct number of animated containers', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         const MaterialApp(
-          home: Scaffold(
-            body: OnboardingDots(
-              count: 4,
-              current: 1,
-            ),
-          ),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: OnboardingDots(count: 4, current: 1)),
         ),
       );
 
@@ -29,9 +29,13 @@ void main() {
   });
 
   group('OnboardingPageLayout', () {
-    testWidgets('renders tagline, title, description and illustration', (tester) async {
+    testWidgets('renders tagline, title, description and illustration', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: OnboardingPageLayout(
               illustration: Text('Custom Illustration'),
@@ -54,23 +58,23 @@ void main() {
     testWidgets('GlassCard renders child content', (tester) async {
       await tester.pumpWidget(
         const MaterialApp(
-          home: Scaffold(
-            body: GlassCard(
-              child: Text('Glass Card Content'),
-            ),
-          ),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: GlassCard(child: Text('Glass Card Content'))),
         ),
       );
 
       expect(find.text('Glass Card Content'), findsOneWidget);
     });
 
-    testWidgets('PosterImage renders fallback when url is null', (tester) async {
+    testWidgets('PosterImage renders fallback when url is null', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         const MaterialApp(
-          home: Scaffold(
-            body: PosterImage(url: null),
-          ),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: PosterImage(url: null)),
         ),
       );
 
@@ -84,6 +88,8 @@ void main() {
     testWidgets('OnboardingScene1 renders successfully', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: Center(
               child: SizedBox(
@@ -102,6 +108,8 @@ void main() {
     testWidgets('OnboardingScene2 renders successfully', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: Center(
               child: SizedBox(
@@ -121,6 +129,8 @@ void main() {
     testWidgets('OnboardingScene3 renders successfully', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: Center(
               child: SizedBox(
@@ -140,6 +150,8 @@ void main() {
     testWidgets('OnboardingScene4 renders successfully', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: Center(
               child: SizedBox(
@@ -152,8 +164,11 @@ void main() {
         ),
       );
 
-      expect(find.text('Favorites'), findsOneWidget);
-      expect(find.text('Rate this movie'), findsOneWidget);
+      final context = tester.element(find.byType(OnboardingScene4));
+      final l10n = AppLocalizations.of(context)!;
+
+      expect(find.text(l10n.favorites), findsOneWidget);
+      expect(find.text(l10n.rateThisMovie), findsOneWidget);
     });
   });
 }

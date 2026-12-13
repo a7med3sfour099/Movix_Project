@@ -5,11 +5,8 @@ import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/features/home/data/media_item.dart';
 import 'package:movixapp/features/onboarding/data/onboarding_data.dart';
 import 'package:movixapp/features/onboarding/widgets/onboarding_parts.dart';
-
-const _months = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-];
+import 'package:intl/intl.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 /// Page 4: favorites, watchlist, calendar and rating cards.
 class OnboardingScene4 extends StatelessWidget {
@@ -19,6 +16,7 @@ class OnboardingScene4 extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final movie = data?.featured;
     final trending = data?.trending ?? [];
     final right = trending.isNotEmpty ? trending[0] : null;
@@ -59,7 +57,7 @@ class OnboardingScene4 extends StatelessWidget {
                     child: _PosterCard(
                       url: left?.image,
                       title: '',
-                      label: 'Watched',
+                      label: l10n.watched,
                       icon: Icons.check_circle_outline,
                     ),
                   ),
@@ -74,7 +72,7 @@ class OnboardingScene4 extends StatelessWidget {
                     child: _PosterCard(
                       url: right?.image,
                       title: '',
-                      label: 'Watchlist',
+                      label: l10n.watchlist,
                       icon: Icons.bookmark_border,
                       chipAtRight: true,
                     ),
@@ -88,7 +86,7 @@ class OnboardingScene4 extends StatelessWidget {
                   child: _PosterCard(
                     url: movie?.poster,
                     title: movie?.title ?? '',
-                    label: 'Favorites',
+                    label: l10n.favorites,
                     icon: Icons.favorite_border,
                   ),
                 ),
@@ -97,13 +95,13 @@ class OnboardingScene4 extends StatelessWidget {
                     left: w * 0.08,
                     right: w * 0.08,
                     top: h * 0.56,
-                    child: _calendarCard(calendar),
+                    child: _calendarCard(context, calendar),
                   ),
                 Positioned(
                   left: w * 0.06,
                   right: w * 0.06,
                   bottom: h * 0.04,
-                  child: _rateCard(movie?.title ?? ''),
+                  child: _rateCard(context, movie?.title ?? ''),
                 ),
               ],
             );
@@ -113,12 +111,24 @@ class OnboardingScene4 extends StatelessWidget {
     );
   }
 
-  Widget _calendarCard(MediaItem item) {
+  Widget _calendarCard(BuildContext context, MediaItem item) {
+    final l10n = AppLocalizations.of(context)!;
     final date = DateTime.tryParse(item.date) ?? DateTime.now();
-    final month = _months[date.month - 1];
-    final day = date.day.toString().padLeft(2, '0');
-    final verb = date.isBefore(DateTime.now()) ? 'Released' : 'Premieres';
-    final type = item.type == 'tv' ? 'Series' : 'Movie';
+    final locale = Localizations.localeOf(context).toString();
+
+    final month = DateFormat.MMM(locale).format(date);
+    final day = DateFormat('dd', locale).format(date);
+
+    final today = DateTime.now();
+
+    final releaseDate = DateTime(date.year, date.month, date.day);
+    final currentDate = DateTime(today.year, today.month, today.day);
+
+    final verb = releaseDate.isBefore(currentDate)
+        ? l10n.released
+        : l10n.premieres;
+
+    final type = item.type == 'tv' ? l10n.tvShow : l10n.movie;
 
     return GlassCard(
       padding: const EdgeInsets.all(14),
@@ -135,7 +145,9 @@ class OnboardingScene4 extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  month.toUpperCase(),
+                  Localizations.localeOf(context).languageCode == 'ar'
+                      ? month
+                      : month.toUpperCase(),
                   style: const TextStyle(
                     fontFamily: 'JakartaSans',
                     color: AppColors.background,
@@ -160,8 +172,8 @@ class OnboardingScene4 extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'ON YOUR CALENDAR',
+                Text(
+                  l10n.onYourCalendar,
                   style: TextStyle(
                     fontFamily: 'JakartaSans',
                     color: AppColors.primary,
@@ -182,7 +194,7 @@ class OnboardingScene4 extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '$type \u00b7 $verb $month $day',
+                  l10n.calendarMediaDate(type, verb, month, day),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -199,15 +211,16 @@ class OnboardingScene4 extends StatelessWidget {
     );
   }
 
-  Widget _rateCard(String title) {
+  Widget _rateCard(BuildContext context, String title) {
+    final l10n = AppLocalizations.of(context)!;
     return GlassCard(
       padding: const EdgeInsets.all(12),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Rate this movie',
+          Text(
+            l10n.rateThisMovie,
             style: TextStyle(
               fontFamily: 'JakartaSans',
               color: Colors.white,
@@ -316,21 +329,21 @@ class _PosterCard extends StatelessWidget {
         ),
         if (title.isNotEmpty)
           Positioned(
-          left: 8,
-          right: 8,
-          bottom: 8,
-          child: Text(
-            title,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontFamily: 'JakartaSans',
-              color: Colors.white,
-              fontSize: 13,
-              fontWeight: FontWeight.w800,
+            left: 8,
+            right: 8,
+            bottom: 8,
+            child: Text(
+              title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontFamily: 'JakartaSans',
+                color: Colors.white,
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
-        ),
       ],
     );
   }

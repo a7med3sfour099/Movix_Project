@@ -5,6 +5,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/features/onboarding/data/onboarding_data.dart';
 import 'package:movixapp/features/onboarding/widgets/onboarding_parts.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 /// Page 1: two tilted posters and the "Set your scene" card.
 class OnboardingScene1 extends StatelessWidget {
@@ -78,7 +79,7 @@ class OnboardingScene1 extends StatelessWidget {
                   left: w * 0.06,
                   right: w * 0.06,
                   bottom: h * 0.05,
-                  child: _sceneCard(),
+                  child: _sceneCard(context),
                 ),
               ],
             );
@@ -88,7 +89,8 @@ class OnboardingScene1 extends StatelessWidget {
     );
   }
 
-  Widget _sceneCard() {
+  Widget _sceneCard(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return GlassCard(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -96,9 +98,9 @@ class OnboardingScene1 extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Set your scene.',
+                  l10n.setYourScene,
                   style: TextStyle(
                     fontFamily: 'JakartaSans',
                     color: Colors.white,
@@ -116,7 +118,7 @@ class OnboardingScene1 extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(
-            'pick your type and genres.',
+            l10n.pickTypeAndGenres,
             style: TextStyle(
               fontFamily: 'JakartaSans',
               color: Colors.white.withValues(alpha: 0.55),
@@ -124,15 +126,15 @@ class OnboardingScene1 extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          const Wrap(
+          Wrap(
             spacing: 8,
             runSpacing: 8,
             children: [
-              _SceneChip(label: 'Movies', icon: Symbols.movie),
-              _SceneChip(label: 'Series', icon: Symbols.tv),
-              _SceneChip(label: 'Sci-fi'),
-              _SceneChip(label: 'Mystery'),
-              _SceneChip(label: 'Romance'),
+              _SceneChip(label: l10n.movie, icon: Symbols.movie),
+              _SceneChip(label: l10n.tvShow, icon: Symbols.tv),
+              _SceneChip(label: l10n.scienceFictionGenre),
+              _SceneChip(label: l10n.mysteryGenre),
+              _SceneChip(label: l10n.romanceGenre),
             ],
           ),
           const SizedBox(height: 12),
@@ -142,7 +144,7 @@ class OnboardingScene1 extends StatelessWidget {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  'Trending, top-rated, and upcoming, made for you',
+                  l10n.trendingTopRatedUpcoming,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(

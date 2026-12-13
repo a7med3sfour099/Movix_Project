@@ -6,6 +6,7 @@ import 'package:movixapp/features/home/data/media_item.dart';
 import 'package:movixapp/core/services/genres_service.dart';
 import 'package:movixapp/features/onboarding/data/onboarding_data.dart';
 import 'package:movixapp/features/onboarding/widgets/onboarding_parts.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 /// Page 2: search bar, the featured movie, its cast and "Trending now".
 class OnboardingScene2 extends StatelessWidget {
@@ -41,7 +42,7 @@ class OnboardingScene2 extends StatelessWidget {
             padding: const EdgeInsets.all(12),
             child: Column(
               children: [
-                _searchBar(),
+                _searchBar(context),
                 if (movie != null)
                   Expanded(
                     child: LayoutBuilder(
@@ -50,10 +51,10 @@ class OnboardingScene2 extends StatelessWidget {
                         // so it never overflows.
                         return FittedBox(
                           fit: BoxFit.scaleDown,
-                          alignment: Alignment.bottomLeft,
+                          alignment: AlignmentDirectional.bottomStart,
                           child: SizedBox(
                             width: c.maxWidth,
-                            child: _details(movie),
+                            child: _details(context, movie),
                           ),
                         );
                       },
@@ -67,7 +68,8 @@ class OnboardingScene2 extends StatelessWidget {
     );
   }
 
-  Widget _searchBar() {
+  Widget _searchBar(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       height: 40,
       padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -81,7 +83,7 @@ class OnboardingScene2 extends StatelessWidget {
           const Icon(Symbols.search, size: 18, color: AppColors.primary),
           const SizedBox(width: 8),
           Text(
-            'Search movies, series, actors',
+            l10n.searchMoviesSeriesActors,
             style: TextStyle(
               fontFamily: 'JakartaSans',
               color: Colors.white.withValues(alpha: 0.55),
@@ -93,13 +95,33 @@ class OnboardingScene2 extends StatelessWidget {
     );
   }
 
-  Widget _details(MediaDetails movie) {
+  Widget _details(BuildContext context, MediaDetails movie) {
+    final l10n = AppLocalizations.of(context)!;
     final match = (movie.rawRating * 10).round();
+    final hours = movie.runtimeMinutes ~/ 60;
+    final minutes = movie.runtimeMinutes % 60;
+    final runtime = movie.isTv
+        ? (movie.numberOfSeasons > 0
+              ? '${movie.numberOfSeasons} ${movie.numberOfSeasons == 1 ? l10n.season : l10n.seasons}'
+              : '')
+        : movie.runtimeMinutes <= 0
+        ? ''
+        : hours == 0
+        ? '$minutes${l10n.minutes}'
+        : minutes == 0
+        ? '$hours${l10n.hours}'
+        : '$hours${l10n.hours} $minutes${l10n.minutes}';
+
+    final genre = movie.id == 0
+        ? GenresService.instance.nameFor('movie', 878) ??
+              l10n.scienceFictionGenre
+        : (movie.genres.isNotEmpty ? movie.genres.first : null);
+
     final meta = [
       movie.year,
-      if (movie.genres.isNotEmpty) movie.genres.first,
-      movie.runtime,
-    ].where((p) => p.isNotEmpty).join(' \u00b7 ');
+      if (genre != null && genre.isNotEmpty) genre,
+      runtime,
+    ].where((value) => value.isNotEmpty).join(' · ');
     final cast = movie.cast.isEmpty ? null : movie.cast.first;
     final trending = data?.trending ?? [];
 
@@ -109,10 +131,14 @@ class OnboardingScene2 extends StatelessWidget {
       children: [
         Row(
           children: [
-            const Icon(Symbols.auto_awesome, size: 12, color: AppColors.primary),
+            const Icon(
+              Symbols.auto_awesome,
+              size: 12,
+              color: AppColors.primary,
+            ),
             const SizedBox(width: 5),
             Text(
-              'FOR YOU \u00b7 $match% MATCH',
+              l10n.forYouMatch(match),
               style: const TextStyle(
                 fontFamily: 'JakartaSans',
                 color: AppColors.primary,
@@ -189,7 +215,7 @@ class OnboardingScene2 extends StatelessWidget {
                       ),
                       if (cast.character.isNotEmpty)
                         Text(
-                          'Plays ${cast.character}',
+                          l10n.playsCharacter(cast.character),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -201,8 +227,8 @@ class OnboardingScene2 extends StatelessWidget {
                     ],
                   ),
                 ),
-                const Text(
-                  'Cast & story',
+                Text(
+                  l10n.castAndStory,
                   style: TextStyle(
                     fontFamily: 'JakartaSans',
                     color: AppColors.primary,
@@ -211,7 +237,11 @@ class OnboardingScene2 extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 3),
-                const Icon(Symbols.north_east, size: 12, color: AppColors.primary),
+                const Icon(
+                  Symbols.north_east,
+                  size: 12,
+                  color: AppColors.primary,
+                ),
               ],
             ),
           ),
@@ -229,9 +259,9 @@ class OnboardingScene2 extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Trending now',
+                        l10n.trendingNow,
                         style: TextStyle(
                           fontFamily: 'JakartaSans',
                           color: Colors.white,
@@ -240,8 +270,8 @@ class OnboardingScene2 extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const Text(
-                      'New releases',
+                    Text(
+                      l10n.newReleases,
                       style: TextStyle(
                         fontFamily: 'JakartaSans',
                         color: AppColors.primary,
@@ -281,11 +311,17 @@ class _TrendingItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final type = item.type == 'tv' ? 'Series' : 'Movie';
+    final l10n = AppLocalizations.of(context)!;
+    final type = item.type == 'tv' ? l10n.tvShow : l10n.movie;
     final genre =
-    OnboardingData.genreNames[item.genreId] ??
-    GenresService.instance.forType(item.type)[item.genreId];
-    final subtitle = genre == null ? type : '$type \u00b7 $genre';
+        GenresService.instance.forType(item.type)[item.genreId] ??
+        (item.genreId == 878
+            ? l10n.scienceFictionGenre
+            : item.genreId == 12
+            ? l10n.adventureGenre
+            : null);
+
+    final subtitle = genre == null ? type : '$type · $genre';
 
     return Row(
       children: [
@@ -321,7 +357,7 @@ class _TrendingItem extends StatelessWidget {
                 ),
               ),
               Text(
-                '#$rank THIS WEEK',
+                l10n.thisWeekRank(rank),
                 style: const TextStyle(
                   fontFamily: 'JakartaSans',
                   color: AppColors.primary,
