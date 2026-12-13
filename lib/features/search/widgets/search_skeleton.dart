@@ -1,18 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:skeletonizer/skeletonizer.dart';
-import 'package:movixapp/core/constants/app_colors.dart';
 
 class SearchSkeleton extends StatelessWidget {
   const SearchSkeleton({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    final skeletonBase = colors.surfaceContainerHighest;
+    final skeletonHighlight = colors.surface;
+    final mutedColor = colors.onSurfaceVariant;
+
     return Skeletonizer(
       enabled: true,
-      effect: const ShimmerEffect(
-        baseColor: AppColors.cardSurface,
-        highlightColor: AppColors.highLight,
+      effect: ShimmerEffect(
+        baseColor: skeletonBase,
+        highlightColor: skeletonHighlight,
       ),
       child: ListView.separated(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
@@ -22,8 +27,9 @@ class SearchSkeleton extends StatelessWidget {
           return Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: AppColors.quaternary,
+              color: colors.surface,
               borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: colors.outlineVariant),
             ),
             child: Row(
               children: [
@@ -32,10 +38,10 @@ class SearchSkeleton extends StatelessWidget {
                   width: 56,
                   height: 80,
                   decoration: BoxDecoration(
-                    color: AppColors.cardSurface,
+                    color: skeletonBase,
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(Symbols.movie, color: Color(0xFF5C6B65)),
+                  child: Icon(Symbols.movie, color: mutedColor),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -47,31 +53,34 @@ class SearchSkeleton extends StatelessWidget {
                         width: 60,
                         height: 16,
                         decoration: BoxDecoration(
-                          color: AppColors.primary.withValues(alpha: 0.15),
+                          color: colors.primary.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(6),
                         ),
                       ),
                       const SizedBox(height: 8),
+
                       // Title placeholder
                       Container(
                         width: double.infinity,
                         height: 16,
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.1),
+                          color: colors.onSurface.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(4),
                         ),
                       ),
                       const SizedBox(height: 6),
+
                       // Subtitle placeholder
                       Container(
                         width: 150,
                         height: 12,
                         decoration: BoxDecoration(
-                          color: AppColors.disabledText.withValues(alpha: 0.3),
+                          color: mutedColor.withValues(alpha: 0.3),
                           borderRadius: BorderRadius.circular(4),
                         ),
                       ),
                       const SizedBox(height: 8),
+
                       // Details placeholder
                       Row(
                         children: [
@@ -79,7 +88,7 @@ class SearchSkeleton extends StatelessWidget {
                             width: 40,
                             height: 10,
                             decoration: BoxDecoration(
-                              color: AppColors.tertiary.withValues(alpha: 0.3),
+                              color: mutedColor.withValues(alpha: 0.3),
                               borderRadius: BorderRadius.circular(4),
                             ),
                           ),
@@ -88,7 +97,7 @@ class SearchSkeleton extends StatelessWidget {
                             width: 50,
                             height: 10,
                             decoration: BoxDecoration(
-                              color: AppColors.primary.withValues(alpha: 0.2),
+                              color: colors.primary.withValues(alpha: 0.2),
                               borderRadius: BorderRadius.circular(4),
                             ),
                           ),
@@ -97,10 +106,7 @@ class SearchSkeleton extends StatelessWidget {
                     ],
                   ),
                 ),
-                const Icon(
-                  Symbols.chevron_right,
-                  color: AppColors.disabledText,
-                ),
+                Icon(Symbols.chevron_right, color: mutedColor),
               ],
             ),
           );

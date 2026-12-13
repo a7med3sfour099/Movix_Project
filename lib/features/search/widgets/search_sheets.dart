@@ -7,12 +7,7 @@ import 'package:movixapp/features/search/data/search_api.dart';
 import 'package:movixapp/features/search/data/search_filters.dart';
 import 'package:movixapp/features/search/cubit/search_sheet_cubit.dart';
 import 'package:movixapp/features/search/cubit/search_sheet_state.dart';
-import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/l10n/app_localizations.dart';
-
-const _sheetColor = AppColors.quaternary;
-const _chipColor = Color(0xFF1B2823);
-const _mutedColor = AppColors.disabledText;
 
 const _sheetShape = RoundedRectangleBorder(
   borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -26,7 +21,7 @@ Future<SearchFilters?> showFilterSheet(
   return showModalBottomSheet<SearchFilters>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: _sheetColor,
+    backgroundColor: Theme.of(context).colorScheme.surface,
     shape: _sheetShape,
     builder: (_) => BlocProvider(
       create: (_) =>
@@ -50,7 +45,7 @@ Future<SortChoice?> showSortSheet(
 }) {
   return showModalBottomSheet<SortChoice>(
     context: context,
-    backgroundColor: _sheetColor,
+    backgroundColor: Theme.of(context).colorScheme.surface,
     shape: _sheetShape,
     builder: (_) => BlocProvider(
       create: (_) => SearchSortSheetCubit(sort: sort, ascending: ascending),
@@ -74,15 +69,17 @@ class _SheetHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Row(
       children: [
-        Icon(icon, color: AppColors.primary, size: 22),
+        Icon(icon, color: colors.primary, size: 22),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
             title,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: colors.onSurface,
               fontSize: 18,
               fontWeight: FontWeight.w800,
             ),
@@ -96,11 +93,11 @@ class _SheetHeader extends StatelessWidget {
           child: Container(
             width: 32,
             height: 32,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: _chipColor,
+              color: colors.surfaceContainerHighest,
             ),
-            child: const Icon(Icons.close, color: Colors.white, size: 18),
+            child: Icon(Icons.close, color: colors.onSurface, size: 18),
           ),
         ),
       ],
@@ -115,14 +112,16 @@ class _ApplyButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return SizedBox(
       width: double.infinity,
       height: 48,
       child: ElevatedButton.icon(
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.darkSurface,
+          backgroundColor: colors.primary,
+          foregroundColor: colors.onPrimary,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
@@ -130,21 +129,23 @@ class _ApplyButton extends StatelessWidget {
         icon: const Icon(Icons.check, size: 20),
         label: Text(
           AppLocalizations.of(context)!.apply,
-          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
         ),
       ),
     );
   }
 }
 
-Widget _sectionTitle(String text, {String? trailing}) {
+Widget _sectionTitle(BuildContext context, String text, {String? trailing}) {
+  final colors = Theme.of(context).colorScheme;
+
   return Row(
     children: [
       Expanded(
         child: Text(
           text,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: colors.onSurface,
             fontSize: 15,
             fontWeight: FontWeight.w800,
           ),
@@ -153,8 +154,8 @@ Widget _sectionTitle(String text, {String? trailing}) {
       if (trailing != null)
         Text(
           trailing,
-          style: const TextStyle(
-            color: AppColors.primary,
+          style: TextStyle(
+            color: colors.primary,
             fontSize: 13,
             fontWeight: FontWeight.w700,
           ),
@@ -178,26 +179,31 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(20),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: selected ? AppColors.primary : _chipColor,
+          color: selected ? colors.primary : colors.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: selected ? colors.primary : colors.outlineVariant,
+          ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (selected && showCheck) ...[
-              const Icon(Icons.check, size: 14, color: AppColors.darkSurface),
+              Icon(Icons.check, size: 14, color: colors.onPrimary),
               const SizedBox(width: 4),
             ],
             Text(
               label,
               style: TextStyle(
-                color: selected ? AppColors.darkSurface : Colors.white,
+                color: selected ? colors.onPrimary : colors.onSurface,
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
               ),
@@ -217,6 +223,7 @@ class _FilterSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
     final state = context.watch<SearchFilterSheetCubit>().state;
     final draft = state.draft;
     final maxHeight = MediaQuery.of(context).size.height * 0.88;
@@ -238,7 +245,7 @@ class _FilterSheet extends StatelessWidget {
                     onPressed: context.read<SearchFilterSheetCubit>().reset,
                     child: Text(
                       l10n.reset,
-                      style: TextStyle(color: _mutedColor),
+                      style: TextStyle(color: colors.onSurfaceVariant),
                     ),
                   ),
                 ],
@@ -251,13 +258,13 @@ class _FilterSheet extends StatelessWidget {
                     children: [
                       _typeSelector(context, draft, l10n),
                       const SizedBox(height: 20),
-                      _sectionTitle(l10n.genres),
+                      _sectionTitle(context, l10n.genres),
                       const SizedBox(height: 10),
                       _genreChips(context, state),
                       const SizedBox(height: 20),
                       _ratingSlider(context, draft),
                       const SizedBox(height: 20),
-                      _sectionTitle(l10n.releaseYear),
+                      _sectionTitle(context, l10n.releaseYear),
                       const SizedBox(height: 10),
                       Wrap(
                         spacing: 8,
@@ -291,6 +298,8 @@ class _FilterSheet extends StatelessWidget {
     SearchFilters draft,
     AppLocalizations l10n,
   ) {
+    final colors = Theme.of(context).colorScheme;
+
     final typeLabels = {
       SearchType.all: l10n.all,
       SearchType.movies: l10n.movies,
@@ -300,7 +309,7 @@ class _FilterSheet extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: _chipColor,
+        color: colors.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
@@ -314,7 +323,7 @@ class _FilterSheet extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   decoration: BoxDecoration(
                     color: draft.type == entry.key
-                        ? AppColors.primary
+                        ? colors.primary
                         : Colors.transparent,
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -322,19 +331,15 @@ class _FilterSheet extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       if (draft.type == entry.key) ...[
-                        const Icon(
-                          Icons.check,
-                          size: 14,
-                          color: AppColors.darkSurface,
-                        ),
+                        Icon(Icons.check, size: 14, color: colors.onPrimary),
                         const SizedBox(width: 4),
                       ],
                       Text(
                         entry.value,
                         style: TextStyle(
                           color: draft.type == entry.key
-                              ? AppColors.darkSurface
-                              : _mutedColor,
+                              ? colors.onPrimary
+                              : colors.onSurfaceVariant,
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
                         ),
@@ -351,33 +356,38 @@ class _FilterSheet extends StatelessWidget {
 
   Widget _genreChips(BuildContext context, SearchFilterSheetState state) {
     final l10n = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
+
     if (state.loadingGenres) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 12),
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
         child: Center(
           child: SizedBox(
             width: 22,
             height: 22,
             child: CircularProgressIndicator(
               strokeWidth: 2,
-              color: AppColors.primary,
+              color: colors.primary,
             ),
           ),
         ),
       );
     }
+
     if (state.genreError != null) {
       return Text(
         AppExceptionLocalizer.getMessage(l10n, state.genreError!),
-        style: const TextStyle(color: _mutedColor, fontSize: 13),
+        style: TextStyle(color: colors.onSurfaceVariant, fontSize: 13),
       );
     }
+
     if (state.genres.isEmpty) {
       return Text(
         l10n.noGenresAvailable,
-        style: TextStyle(color: _mutedColor, fontSize: 13),
+        style: TextStyle(color: colors.onSurfaceVariant, fontSize: 13),
       );
     }
+
     return Wrap(
       spacing: 8,
       runSpacing: 8,
@@ -396,11 +406,14 @@ class _FilterSheet extends StatelessWidget {
 
   Widget _ratingSlider(BuildContext context, SearchFilters draft) {
     final l10n = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
     final value = draft.minRating;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _sectionTitle(
+          context,
           l10n.filterRating,
           trailing: value == 0
               ? l10n.any
@@ -408,10 +421,10 @@ class _FilterSheet extends StatelessWidget {
         ),
         SliderTheme(
           data: SliderTheme.of(context).copyWith(
-            activeTrackColor: AppColors.primary,
-            inactiveTrackColor: _chipColor,
-            thumbColor: AppColors.primary,
-            overlayColor: AppColors.primary.withValues(alpha: 0.15),
+            activeTrackColor: colors.primary,
+            inactiveTrackColor: colors.surfaceContainerHighest,
+            thumbColor: colors.primary,
+            overlayColor: colors.primary.withValues(alpha: 0.15),
             trackHeight: 4,
           ),
           child: Slider(
@@ -424,17 +437,19 @@ class _FilterSheet extends StatelessWidget {
                 context.read<SearchFilterSheetCubit>().setMinRating(v * 2),
           ),
         ),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('0', style: TextStyle(color: _mutedColor, fontSize: 11)),
-              Text('1', style: TextStyle(color: _mutedColor, fontSize: 11)),
-              Text('2', style: TextStyle(color: _mutedColor, fontSize: 11)),
-              Text('3', style: TextStyle(color: _mutedColor, fontSize: 11)),
-              Text('4', style: TextStyle(color: _mutedColor, fontSize: 11)),
-              Text('5', style: TextStyle(color: _mutedColor, fontSize: 11)),
+              for (var i = 0; i <= 5; i++)
+                Text(
+                  '$i',
+                  style: TextStyle(
+                    color: colors.onSurfaceVariant,
+                    fontSize: 11,
+                  ),
+                ),
             ],
           ),
         ),
@@ -451,7 +466,9 @@ class _SortSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
     final state = context.watch<SearchSortSheetCubit>().state;
+
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
@@ -469,15 +486,15 @@ class _SortSheet extends StatelessWidget {
                   child: Container(
                     width: 32,
                     height: 32,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: _chipColor,
+                      color: colors.surfaceContainerHighest,
                     ),
                     child: Icon(
                       state.ascending
                           ? Icons.arrow_upward
                           : Icons.arrow_downward,
-                      color: AppColors.primary,
+                      color: colors.primary,
                       size: 18,
                     ),
                   ),
@@ -506,7 +523,9 @@ class _SortSheet extends StatelessWidget {
     SearchSort option,
   ) {
     final l10n = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
     final selected = state.sort == option;
+
     return InkWell(
       onTap: () => context.read<SearchSortSheetCubit>().selectSort(option),
       borderRadius: BorderRadius.circular(12),
@@ -518,14 +537,14 @@ class _SortSheet extends StatelessWidget {
               selected
                   ? Symbols.radio_button_checked
                   : Symbols.radio_button_unchecked,
-              color: selected ? AppColors.primary : _mutedColor,
+              color: selected ? colors.primary : colors.onSurfaceVariant,
               size: 22,
             ),
             const SizedBox(width: 12),
             Text(
               option.label(l10n),
               style: TextStyle(
-                color: selected ? Colors.white : _mutedColor,
+                color: selected ? colors.onSurface : colors.onSurfaceVariant,
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
               ),
@@ -533,7 +552,7 @@ class _SortSheet extends StatelessWidget {
             const SizedBox(width: 8),
             Text(
               '(${option.hint(l10n, state.ascending)})',
-              style: const TextStyle(color: _mutedColor, fontSize: 12),
+              style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12),
             ),
           ],
         ),
