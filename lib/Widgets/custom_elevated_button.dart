@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:movixapp/Widgets/custom_text.dart';
 
@@ -23,19 +22,18 @@ class CustomElevatedbutton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final colorScheme = theme.colorScheme;
 
-    final buttonColor = backgroundColor ?? theme.colorScheme.primary;
-    final foregroundColor = isDark ? const Color(0xFF0C1514) : Colors.white;
+    final buttonColor = backgroundColor ?? colorScheme.primary;
+    final foregroundColor = colorScheme.onPrimary;
 
     return ElevatedButton(
       style: ElevatedButton.styleFrom(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         backgroundColor: buttonColor,
-        disabledBackgroundColor: buttonColor,
         foregroundColor: foregroundColor,
+        disabledBackgroundColor: buttonColor.withValues(alpha: 0.5),
+        disabledForegroundColor: foregroundColor.withValues(alpha: 0.7),
         minimumSize: const Size(double.infinity, 50),
       ),
       onPressed: isLoading ? null : onPressed,
@@ -49,13 +47,13 @@ class CustomElevatedbutton extends StatelessWidget {
               ),
             )
           : child ??
-              CustomText(
-                text: text,
-                size: size,
-                color: foregroundColor,
-                weight: FontWeight.bold,
-                textAlign: TextAlign.center,
-              ),
+                CustomText(
+                  text: text,
+                  size: size,
+                  color: foregroundColor,
+                  weight: FontWeight.bold,
+                  textAlign: TextAlign.center,
+                ),
     );
   }
 }
