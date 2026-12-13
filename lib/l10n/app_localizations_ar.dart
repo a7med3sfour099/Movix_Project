@@ -12,6 +12,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appName => 'Movix';
 
   @override
+  String get darkMode => 'الوضع الداكن';
+
+  @override
   String get settings => 'الإعدادات';
 
   @override

@@ -1,6 +1,7 @@
 {
   "@@locale": "ar",
   "appName": "Movix",
+  "darkMode": "الوضع الداكن",
   "settings": "الإعدادات",
   "language": "اللغة",
   "english": "الإنجليزية",

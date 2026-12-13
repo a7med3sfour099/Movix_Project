@@ -1,6 +1,7 @@
 {
   "@@locale": "en",
   "appName": "Movix",
+  "darkMode": "Dark Mode",
   "settings": "Settings",
   "language": "Language",
   "english": "English",

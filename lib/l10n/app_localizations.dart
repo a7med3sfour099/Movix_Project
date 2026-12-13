@@ -104,6 +104,12 @@ abstract class AppLocalizations {
   /// **'Movix'**
   String get appName;
 
+  /// No description provided for @darkMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark Mode'**
+  String get darkMode;
+
   /// No description provided for @settings.
   ///
   /// In en, this message translates to:
