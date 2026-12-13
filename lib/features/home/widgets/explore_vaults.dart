@@ -8,12 +8,14 @@ import 'package:movixapp/features/home/screens/catalog_view.dart';
 import 'package:movixapp/features/actors/screens/actors_catalog_screen.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/features/home/widgets/explore_skeleton.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 class ExploreVaults extends StatelessWidget {
   const ExploreVaults({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return BlocBuilder<CountsCubit, CountsState>(
       builder: (context, state) {
         return switch (state) {
@@ -22,37 +24,40 @@ class ExploreVaults extends StatelessWidget {
             const ExploreSkeleton(),
             const ExploreSkeleton(),
             const ExploreSkeleton(),
+            l10n,
           ),
           CountsLoaded(:final movies, :final tvShows, :final actors) =>
             _buildVaults(
               context,
               Text(
-                '${CountFormat.vault(movies)} items',
+                l10n.itemsCount(CountFormat.vault(movies)),
                 style: const TextStyle(color: AppColors.tertiary, fontSize: 12),
               ),
               Text(
-                '${CountFormat.vault(tvShows)} items',
+                l10n.itemsCount(CountFormat.vault(tvShows)),
                 style: const TextStyle(color: AppColors.tertiary, fontSize: 12),
               ),
               Text(
-                '${CountFormat.vault(actors)} items',
+                l10n.itemsCount(CountFormat.vault(actors)),
                 style: const TextStyle(color: AppColors.tertiary, fontSize: 12),
               ),
+              l10n,
             ),
           CountsFailure() => _buildVaults(
             context,
-            const Text(
-              'Error',
+            Text(
+              l10n.genericError,
               style: TextStyle(color: AppColors.error, fontSize: 12),
             ),
-            const Text(
-              'Error',
+            Text(
+              l10n.genericError,
               style: TextStyle(color: AppColors.error, fontSize: 12),
             ),
-            const Text(
-              'Error',
+            Text(
+              l10n.genericError,
               style: TextStyle(color: AppColors.error, fontSize: 12),
             ),
+            l10n,
           ),
         };
       },
@@ -64,12 +69,13 @@ class ExploreVaults extends StatelessWidget {
     Widget moviesText,
     Widget tvText,
     Widget actorsText,
+    AppLocalizations l10n,
   ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Explore Vaults',
+        Text(
+          l10n.exploreVaults,
           style: TextStyle(
             color: Colors.white,
             fontSize: 18,
@@ -83,21 +89,21 @@ class ExploreVaults extends StatelessWidget {
             children: [
               vaultCard(
                 Symbols.movie,
-                'Movies',
+                l10n.movies,
                 moviesText,
-                onTap: () => open(context, 'Movies', 'movie'),
+                onTap: () => open(context, l10n.movies, 'movie'),
               ),
               const SizedBox(width: 12),
               vaultCard(
                 Symbols.tv,
-                'Tv Shows',
+                l10n.tvShows,
                 tvText,
-                onTap: () => open(context, 'Tv Shows', 'tv'),
+                onTap: () => open(context, l10n.tvShows, 'tv'),
               ),
               const SizedBox(width: 12),
               vaultCard(
                 Symbols.person,
-                'Actors',
+                l10n.actors,
                 actorsText,
                 onTap: () => openActors(context),
               ),

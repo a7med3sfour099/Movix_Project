@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:movixapp/features/home/data/media_item.dart';
 import 'package:movixapp/features/home/widgets/media_card.dart';
 import 'package:movixapp/features/home/widgets/media_card_grid.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 void main() {
   final items = [
@@ -38,6 +39,9 @@ void main() {
     String emptyMessage = 'Nothing here yet',
   }) {
     return MaterialApp(
+      locale: const Locale('en'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: SingleChildScrollView(
           child: MediaCardGrid(items: testItems, emptyMessage: emptyMessage),

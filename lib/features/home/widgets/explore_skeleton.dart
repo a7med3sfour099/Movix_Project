@@ -11,7 +11,7 @@ class ExploreSkeleton extends StatelessWidget {
       enabled: true,
       effect: const ShimmerEffect(
         baseColor: AppColors.cardSurface,
-        highlightColor: AppColors.highlLight,
+        highlightColor: AppColors.highLight,
       ),
       child: Container(
         width: 80,

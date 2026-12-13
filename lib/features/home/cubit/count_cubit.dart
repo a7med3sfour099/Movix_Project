@@ -40,7 +40,7 @@ class CountsCubit extends Cubit<CountsState> {
 
     for (final r in results) {
       if (r case Failure(:final exception)) {
-        emit(CountsFailure(exception.userMessage));
+        emit(CountsFailure(exception));
         return;
       }
     }

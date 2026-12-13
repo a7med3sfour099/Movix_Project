@@ -20,7 +20,7 @@ class HomeTabs extends StatelessWidget {
       child: Row(
         children: List.generate(tabs.length, (index) {
           return Padding(
-            padding: const EdgeInsets.only(right: 10),
+            padding: const EdgeInsetsDirectional.only(end: 10),
             child: buildTab(index),
           );
         }),

@@ -7,7 +7,7 @@ class Movie {
   final String story;
   final String year;
   final String genre;
-  final String time;
+  final int runtimeMinutes;
   final String rating;
   final String? image;
   final String? trailer;
@@ -18,7 +18,7 @@ class Movie {
     required this.story,
     required this.year,
     required this.genre,
-    required this.time,
+    required this.runtimeMinutes,
     required this.rating,
     this.image,
     this.trailer,
@@ -34,8 +34,7 @@ class Movie {
     final genre = genres.isEmpty ? '' : genres[0]['name'];
 
     // time
-    final minutes = json['runtime'] ?? 0;
-    final time = minutes == 0 ? '' : '${minutes ~/ 60}h ${minutes % 60}m';
+    final minutes = (json['runtime'] as num?)?.toInt() ?? 0;
 
     // img
     final poster = json['poster_path'];
@@ -56,7 +55,7 @@ class Movie {
       story: json['overview'] ?? '',
       year: year,
       genre: genre,
-      time: time,
+      runtimeMinutes: minutes,
       rating: formatRating((json['vote_average'] ?? 0).toDouble()),
       image: image,
       trailer: trailer,

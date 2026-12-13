@@ -13,15 +13,18 @@ class HeroCubit extends Cubit<HeroState> {
 
   final MovieFetcher _findMovie;
 
+  int _requestId = 0;
+
   Future<void> loadMovie() async {
+    final requestId = ++_requestId;
     emit(HeroLoading());
     final result = await _findMovie('The Odyssey', '2026');
-    if (isClosed) return;
+    if (isClosed || requestId != _requestId) return;
     switch (result) {
       case Success(:final data):
         emit(HeroLoaded(data));
       case Failure(:final exception):
-        emit(HeroFailure(exception.userMessage));
+        emit(HeroFailure(exception));
     }
   }
 }

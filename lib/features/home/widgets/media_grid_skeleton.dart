@@ -10,7 +10,7 @@ class MediaGridSkeleton extends StatelessWidget {
     return Skeletonizer(
       enabled: true,
       child: GridView.builder(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 24),
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2,
           crossAxisSpacing: 12,

@@ -1,3 +1,4 @@
+import 'package:movixapp/core/network/app_exceptions.dart';
 import 'package:movixapp/features/home/data/media_item.dart';
 
 sealed class SectionState {
@@ -10,6 +11,6 @@ class SectionLoaded extends SectionState {
   const SectionLoaded(this.items);
 }
 class SectionFailure extends SectionState {
-  final String message;
+  final AppException message;
   const SectionFailure(this.message);
 }

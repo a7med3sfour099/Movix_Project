@@ -31,7 +31,7 @@ void main() {
     test('should emit Loading then Loaded on success', () async {
       final cubit = SectionCubit(() async => Success(testItems));
 
-      expectLater(
+      final expectation = expectLater(
         cubit.stream,
         emitsInOrder([
           isA<SectionLoading>(),
@@ -45,6 +45,7 @@ void main() {
 
       await cubit.loadItems();
       await cubit.close();
+      await expectation;
     });
 
     test('should emit Loading then Loaded with empty list', () async {
@@ -65,7 +66,7 @@ void main() {
     test('should emit Loading then Failure on error', () async {
       final cubit = SectionCubit(
         () async =>
-            const Failure(NetworkException(userMessage: 'Network error')),
+            const Failure(NetworkException()),
       );
 
       expectLater(
@@ -75,7 +76,7 @@ void main() {
           isA<SectionFailure>().having(
             (state) => state.message,
             'message',
-            'Network error',
+            isA<NetworkException>(),
           ),
         ]),
       );

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:movixapp/Widgets/custom_text.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 class HomeHeader extends StatelessWidget {
   final String imagePath;
@@ -23,6 +24,7 @@ class HomeHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Row(
       children: [
         Image.asset('assets/images/logo.png', width: 36, height: 36),
@@ -37,6 +39,7 @@ class HomeHeader extends StatelessWidget {
 
         IconButton(
           onPressed: onCalendarTap,
+          tooltip: l10n.calendar,
           icon: const Icon(
             Symbols.calendar_month,
             color: AppColors.primary,
@@ -47,6 +50,7 @@ class HomeHeader extends StatelessWidget {
 
         IconButton(
           onPressed: onSettingsTap,
+          tooltip: l10n.settings,
           icon: const Icon(
             Symbols.settings,
             color: AppColors.primary,
@@ -55,19 +59,22 @@ class HomeHeader extends StatelessWidget {
           ),
         ),
 
-        InkWell(
-          onTap: onProfileTap,
-          customBorder: const CircleBorder(),
-          child: Container(
-            width: 42,
-            height: 42,
-            padding: const EdgeInsets.all(2),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: AppColors.quaternary,
-              border: Border.all(color: AppColors.primary, width: 1),
+        Tooltip(
+          message: l10n.profile,
+          child: InkWell(
+            onTap: onProfileTap,
+            customBorder: const CircleBorder(),
+            child: Container(
+              width: 42,
+              height: 42,
+              padding: const EdgeInsets.all(2),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.quaternary,
+                border: Border.all(color: AppColors.primary, width: 1),
+              ),
+              child: ClipOval(child: buildImage()),
             ),
-            child: ClipOval(child: buildImage()),
           ),
         ),
       ],

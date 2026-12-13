@@ -249,7 +249,7 @@ void main() {
       expect(movie.title, 'Test Movie');
       expect(movie.year, '2026');
       expect(movie.genre, 'Action');
-      expect(movie.time, '2h 30m');
+      expect(movie.runtimeMinutes, 150);
       expect(movie.trailer, 'trailer_key');
 
       expect(requests.first.queryParameters['append_to_response'], 'videos');

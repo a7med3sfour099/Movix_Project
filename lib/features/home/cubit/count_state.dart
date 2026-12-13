@@ -1,3 +1,4 @@
+import 'package:movixapp/core/network/app_exceptions.dart';
 sealed class CountsState {
   const CountsState();
 }
@@ -16,6 +17,6 @@ class CountsLoaded extends CountsState {
   int get total => movies + tvShows + actors;
 }
 class CountsFailure extends CountsState {
-  final String message;
+  final AppException message;
   const CountsFailure(this.message);
 }

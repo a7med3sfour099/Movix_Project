@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:movixapp/core/bottom_bar.dart';
-import 'package:movixapp/Widgets/custom_back_button.dart';
 import 'package:movixapp/core/data/media_repository.dart';
+import 'package:movixapp/features/auth/widgets/custom_auth_appbar.dart';
 import 'package:movixapp/features/home/cubit/media_grid_cubit.dart';
 import 'package:movixapp/features/home/cubit/media_grid_state.dart';
 import 'package:movixapp/features/home/widgets/search_bar_field.dart';
-import 'package:movixapp/features/home/widgets/media_grid_view.dart';
+import 'package:movixapp/features/home/screens/media_grid_view.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 /// Used for: Popular Movies, Popular TV Shows, Top Movies, Top TV Shows,
 /// Trending, Discover, Now Playing ("See More" from the home sections).
@@ -31,7 +32,17 @@ class MediaListScreen extends StatelessWidget {
     this.upcoming = false,
   });
 
+  String sortLabel(AppLocalizations l10n, GridSort sort) {
+    return switch (sort) {
+      GridSort.original => l10n.defaultSort,
+      GridSort.topRated => l10n.topRated,
+      GridSort.newest => l10n.newest,
+      GridSort.title => l10n.sortAZ,
+    };
+  }
+
   void _openSort(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cubit = context.read<MediaGridCubit>();
     showModalBottomSheet<void>(
       context: context,
@@ -47,8 +58,8 @@ class MediaListScreen extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Sort by',
+                Text(
+                  l10n.sortBy,
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 16,
@@ -60,7 +71,7 @@ class MediaListScreen extends StatelessWidget {
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(
-                      option.label,
+                      sortLabel(l10n, option),
                       style: const TextStyle(color: Colors.white),
                     ),
                     trailing: cubit.sort == option
@@ -82,6 +93,7 @@ class MediaListScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final repo = MediaRepository.instance;
+    final l10n = AppLocalizations.of(context)!;
     return BlocProvider(
       create: (_) => MediaGridCubit(
         (page) => upcoming
@@ -96,28 +108,11 @@ class MediaListScreen extends StatelessWidget {
             child: Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                  child: Row(
-                    children: [
-                      const CustomBackButton(),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                  padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 8),
+                  child: CustomAppbar(title: title, back: true),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+                  padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 4),
                   child: Row(
                     children: [
                       Expanded(
@@ -125,7 +120,7 @@ class MediaListScreen extends StatelessWidget {
                           controller: context
                               .read<MediaGridCubit>()
                               .searchController,
-                          hint: 'Search in $title',
+                          hint: l10n.searchIn(title),
                           onChanged: (text) =>
                               context.read<MediaGridCubit>().debounceQuery(
                                 text,
@@ -159,20 +154,23 @@ class MediaListScreen extends StatelessWidget {
   }
 
   Widget _sortButton(BuildContext context, {required bool highlighted}) {
-    return InkWell(
-      onTap: () => _openSort(context),
-      borderRadius: BorderRadius.circular(14),
-      child: Container(
-        width: 48,
-        height: 48,
-        decoration: BoxDecoration(
-          color: AppColors.quaternary,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: highlighted ? AppColors.primary : AppColors.subtleBorder,
+    return Tooltip(
+      message: AppLocalizations.of(context)!.sortBy,
+      child: InkWell(
+        onTap: () => _openSort(context),
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            color: AppColors.quaternary,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: highlighted ? AppColors.primary : AppColors.subtleBorder,
+            ),
           ),
+          child: const Icon(Symbols.swap_vert, color: AppColors.primary),
         ),
-        child: const Icon(Symbols.swap_vert, color: AppColors.primary),
       ),
     );
   }

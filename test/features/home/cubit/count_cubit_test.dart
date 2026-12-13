@@ -73,7 +73,7 @@ void main() {
         fetchCount: (path, {query}) async {
           if (path == ApiEndpoints.discoverTvShows) {
             return const Failure(
-              NetworkException(userMessage: 'Network error'),
+              NetworkException(),
             );
           }
 
@@ -88,7 +88,7 @@ void main() {
           isA<CountsFailure>().having(
             (state) => state.message,
             'message',
-            'Network error',
+            isA<NetworkException>(),
           ),
         ]),
       );

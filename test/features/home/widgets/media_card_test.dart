@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movixapp/features/home/data/media_item.dart';
 import 'package:movixapp/features/home/widgets/media_card.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 MediaItem createItem({
   int id = 1,
@@ -21,13 +22,20 @@ MediaItem createItem({
   );
 }
 
+Widget createLocalizedApp(Widget child) {
+  return MaterialApp(
+    locale: const Locale('en'),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: Scaffold(body: child),
+  );
+}
+
 void main() {
   group('MediaCard', () {
     testWidgets('displays movie information', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(body: MediaCard(item: createItem())),
-        ),
+        createLocalizedApp(MediaCard(item: createItem())),
       );
 
       expect(find.text('Inception'), findsOneWidget);
@@ -37,11 +45,9 @@ void main() {
 
     testWidgets('displays TV label for TV items', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: MediaCard(
-              item: createItem(type: 'tv', title: 'Breaking Bad'),
-            ),
+        createLocalizedApp(
+          MediaCard(
+            item: createItem(type: 'tv', title: 'Breaking Bad'),
           ),
         ),
       );
@@ -52,11 +58,7 @@ void main() {
 
     testWidgets('omits year when year is empty', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: MediaCard(item: createItem(year: '')),
-          ),
-        ),
+        createLocalizedApp(MediaCard(item: createItem(year: ''))),
       );
 
       expect(find.text('MOVIE'), findsOneWidget);
@@ -65,9 +67,7 @@ void main() {
 
     testWidgets('uses custom width', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(body: MediaCard(item: createItem(), width: 200)),
-        ),
+        createLocalizedApp(MediaCard(item: createItem(), width: 200)),
       );
 
       final sizedBox = tester.widget<SizedBox>(
@@ -88,10 +88,8 @@ void main() {
       var tapped = false;
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: MediaCard(item: createItem(), onTap: () => tapped = true),
-          ),
+        createLocalizedApp(
+          MediaCard(item: createItem(), onTap: () => tapped = true),
         ),
       );
 
@@ -105,10 +103,8 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: MediaCard(item: createItem(date: ''), upcoming: true),
-          ),
+        createLocalizedApp(
+          MediaCard(item: createItem(date: ''), upcoming: true),
         ),
       );
 

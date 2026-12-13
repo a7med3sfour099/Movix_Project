@@ -1,25 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
+import 'package:movixapp/core/network/app_exception_localizer.dart';
+import 'package:movixapp/core/network/app_exceptions.dart';
 import 'package:movixapp/features/home/cubit/media_grid_cubit.dart';
 import 'package:movixapp/features/home/cubit/media_grid_state.dart';
 import 'package:movixapp/features/home/data/media_item.dart';
 import 'package:movixapp/features/home/widgets/media_card.dart';
 import 'package:movixapp/features/home/widgets/media_grid_skeleton.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 /// Two-column grid of media cards. Needs a [MediaGridCubit] above it.
 class MediaGridView extends StatelessWidget {
-  final String emptyMessage;
+  final String? emptyMessage;
   final bool upcoming;
 
-  const MediaGridView({
-    super.key,
-    this.emptyMessage = 'Nothing here yet',
-    this.upcoming = false,
-  });
+  const MediaGridView({super.key, this.emptyMessage, this.upcoming = false});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return BlocBuilder<MediaGridCubit, MediaGridState>(
       builder: (context, state) {
         return switch (state) {
@@ -28,21 +28,28 @@ class MediaGridView extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(message, style: const TextStyle(color: Colors.white)),
+                Text(
+                  AppExceptionLocalizer.getMessage(l10n, message),
+                  style: const TextStyle(color: Colors.white),
+                ),
                 TextButton(
                   onPressed: () => context.read<MediaGridCubit>().load(),
-                  child: const Text('Try again'),
+                  child: Text(l10n.tryAgain),
                 ),
               ],
             ),
           ),
-          final MediaGridLoaded loaded => _buildLoaded(context, loaded),
+          final MediaGridLoaded loaded => _buildLoaded(context, loaded, l10n),
         };
       },
     );
   }
 
-  Widget _buildLoaded(BuildContext context, MediaGridLoaded state) {
+  Widget _buildLoaded(
+    BuildContext context,
+    MediaGridLoaded state,
+    AppLocalizations l10n,
+  ) {
     final items = state.visible;
 
     if (state.searching) {
@@ -50,15 +57,19 @@ class MediaGridView extends StatelessWidget {
     }
 
     if (items.isEmpty) {
-      return _buildEmpty(context, state);
+      return _buildEmpty(context, state, l10n);
     }
 
-    return _buildGrid(context, items, state);
+    return _buildGrid(context, items, state, l10n);
   }
 
-  Widget _buildEmpty(BuildContext context, MediaGridLoaded state) {
+  Widget _buildEmpty(
+    BuildContext context,
+    MediaGridLoaded state,
+    AppLocalizations l10n,
+  ) {
     if (state.loadMoreError != null) {
-      return _buildRetry(context, state.loadMoreError!);
+      return _buildRetry(context, state.loadMoreError!, l10n);
     }
 
     if (state.loadingMore || (state.query.isNotEmpty && state.hasMore)) {
@@ -71,8 +82,8 @@ class MediaGridView extends StatelessWidget {
         children: [
           Text(
             state.query.isNotEmpty
-                ? 'No results for "${state.query}"'
-                : emptyMessage,
+                ? l10n.noResultsFor(state.query)
+                : emptyMessage ?? l10n.nothingHereYet,
             textAlign: TextAlign.center,
             style: const TextStyle(color: AppColors.tertiary),
           ),
@@ -80,7 +91,7 @@ class MediaGridView extends StatelessWidget {
             const SizedBox(height: 12),
             TextButton(
               onPressed: () => context.read<MediaGridCubit>().loadMore(),
-              child: const Text('Load more'),
+              child: Text(l10n.loadMore),
             ),
           ],
         ],
@@ -88,19 +99,23 @@ class MediaGridView extends StatelessWidget {
     );
   }
 
-  Widget _buildRetry(BuildContext context, String message) {
+  Widget _buildRetry(
+    BuildContext context,
+    AppException message,
+    AppLocalizations l10n,
+  ) {
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            message,
+            AppExceptionLocalizer.getMessage(l10n, message),
             textAlign: TextAlign.center,
             style: const TextStyle(color: AppColors.tertiary),
           ),
           TextButton(
             onPressed: () => context.read<MediaGridCubit>().loadMore(),
-            child: const Text('Retry'),
+            child: Text(l10n.retry),
           ),
         ],
       ),
@@ -111,6 +126,7 @@ class MediaGridView extends StatelessWidget {
     BuildContext context,
     List<MediaItem> items,
     MediaGridLoaded state,
+    AppLocalizations l10n,
   ) {
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -130,7 +146,7 @@ class MediaGridView extends StatelessWidget {
                 return false;
               },
               child: GridView.builder(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 24),
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
                   crossAxisSpacing: spacing,
@@ -180,16 +196,19 @@ class MediaGridView extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Flexible(
+                          Flexible(
                             child: Text(
-                              'Failed to load more items',
+                              AppExceptionLocalizer.getMessage(
+                                l10n,
+                                state.loadMoreError!,
+                              ),
                               style: TextStyle(color: Colors.white),
                             ),
                           ),
                           TextButton(
                             onPressed: () =>
                                 context.read<MediaGridCubit>().loadMore(),
-                            child: const Text('Retry'),
+                            child: Text(l10n.retry),
                           ),
                         ],
                       ),

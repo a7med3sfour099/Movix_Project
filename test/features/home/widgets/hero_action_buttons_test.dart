@@ -10,6 +10,7 @@ import 'package:movixapp/features/home/widgets/hero_action_buttons.dart';
 import 'package:movixapp/features/library/cubit/library_cubit.dart';
 import 'package:movixapp/features/library/cubit/library_state.dart';
 import 'package:movixapp/features/Errors/guest_mode_error_view.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 class MockLibraryCubit extends Mock implements LibraryCubit {}
 
@@ -27,8 +28,8 @@ void main() {
     title: 'Test Movie',
     story: 'Test story',
     year: '2026',
+    runtimeMinutes: 130,
     genre: 'Action',
-    time: '2h 10m',
     rating: '8.0',
   );
 
@@ -46,6 +47,8 @@ void main() {
 
   Widget createWidget({bool isGuest = false}) {
     return MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: Center(
           child: SizedBox(

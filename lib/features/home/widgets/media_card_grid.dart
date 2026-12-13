@@ -2,18 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/features/home/widgets/media_card.dart';
 import 'package:movixapp/features/home/data/media_item.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 /// Two-column grid of [MediaCard]s that sits inside another scroll view
 /// (e.g. the Movies / TV Shows tabs on the actor profile).
 class MediaCardGrid extends StatelessWidget {
   final List<MediaItem> items;
-  final String emptyMessage;
+  final String? emptyMessage;
 
-  const MediaCardGrid({
-    super.key,
-    required this.items,
-    this.emptyMessage = 'Nothing here yet',
-  });
+  const MediaCardGrid({super.key, required this.items, this.emptyMessage});
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +19,7 @@ class MediaCardGrid extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 40),
         child: Center(
           child: Text(
-            emptyMessage,
+            emptyMessage ?? AppLocalizations.of(context)!.nothingHereYet,
             style: const TextStyle(color: AppColors.tertiary),
           ),
         ),

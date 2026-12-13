@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:movixapp/Widgets/custom_text.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
+import 'package:movixapp/core/localization/locale_cubit.dart';
+import 'package:movixapp/core/network/app_exception_localizer.dart';
 import 'package:movixapp/core/network/result.dart';
 import 'package:movixapp/features/home/cubit/section_state.dart';
 import 'package:movixapp/features/home/widgets/media_card.dart';
 import 'package:movixapp/features/home/cubit/section_cubit.dart';
 import 'package:movixapp/features/home/data/media_item.dart';
 import 'package:movixapp/features/home/widgets/section_skeleton.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 class SectionContainer extends StatelessWidget {
   final String title;
@@ -25,51 +28,60 @@ class SectionContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return BlocProvider(
       create: (_) => SectionCubit(fetch)..loadItems(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          titleRow(),
-          const SizedBox(height: 12),
-          BlocBuilder<SectionCubit, SectionState>(
-            builder: (context, state) {
-              return switch (state) {
-                SectionInitial() || SectionLoading() => const SectionSkeleton(),
-                SectionLoaded(:final items) =>
-                  items.isEmpty
-                      ? messageBox(
-                          const Text(
-                            'Nothing here yet',
-                            style: TextStyle(color: Colors.white),
-                          ),
-                        )
-                      : itemsList(items),
-                SectionFailure(:final message) => messageBox(
-                  Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        message,
-                        style: const TextStyle(color: Colors.white),
-                      ),
-                      TextButton(
-                        onPressed: () =>
-                            context.read<SectionCubit>().loadItems(),
-                        child: const Text('Try again'),
-                      ),
-                    ],
+      child: BlocListener<LocaleCubit, Locale>(
+        listenWhen: (previous, current) =>
+            previous.languageCode != current.languageCode,
+        listener: (context, locale) {
+          context.read<SectionCubit>().loadItems();
+        },
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            titleRow(context, l10n),
+            const SizedBox(height: 12),
+            BlocBuilder<SectionCubit, SectionState>(
+              builder: (context, state) {
+                return switch (state) {
+                  SectionInitial() ||
+                  SectionLoading() => const SectionSkeleton(),
+                  SectionLoaded(:final items) =>
+                    items.isEmpty
+                        ? messageBox(
+                            Text(
+                              l10n.nothingHereYet,
+                              style: TextStyle(color: Colors.white),
+                            ),
+                          )
+                        : itemsList(items),
+                  SectionFailure(:final message) => messageBox(
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          AppExceptionLocalizer.getMessage(l10n, message),
+                          style: const TextStyle(color: Colors.white),
+                        ),
+                        TextButton(
+                          onPressed: () =>
+                              context.read<SectionCubit>().loadItems(),
+                          child: Text(l10n.tryAgain),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              };
-            },
-          ),
-        ],
+                };
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  Widget titleRow() {
+  Widget titleRow(BuildContext context, AppLocalizations l10n) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -81,8 +93,8 @@ class SectionContainer extends StatelessWidget {
         ),
         InkWell(
           onTap: onSeeMore,
-          child: const Text(
-            'See More',
+          child: Text(
+            l10n.seeMore,
             style: TextStyle(
               color: AppColors.primary,
               fontSize: 13,

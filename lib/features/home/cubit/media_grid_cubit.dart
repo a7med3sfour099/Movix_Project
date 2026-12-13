@@ -67,7 +67,7 @@ class MediaGridCubit extends Cubit<MediaGridState> {
         await _fillIfNeeded();
 
       case Failure(:final exception):
-        emit(MediaGridFailure(exception.userMessage));
+        emit(MediaGridFailure(exception));
     }
   }
 
@@ -123,7 +123,7 @@ class MediaGridCubit extends Cubit<MediaGridState> {
             latest.copyWith(
               loadingMore: false,
               hasMore: _apiHasMore && !_sortLimitReached,
-              loadMoreError: exception.userMessage,
+              loadMoreError: exception,
             ),
           );
           return;

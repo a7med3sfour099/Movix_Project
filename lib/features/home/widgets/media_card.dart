@@ -7,6 +7,7 @@ import 'package:movixapp/core/services/genres_service.dart';
 import 'package:movixapp/features/actors/screens/actor_profile_screen.dart';
 import 'package:movixapp/features/details/views/media_details_view.dart';
 import 'package:movixapp/features/home/data/media_item.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 class MediaCard extends StatelessWidget {
   final MediaItem item;
@@ -32,7 +33,8 @@ class MediaCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final typeName = item.type == 'tv' ? 'TV' : 'MOVIE';
+    final l10n = AppLocalizations.of(context)!;
+    final typeName = item.type == 'tv' ? l10n.tvType : l10n.movieType;
     final greenLine = [
       typeName,
       if (item.year.isNotEmpty) item.year,
@@ -40,7 +42,7 @@ class MediaCard extends StatelessWidget {
     // Only titles that really are not out yet get the banner.
     final banner =
         (MediaPoster.isUnreleased(item.date) || (upcoming && item.date.isEmpty))
-        ? MediaPoster.bannerFor(item.date)
+        ? MediaPoster.bannerFor(context, item.date)
         : null;
 
     return GestureDetector(

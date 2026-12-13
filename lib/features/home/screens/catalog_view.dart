@@ -5,12 +5,13 @@ import 'package:movixapp/core/bottom_bar.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/core/data/media_repository.dart';
 import 'package:movixapp/core/services/genres_service.dart';
+import 'package:movixapp/features/auth/widgets/custom_auth_appbar.dart';
 import 'package:movixapp/features/home/cubit/catalog_filter_cubit.dart';
 import 'package:movixapp/features/home/cubit/catalog_filter_state.dart';
 import 'package:movixapp/features/home/cubit/media_grid_cubit.dart';
 import 'package:movixapp/features/home/cubit/media_grid_state.dart';
-import 'package:movixapp/Widgets/custom_back_button.dart';
-import 'package:movixapp/features/home/widgets/media_grid_view.dart';
+import 'package:movixapp/features/home/screens/media_grid_view.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 class CatalogView extends StatelessWidget {
   final String title;
@@ -25,21 +26,17 @@ class CatalogView extends StatelessWidget {
 
     return MultiBlocProvider(
       providers: [
+        BlocProvider(create: (_) => CatalogFilterCubit()),
         BlocProvider(
-          create: (_) => CatalogFilterCubit(),
-        ),
-        BlocProvider(
-          create: (context) => MediaGridCubit(
-                (page) {
-              final filter = context.read<CatalogFilterCubit>().state;
-              return repo.getPage(
-                '/discover/$type',
-                type,
-                page: page,
-                params: filter.toParams(isMovie: type == 'movie'),
-              );
-            },
-          )..load(),
+          create: (context) => MediaGridCubit((page) {
+            final filter = context.read<CatalogFilterCubit>().state;
+            return repo.getPage(
+              '/discover/$type',
+              type,
+              page: page,
+              params: filter.toParams(isMovie: type == 'movie'),
+            );
+          })..load(),
         ),
       ],
       child: _CatalogView(title: title, type: type),
@@ -62,36 +59,12 @@ class _CatalogView extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _header(title),
+            CustomAppbar(title: title, back: true),
             _filters(context),
             const SizedBox(height: 8),
             const Expanded(child: MediaGridView()),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _header(String title) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-      child: Row(
-        children: [
-          const CustomBackButton(),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -102,15 +75,14 @@ class _CatalogView extends StatelessWidget {
         return BlocBuilder<GenresService, GenresState>(
           bloc: GenresService.instance,
           builder: (context, allGenres) {
+            final l10n = AppLocalizations.of(context)!;
             final typedGenres = GenresService.instance.forType(type);
             final picked = filter.genreIds;
             final genreLabel = picked.isEmpty
-                ? (typedGenres.isEmpty
-                ? 'All Genres'
-                : 'All Genres (${typedGenres.length})')
+                ? l10n.allGenres
                 : picked.length == 1
-                ? typedGenres[picked.first] ?? 'Genre'
-                : '${picked.length} Genres';
+                ? typedGenres[picked.first] ?? l10n.genre
+                : l10n.selectedGenresCount(picked.length);
 
             // scrollable
             return SingleChildScrollView(
@@ -125,7 +97,7 @@ class _CatalogView extends StatelessWidget {
                   ),
                   const SizedBox(width: 10),
                   _chip(
-                    'Sort',
+                    l10n.sort,
                     icon: Symbols.tune,
                     selected: false,
                     highlighted: filter.sort != CatalogSort.popular,
@@ -134,7 +106,7 @@ class _CatalogView extends StatelessWidget {
                   const SizedBox(width: 10),
                   // Arabic button: green = only Arabic, press again to go back to all
                   _chip(
-                    'Arabic',
+                    l10n.arabic,
                     selected: filter.arabicOnly,
                     highlighted: filter.arabicOnly,
                     onTap: () {
@@ -152,14 +124,13 @@ class _CatalogView extends StatelessWidget {
   }
 
   Widget _chip(
-      String label, {
-        required bool selected,
-        required VoidCallback onTap,
-        IconData? icon,
-        bool highlighted = false,
-      }) {
-    final textColor =
-    selected ? AppColors.darkSurface : AppColors.disabledText;
+    String label, {
+    required bool selected,
+    required VoidCallback onTap,
+    IconData? icon,
+    bool highlighted = false,
+  }) {
+    final textColor = selected ? AppColors.darkSurface : AppColors.disabledText;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(20),
@@ -195,6 +166,7 @@ class _CatalogView extends StatelessWidget {
 
   void _openGenreSheet(BuildContext context, Map<int, String> genres) {
     final filterCubit = context.read<CatalogFilterCubit>();
+    final l10n = AppLocalizations.of(context)!;
 
     showModalBottomSheet<void>(
       context: context,
@@ -217,7 +189,7 @@ class _CatalogView extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _sheetTitle('Genres'),
+                      _sheetTitle(l10n.genres),
                       const SizedBox(height: 12),
                       Flexible(
                         child: SingleChildScrollView(
@@ -226,7 +198,7 @@ class _CatalogView extends StatelessWidget {
                             runSpacing: 8,
                             children: [
                               _genreChoice(
-                                'All',
+                                l10n.all,
                                 selected: draft.isEmpty,
                                 onTap: draftCubit.clear,
                               ),
@@ -257,8 +229,8 @@ class _CatalogView extends StatelessWidget {
                               borderRadius: BorderRadius.circular(14),
                             ),
                           ),
-                          child: const Text(
-                            'Apply',
+                          child: Text(
+                            l10n.apply,
                             style: TextStyle(fontWeight: FontWeight.w800),
                           ),
                         ),
@@ -275,10 +247,10 @@ class _CatalogView extends StatelessWidget {
   }
 
   Widget _genreChoice(
-      String name, {
-        required bool selected,
-        required VoidCallback onTap,
-      }) {
+    String name, {
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(20),
@@ -301,10 +273,12 @@ class _CatalogView extends StatelessWidget {
   }
 
   void _openSortSheet(BuildContext context, CatalogSort current) {
-    const labels = {
-      CatalogSort.popular: 'Most popular',
-      CatalogSort.topRated: 'Top rated',
-      CatalogSort.newest: 'Newest',
+    final l10n = AppLocalizations.of(context)!;
+
+    final labels = {
+      CatalogSort.popular: l10n.mostPopular,
+      CatalogSort.topRated: l10n.topRated,
+      CatalogSort.newest: l10n.newest,
     };
     final filterCubit = context.read<CatalogFilterCubit>();
     showModalBottomSheet<void>(
@@ -321,7 +295,7 @@ class _CatalogView extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _sheetTitle('Sort by'),
+                _sheetTitle(l10n.sortBy),
                 const SizedBox(height: 8),
                 for (final entry in labels.entries)
                   ListTile(

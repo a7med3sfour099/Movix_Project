@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:movixapp/core/localization/locale_cubit.dart';
 
 import 'package:movixapp/core/network/app_exceptions.dart';
 import 'package:movixapp/core/network/result.dart';
@@ -14,8 +15,12 @@ import 'package:movixapp/features/home/widgets/hero_section.dart';
 import 'package:movixapp/features/home/widgets/hero_skeleton.dart';
 import 'package:movixapp/features/library/cubit/library_cubit.dart';
 import 'package:movixapp/features/library/cubit/library_state.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class MockLibraryCubit extends Mock implements LibraryCubit {}
+
+late LocaleCubit localeCubit;
 
 void main() {
   late MockLibraryCubit libraryCubit;
@@ -26,22 +31,29 @@ void main() {
     story: 'Test movie story',
     year: '2026',
     genre: 'Adventure',
-    time: '2h 30m',
+    runtimeMinutes: 150,
     rating: '8.5',
   );
 
   Widget createWidget(HeroCubit cubit) {
     return MaterialApp(
-      home: Scaffold(
-        body: BlocProvider<LibraryCubit>.value(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: BlocProvider<LocaleCubit>.value(
+        value: localeCubit,
+        child: BlocProvider<LibraryCubit>.value(
           value: libraryCubit,
-          child: SingleChildScrollView(child: HeroSection(cubit: cubit)),
+          child: Scaffold(
+            body: SingleChildScrollView(child: HeroSection(cubit: cubit)),
+          ),
         ),
       ),
     );
   }
 
-  setUp(() {
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({'language_code': 'en'});
+    localeCubit = await LocaleCubit.create();
     libraryCubit = MockLibraryCubit();
 
     when(() => libraryCubit.state).thenReturn(const LibraryState());
@@ -51,6 +63,10 @@ void main() {
     ).thenAnswer((_) => const Stream<LibraryState>.empty());
 
     when(() => libraryCubit.isInWatchlist(any(), any())).thenReturn(false);
+  });
+
+  tearDown(() async {
+    await localeCubit.close();
   });
 
   group('HeroSection', () {
@@ -87,16 +103,18 @@ void main() {
 
     testWidgets('displays error message when loading fails', (tester) async {
       final cubit = HeroCubit(
-        findMovie: (_, _) async =>
-            const Failure(NetworkException(userMessage: 'Network error')),
+        findMovie: (_, _) async => const Failure(NetworkException()),
       );
 
       await cubit.loadMovie();
 
       await tester.pumpWidget(createWidget(cubit));
 
-      expect(find.text('Network error'), findsOneWidget);
-      expect(find.text('Try again'), findsOneWidget);
+      final context = tester.element(find.byType(HeroSection));
+      final l10n = AppLocalizations.of(context)!;
+
+      expect(find.text(l10n.networkError), findsOneWidget);
+      expect(find.text(l10n.tryAgain), findsOneWidget);
       expect(find.byType(HeroCard), findsNothing);
 
       await cubit.close();
@@ -112,9 +130,7 @@ void main() {
           attempts++;
 
           if (attempts == 1) {
-            return const Failure(
-              NetworkException(userMessage: 'Network error'),
-            );
+            return const Failure(NetworkException());
           }
 
           return Success(movie);

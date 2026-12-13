@@ -1,3 +1,4 @@
+import 'package:movixapp/core/network/app_exceptions.dart';
 import 'package:movixapp/features/home/data/movie_details.dart';
 
 sealed class HeroState {
@@ -10,6 +11,6 @@ class HeroLoaded extends HeroState {
   const HeroLoaded(this.movie);
 }
 class HeroFailure extends HeroState {
-  final String message;
+  final AppException message;
   const HeroFailure(this.message);
 }

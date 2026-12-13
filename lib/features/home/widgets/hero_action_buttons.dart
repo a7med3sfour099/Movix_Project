@@ -11,6 +11,7 @@ import 'package:movixapp/features/home/data/movie_details.dart';
 import 'package:movixapp/features/library/cubit/library_cubit.dart';
 import 'package:movixapp/features/Errors/guest_mode_error_view.dart';
 import 'package:movixapp/core/services/auth_service.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 class HeroActionButtons extends StatelessWidget {
   final Movie movie;
@@ -37,6 +38,7 @@ class _TrailerButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return ElevatedButton.icon(
       onPressed: () => Navigator.push(
         context,
@@ -45,8 +47,8 @@ class _TrailerButton extends StatelessWidget {
         ),
       ),
       icon: const Icon(Symbols.play_arrow, size: 22, fill: 1),
-      label: const Text(
-        'Watch Trailer',
+      label: Text(
+        l10n.watchTrailer,
         style: TextStyle(fontWeight: FontWeight.w700),
       ),
       style: ElevatedButton.styleFrom(
@@ -77,6 +79,7 @@ class _SaveButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cubit = context.watch<LibraryCubit>();
     final saved = cubit.isInWatchlist(movie.id, 'movie');
 
@@ -94,13 +97,13 @@ class _SaveButton extends StatelessWidget {
           showDialog(
             context: context,
             builder: (dialogContext) => AreYouSureDialog(
-              title: 'Remove from watchlist?',
-              description:
-                  'Are you sure you want to remove this movie from your watchlist? It will no longer appear in your saved library.',
+              title: l10n.removeFromWatchlistTitle,
+              description: l10n.removeMovieFromWatchlistConfirmation,
               icon: Symbols.bookmark,
               iconColor: AppColors.danger,
               iconBackgroundColor: AppColors.dangerBackground,
-              confirmText: 'Remove',
+              confirmText: l10n.remove,
+              cancelText: l10n.cancel,
               confirmIcon: Symbols.delete,
               confirmColor: const Color(0xFF990000),
               onConfirm: () {
@@ -112,7 +115,7 @@ class _SaveButton extends StatelessWidget {
         } else if (!cubit.toggleWatchlist(_toItem())) {
           showCustomSnackBar(
             context,
-            message: 'Already watched, so it can\'t go to the watchlist',
+            message: l10n.alreadyWatchedCannotAddToWatchlist,
           );
         }
       },

@@ -42,7 +42,7 @@ void main() {
 
       final grid = tester.widget<GridView>(find.byType(GridView));
 
-      expect(grid.padding, const EdgeInsets.fromLTRB(16, 8, 16, 24));
+      expect(grid.padding, const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 24));
     });
   });
 }

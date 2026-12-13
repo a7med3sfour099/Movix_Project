@@ -2,18 +2,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:movixapp/features/home/widgets/home_header.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
+
+Widget createLocalizedApp(Widget child) {
+  return MaterialApp(
+    locale: const Locale('en'),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: Scaffold(body: child),
+  );
+}
 
 void main() {
   group('HomeHeader', () {
     testWidgets('displays Movix branding', (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
-            body: HomeHeader(
-              imagePath: '',
-              onSettingsTap: _noop,
-              onProfileTap: _noop,
-            ),
+        createLocalizedApp(
+          const HomeHeader(
+            imagePath: '',
+            onSettingsTap: _noop,
+            onProfileTap: _noop,
           ),
         ),
       );
@@ -26,13 +34,11 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
-            body: HomeHeader(
-              imagePath: '',
-              onSettingsTap: _noop,
-              onProfileTap: _noop,
-            ),
+        createLocalizedApp(
+          const HomeHeader(
+            imagePath: '',
+            onSettingsTap: _noop,
+            onProfileTap: _noop,
           ),
         ),
       );
@@ -46,13 +52,11 @@ void main() {
       var tapped = false;
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: HomeHeader(
-              imagePath: '',
-              onSettingsTap: () => tapped = true,
-              onProfileTap: _noop,
-            ),
+        createLocalizedApp(
+          HomeHeader(
+            imagePath: '',
+            onSettingsTap: () => tapped = true,
+            onProfileTap: _noop,
           ),
         ),
       );
@@ -69,13 +73,11 @@ void main() {
       var tapped = false;
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: HomeHeader(
-              imagePath: '',
-              onSettingsTap: _noop,
-              onProfileTap: () => tapped = true,
-            ),
+        createLocalizedApp(
+          HomeHeader(
+            imagePath: '',
+            onSettingsTap: _noop,
+            onProfileTap: () => tapped = true,
           ),
         ),
       );
@@ -92,14 +94,12 @@ void main() {
       var tapped = false;
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: HomeHeader(
-              imagePath: '',
-              onSettingsTap: _noop,
-              onProfileTap: _noop,
-              onCalendarTap: () => tapped = true,
-            ),
+        createLocalizedApp(
+          HomeHeader(
+            imagePath: '',
+            onSettingsTap: _noop,
+            onProfileTap: _noop,
+            onCalendarTap: () => tapped = true,
           ),
         ),
       );
@@ -114,13 +114,11 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
-            body: HomeHeader(
-              imagePath: '',
-              onSettingsTap: _noop,
-              onProfileTap: _noop,
-            ),
+        createLocalizedApp(
+          const HomeHeader(
+            imagePath: '',
+            onSettingsTap: _noop,
+            onProfileTap: _noop,
           ),
         ),
       );

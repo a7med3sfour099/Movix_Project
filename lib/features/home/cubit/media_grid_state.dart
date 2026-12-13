@@ -1,16 +1,8 @@
 import 'package:movixapp/features/home/data/media_item.dart';
+import 'package:movixapp/core/network/app_exceptions.dart';
 
 /// How the loaded items are ordered. [original] = the order from the API.
 enum GridSort { original, topRated, newest, title }
-
-extension GridSortText on GridSort {
-  String get label => switch (this) {
-    GridSort.original => 'Default',
-    GridSort.topRated => 'Top rated',
-    GridSort.newest => 'Newest',
-    GridSort.title => 'A \u2192 Z',
-  };
-}
 
 sealed class MediaGridState {
   const MediaGridState();
@@ -28,7 +20,7 @@ class MediaGridLoaded extends MediaGridState {
   final GridSort sort;
   /// True while the user is typing and the search has not started yet.
   final bool searching;
-  final String? loadMoreError;
+  final AppException? loadMoreError;
 
   const MediaGridLoaded({
     required this.items,
@@ -47,7 +39,7 @@ class MediaGridLoaded extends MediaGridState {
     String? query,
     GridSort? sort,
     bool? searching,
-    String? loadMoreError,
+    AppException? loadMoreError,
     bool clearLoadMoreError = false,
   }) =>
       MediaGridLoaded(
@@ -90,6 +82,6 @@ class MediaGridLoaded extends MediaGridState {
 }
 
 class MediaGridFailure extends MediaGridState {
-  final String message;
+  final AppException message;
   const MediaGridFailure(this.message);
 }

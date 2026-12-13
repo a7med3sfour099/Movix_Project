@@ -7,6 +7,7 @@ import 'package:movixapp/features/home/widgets/hero_image.dart';
 import 'package:movixapp/features/home/widgets/hero_action_buttons.dart';
 import 'package:movixapp/features/home/widgets/hero_label.dart';
 import 'package:movixapp/features/home/widgets/hero_rating.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 class HeroCard extends StatelessWidget {
   final Movie movie;
@@ -15,10 +16,22 @@ class HeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final runtime = movie.runtimeMinutes;
+    final hours = runtime ~/ 60;
+    final minutes = runtime % 60;
+
+    final runtimeText = runtime <= 0
+        ? ''
+        : [
+            if (hours > 0) '$hours${l10n.hours}',
+            if (minutes > 0) '$minutes${l10n.minutes}',
+          ].join(' ');
+
     final greenLine = [
-      if (movie.year.isNotEmpty) 'PREMIERE ${movie.year}',
-      movie.time,
-    ].where((part) => part.isNotEmpty).join(' \u2022 ').toUpperCase();
+      if (movie.year.isNotEmpty) '${l10n.premiere} ${movie.year}',
+      runtimeText,
+    ].where((part) => part.isNotEmpty).join(' \u2022 ');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

@@ -4,6 +4,7 @@ import 'package:movixapp/core/constants/api_endpoints.dart';
 import 'package:movixapp/core/data/media_repository.dart';
 import 'package:movixapp/features/actors/data/actor_sort.dart';
 import 'package:movixapp/features/home/cubit/count_cubit.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 import '../../profile/cubit/profile_cubit.dart';
 import '../cubit/home_tab_cubit.dart';
 import '../widgets/home_header.dart';
@@ -28,12 +29,31 @@ import 'package:movixapp/features/recommendations/widgets/recommendation_section
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
-  static const List<String> hints = [
-    'Search movies, TV shows, actors...',
-    'Search movies...',
-    'Search TV shows...',
-    'Search actors...',
-  ];
+  String _sectionTitle(AppLocalizations l10n, _HomeSectionTitle title) {
+    return switch (title) {
+      _HomeSectionTitle.trendingToday => l10n.trendingToday,
+      _HomeSectionTitle.trendingThisWeek => l10n.trendingThisWeek,
+      _HomeSectionTitle.discover => l10n.discover,
+      _HomeSectionTitle.topMovies => l10n.topMovies,
+      _HomeSectionTitle.topTvShows => l10n.topTvShows,
+      _HomeSectionTitle.popularMovies => l10n.popularMovies,
+      _HomeSectionTitle.popularTvShows => l10n.popularTvShows,
+      _HomeSectionTitle.nowPlaying => l10n.nowPlaying,
+      _HomeSectionTitle.upcoming => l10n.upcoming,
+      _HomeSectionTitle.onTheAir => l10n.onTheAir,
+      _HomeSectionTitle.airingToday => l10n.airingToday,
+      _HomeSectionTitle.popularActors => l10n.popularActors,
+    };
+  }
+
+  String _searchHint(AppLocalizations l10n, int selectedTab) {
+    return switch (selectedTab) {
+      1 => l10n.searchMoviesHint,
+      2 => l10n.searchTvShowsHint,
+      3 => l10n.searchActorsHint,
+      _ => l10n.searchAllHint,
+    };
+  }
 
   void _openList(
     BuildContext context,
@@ -56,16 +76,48 @@ class HomeScreen extends StatelessWidget {
   }
 
   static const _allSections = [
-    _SectionDef('Trending Today', ApiEndpoints.trendingAllDay, 'movie'),
-    _SectionDef('Trending This Week', ApiEndpoints.trendingAllWeek, 'movie'),
-    _SectionDef('Discover', ApiEndpoints.discoverMovies, 'movie'),
-    _SectionDef('Top Movies', ApiEndpoints.topRatedMovies, 'movie'),
-    _SectionDef('Top TV Shows', ApiEndpoints.topRatedTvShows, 'tv'),
-    _SectionDef('Popular Movies', ApiEndpoints.popularMovies, 'movie'),
-    _SectionDef('Popular TV Shows', ApiEndpoints.popularTvShows, 'tv'),
-    _SectionDef('Now Playing', ApiEndpoints.nowPlayingMovies, 'movie'),
     _SectionDef(
-      'Upcoming',
+      _HomeSectionTitle.trendingToday,
+      ApiEndpoints.trendingAllDay,
+      'movie',
+    ),
+    _SectionDef(
+      _HomeSectionTitle.trendingThisWeek,
+      ApiEndpoints.trendingAllWeek,
+      'movie',
+    ),
+    _SectionDef(
+      _HomeSectionTitle.discover,
+      ApiEndpoints.discoverMovies,
+      'movie',
+    ),
+    _SectionDef(
+      _HomeSectionTitle.topMovies,
+      ApiEndpoints.topRatedMovies,
+      'movie',
+    ),
+    _SectionDef(
+      _HomeSectionTitle.topTvShows,
+      ApiEndpoints.topRatedTvShows,
+      'tv',
+    ),
+    _SectionDef(
+      _HomeSectionTitle.popularMovies,
+      ApiEndpoints.popularMovies,
+      'movie',
+    ),
+    _SectionDef(
+      _HomeSectionTitle.popularTvShows,
+      ApiEndpoints.popularTvShows,
+      'tv',
+    ),
+    _SectionDef(
+      _HomeSectionTitle.nowPlaying,
+      ApiEndpoints.nowPlayingMovies,
+      'movie',
+    ),
+    _SectionDef(
+      _HomeSectionTitle.upcoming,
       ApiEndpoints.upcomingMovies,
       'movie',
       upcoming: true,
@@ -73,14 +125,38 @@ class HomeScreen extends StatelessWidget {
   ];
 
   static const _movieSections = [
-    _SectionDef('Trending Today', ApiEndpoints.trendingAllDay, 'movie'),
-    _SectionDef('Trending This Week', ApiEndpoints.trendingAllWeek, 'movie'),
-    _SectionDef('Discover', ApiEndpoints.discoverMovies, 'movie'),
-    _SectionDef('Top Movies', ApiEndpoints.topRatedMovies, 'movie'),
-    _SectionDef('Popular Movies', ApiEndpoints.popularMovies, 'movie'),
-    _SectionDef('Now Playing', ApiEndpoints.nowPlayingMovies, 'movie'),
     _SectionDef(
-      'Upcoming',
+      _HomeSectionTitle.trendingToday,
+      ApiEndpoints.trendingAllDay,
+      'movie',
+    ),
+    _SectionDef(
+      _HomeSectionTitle.trendingThisWeek,
+      ApiEndpoints.trendingAllWeek,
+      'movie',
+    ),
+    _SectionDef(
+      _HomeSectionTitle.discover,
+      ApiEndpoints.discoverMovies,
+      'movie',
+    ),
+    _SectionDef(
+      _HomeSectionTitle.topMovies,
+      ApiEndpoints.topRatedMovies,
+      'movie',
+    ),
+    _SectionDef(
+      _HomeSectionTitle.popularMovies,
+      ApiEndpoints.popularMovies,
+      'movie',
+    ),
+    _SectionDef(
+      _HomeSectionTitle.nowPlaying,
+      ApiEndpoints.nowPlayingMovies,
+      'movie',
+    ),
+    _SectionDef(
+      _HomeSectionTitle.upcoming,
       ApiEndpoints.upcomingMovies,
       'movie',
       upcoming: true,
@@ -88,18 +164,47 @@ class HomeScreen extends StatelessWidget {
   ];
 
   static const _tvSections = [
-    _SectionDef('Trending Today', ApiEndpoints.trendingTvDay, 'tv'),
-    _SectionDef('Trending This Week', ApiEndpoints.trendingTvWeek, 'tv'),
-    _SectionDef('Top TV Shows', ApiEndpoints.topRatedTvShows, 'tv'),
-    _SectionDef('Popular TV Shows', ApiEndpoints.popularTvShows, 'tv'),
-    _SectionDef('On The Air', ApiEndpoints.onTheAirTvShows, 'tv'),
-    _SectionDef('Airing Today', ApiEndpoints.airingTodayTvShows, 'tv'),
-  ];
-  static const _actorSections = [
-    _SectionDef('Popular Actors', ApiEndpoints.popularActors, 'person'),
-    _SectionDef('Trending Today', ApiEndpoints.trendingActorsDay, 'person'),
     _SectionDef(
-      'Trending This Week',
+      _HomeSectionTitle.trendingToday,
+      ApiEndpoints.trendingTvDay,
+      'tv',
+    ),
+    _SectionDef(
+      _HomeSectionTitle.trendingThisWeek,
+      ApiEndpoints.trendingTvWeek,
+      'tv',
+    ),
+    _SectionDef(
+      _HomeSectionTitle.topTvShows,
+      ApiEndpoints.topRatedTvShows,
+      'tv',
+    ),
+    _SectionDef(
+      _HomeSectionTitle.popularTvShows,
+      ApiEndpoints.popularTvShows,
+      'tv',
+    ),
+    _SectionDef(_HomeSectionTitle.onTheAir, ApiEndpoints.onTheAirTvShows, 'tv'),
+    _SectionDef(
+      _HomeSectionTitle.airingToday,
+      ApiEndpoints.airingTodayTvShows,
+      'tv',
+    ),
+  ];
+
+  static const _actorSections = [
+    _SectionDef(
+      _HomeSectionTitle.popularActors,
+      ApiEndpoints.popularActors,
+      'person',
+    ),
+    _SectionDef(
+      _HomeSectionTitle.trendingToday,
+      ApiEndpoints.trendingActorsDay,
+      'person',
+    ),
+    _SectionDef(
+      _HomeSectionTitle.trendingThisWeek,
       ApiEndpoints.trendingActorsWeek,
       'person',
     ),
@@ -116,17 +221,18 @@ class HomeScreen extends StatelessWidget {
   }
 
   /// Everything under the tabs. Tabs: 0 All, 1 Movies, 2 TV Shows, 3 Actors.
-  Widget _content(BuildContext context, int tab) {
+  Widget _content(BuildContext context, int tab, AppLocalizations l10n) {
     if (tab == 3) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           for (final s in _actorSections) ...[
             ActorSection(
-              key: ValueKey('actors-${s.title}'),
-              title: s.title,
+              key: ValueKey('actors-${s.title.name}'),
+              title: _sectionTitle(l10n, s.title),
               path: s.path,
-              onSeeMore: () => _openActors(context, s.title, s.path),
+              onSeeMore: () =>
+                  _openActors(context, _sectionTitle(l10n, s.title), s.path),
             ),
             const SizedBox(height: 24),
           ],
@@ -151,8 +257,8 @@ class HomeScreen extends StatelessWidget {
         ],
         for (final s in sections) ...[
           SectionContainer(
-            key: ValueKey('$tab-${s.title}'),
-            title: s.title,
+            key: ValueKey('$tab-${s.title.name}'),
+            title: _sectionTitle(l10n, s.title),
             upcoming: s.upcoming,
             fetch: s.upcoming
                 ? MediaRepository.instance.getUpcoming
@@ -163,7 +269,7 @@ class HomeScreen extends StatelessWidget {
                   ),
             onSeeMore: () => _openList(
               context,
-              s.title,
+              _sectionTitle(l10n, s.title),
               s.path,
               type: s.type,
               upcoming: s.upcoming,
@@ -177,7 +283,7 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    debugPrint('HOME: build started');
+    final l10n = AppLocalizations.of(context)!;
     return BlocListener<LibraryCubit, LibraryState>(
       listenWhen: (previous, current) {
         return !listEquals(previous.favorites, current.favorites) ||
@@ -246,26 +352,17 @@ class HomeScreen extends StatelessWidget {
                   const SizedBox(height: 20),
                   BlocBuilder<HomeTabCubit, int>(
                     builder: (context, selectedTab) {
-                      const all = 'All';
-                      const movies = 'Movies';
-                      const tvShows = 'TV Shows';
-                      const actors = 'Actors';
-
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           CustomSearchBar(
-                            hint: hints[selectedTab],
-                            // Looks like a field, but a tap opens the Search page
-                            // (blurred Home behind it, keyboard already open).
+                            hint: _searchHint(l10n, selectedTab),
                             readOnly: true,
                             onChanged: (_) {},
                             onSubmitted: (_) {},
                             onTap: () => BottomBar.open(
                               context,
                               1,
-                              // Actors tab searches everything until the
-                              // "people" type is added to SearchType.
                               searchType: switch (selectedTab) {
                                 1 => SearchType.movies,
                                 2 => SearchType.tv,
@@ -275,7 +372,12 @@ class HomeScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 16),
                           HomeTabs(
-                            tabs: [all, movies, tvShows, actors],
+                            tabs: [
+                              l10n.all,
+                              l10n.movies,
+                              l10n.tvShows,
+                              l10n.actors,
+                            ],
                             selectedIndex: selectedTab,
                             onTap: (index) {
                               context.read<HomeTabCubit>().selectTab(index);
@@ -288,7 +390,7 @@ class HomeScreen extends StatelessWidget {
                   const SizedBox(height: 20),
                   BlocBuilder<HomeTabCubit, int>(
                     builder: (context, selectedTab) =>
-                        _content(context, selectedTab),
+                        _content(context, selectedTab, l10n),
                   ),
                 ],
               ),
@@ -300,8 +402,23 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
+enum _HomeSectionTitle {
+  trendingToday,
+  trendingThisWeek,
+  discover,
+  topMovies,
+  topTvShows,
+  popularMovies,
+  popularTvShows,
+  nowPlaying,
+  upcoming,
+  onTheAir,
+  airingToday,
+  popularActors,
+}
+
 class _SectionDef {
-  final String title;
+  final _HomeSectionTitle title;
   final String path;
   final String type;
   final bool upcoming;

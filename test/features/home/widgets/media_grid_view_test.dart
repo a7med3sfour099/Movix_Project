@@ -13,7 +13,7 @@ void main() {
     story: 'Test story',
     year: '2026',
     genre: 'Adventure',
-    time: '2h 30m',
+    runtimeMinutes: 150,
     rating: '8.5',
   );
 
@@ -62,7 +62,7 @@ void main() {
     test('should emit Loading then Failure on error', () async {
       final cubit = HeroCubit(
         findMovie: (_, _) async =>
-            const Failure(NetworkException(userMessage: 'Network error')),
+            const Failure(NetworkException()),
       );
 
       final expectation = expectLater(
@@ -72,7 +72,7 @@ void main() {
           isA<HeroFailure>().having(
             (state) => state.message,
             'message',
-            'Network error',
+            isA<NetworkException>(),
           ),
         ]),
       );

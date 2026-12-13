@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:movixapp/core/network/app_exceptions.dart';
 import 'package:movixapp/features/home/cubit/media_grid_state.dart';
 import 'package:movixapp/features/home/data/media_item.dart';
 
@@ -19,12 +20,14 @@ MediaItem createItem({
 }
 
 void main() {
-  group('GridSortText', () {
-    test('returns correct labels', () {
-      expect(GridSort.original.label, 'Default');
-      expect(GridSort.topRated.label, 'Top rated');
-      expect(GridSort.newest.label, 'Newest');
-      expect(GridSort.title.label, 'A → Z');
+  group('GridSort', () {
+    test('contains all expected sorting options', () {
+      expect(GridSort.values, [
+        GridSort.original,
+        GridSort.topRated,
+        GridSort.newest,
+        GridSort.title,
+      ]);
     });
   });
 
@@ -108,7 +111,7 @@ void main() {
       const state = MediaGridLoaded(
         items: [],
         hasMore: true,
-        loadMoreError: 'Network error',
+        loadMoreError: NetworkException(),
       );
 
       final updated = state.copyWith(clearLoadMoreError: true);
