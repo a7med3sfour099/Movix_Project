@@ -11,15 +11,16 @@ import 'package:movixapp/features/actors/widgets/actors_grid_view.dart';
 import 'package:movixapp/features/auth/widgets/custom_auth_appbar.dart';
 import 'package:movixapp/features/actors/widgets/filter_chip.dart';
 import 'package:movixapp/features/actors/widgets/filter_sheet.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 /// Actors page with gender and sorting filters.
 class ActorsCatalogScreen extends StatelessWidget {
-  final String title;
+  final String? title;
   final ActorSort initialSort;
 
   const ActorsCatalogScreen({
     super.key,
-    this.title = 'Actors',
+    this.title,
     this.initialSort = ActorSort.popular,
   });
 
@@ -51,22 +52,30 @@ class ActorsCatalogScreen extends StatelessWidget {
 }
 
 class _CatalogBody extends StatelessWidget {
-  final String title;
+  final String? title;
 
   const _CatalogBody({required this.title});
-  static const _genderLabels = {
-    ActorGender.all: 'All Actors',
-    ActorGender.female: 'Actresses',
-    ActorGender.male: 'Actors (Male)',
-  };
+  String _genderLabel(AppLocalizations l10n, ActorGender gender) {
+    return switch (gender) {
+      ActorGender.all => l10n.allActors,
+      ActorGender.female => l10n.actresses,
+      ActorGender.male => l10n.maleActors,
+    };
+  }
+
+  String _sortLabel(AppLocalizations l10n, ActorSort sort) {
+    return switch (sort) {
+      ActorSort.popular => l10n.mostPopular,
+      ActorSort.trendingDay => l10n.trendingToday,
+      ActorSort.trendingWeek => l10n.trendingThisWeek,
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: CustomAppbar(
-  title: title,
-  back: true,
-),
+      appBar: CustomAppbar(title: title ?? l10n.actors, back: true),
       bottomNavigationBar: const BottomBar(),
       body: SafeArea(
         child: Column(
@@ -79,18 +88,18 @@ class _CatalogBody extends StatelessWidget {
                   return Row(
                     children: [
                       ActorsFilterChip(
-                        label: _genderLabels[filters.gender]!,
+                        label: _genderLabel(l10n, filters.gender),
                         selected: true,
-                        onTap: () => _openGenderSheet(context),
+                        onTap: () => _openGenderSheet(context, l10n, filters),
                       ),
                       const SizedBox(width: 10),
                       ActorsFilterChip(
                         label: filters.sort == ActorSort.popular
-                            ? 'Filter'
-                            : filters.sort.label,
+                            ? l10n.filter
+                            : _sortLabel(l10n, filters.sort),
                         icon: Symbols.tune,
                         highlighted: filters.sort != ActorSort.popular,
-                        onTap: () => _openSortSheet(context),
+                        onTap: () => _openSortSheet(context, l10n, filters),
                       ),
                     ],
                   );
@@ -105,23 +114,33 @@ class _CatalogBody extends StatelessWidget {
     );
   }
 
-  void _openGenderSheet(BuildContext context) {
-    final filters = context.read<ActorsFiltersCubit>().state;
+  void _openGenderSheet(
+    BuildContext context,
+    AppLocalizations l10n,
+    ActorsFiltersState filters,
+  ) {
     showFilterSheet(
       context: context,
-      title: 'Show',
-      options: _genderLabels,
+      title: l10n.show,
+      options: {
+        ActorGender.all: l10n.allActors,
+        ActorGender.female: l10n.actresses,
+        ActorGender.male: l10n.maleActors,
+      },
       selected: filters.gender,
       onSelected: (g) => context.read<ActorsFiltersCubit>().setGender(g),
     );
   }
 
-  void _openSortSheet(BuildContext context) {
-    final filters = context.read<ActorsFiltersCubit>().state;
+  void _openSortSheet(
+    BuildContext context,
+    AppLocalizations l10n,
+    ActorsFiltersState filters,
+  ) {
     showFilterSheet(
       context: context,
-      title: 'Sort by',
-      options: {for (final s in ActorSort.values) s: s.label},
+      title: l10n.sortBy,
+      options: {for (final s in ActorSort.values) s: _sortLabel(l10n, s)},
       selected: filters.sort,
       onSelected: (s) => context.read<ActorsFiltersCubit>().setSort(s),
     );

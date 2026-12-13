@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movixapp/features/actors/widgets/aliases_card.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 void main() {
   group('AliasesCard', () {
     testWidgets('renders nothing when aliases are empty', (tester) async {
       await tester.pumpWidget(
         const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(body: AliasesCard(aliases: [])),
         ),
       );
@@ -18,6 +21,8 @@ void main() {
     testWidgets('displays title and all aliases', (tester) async {
       await tester.pumpWidget(
         const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: AliasesCard(
               aliases: ['Tom Hanks', 'Thomas Jeffrey Hanks', 'Tommy'],
@@ -35,6 +40,8 @@ void main() {
     testWidgets('displays maximum 8 aliases by default', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: AliasesCard(
               aliases: List.generate(10, (index) => 'Alias $index'),
@@ -54,6 +61,8 @@ void main() {
     testWidgets('respects custom maxItems', (tester) async {
       await tester.pumpWidget(
         const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: AliasesCard(
               aliases: ['Alias 1', 'Alias 2', 'Alias 3', 'Alias 4'],
@@ -72,6 +81,8 @@ void main() {
     testWidgets('handles maxItems greater than aliases count', (tester) async {
       await tester.pumpWidget(
         const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: AliasesCard(aliases: ['Alias 1', 'Alias 2'], maxItems: 5),
           ),

@@ -6,6 +6,7 @@ import 'package:movixapp/core/network/internet_cubit.dart';
 import 'package:movixapp/core/bottom_bar_cubit.dart';
 import 'package:movixapp/features/actors/widgets/photo_gallery.dart';
 import 'package:movixapp/features/actors/screens/photos_screen.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 void main() {
   const photos = [
@@ -25,6 +26,8 @@ void main() {
         BlocProvider<BottomBarCubit>(create: (_) => BottomBarCubit()),
       ],
       child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: SingleChildScrollView(
             child: PhotoGallery(

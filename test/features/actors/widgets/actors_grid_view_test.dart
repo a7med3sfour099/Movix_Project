@@ -9,6 +9,7 @@ import 'package:movixapp/features/actors/data/actors_repository.dart';
 import 'package:movixapp/features/actors/widgets/actor_card.dart';
 import 'package:movixapp/features/actors/widgets/actors_grid_view.dart';
 import 'package:movixapp/core/network/result.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 const testActor = Actor(
   id: 123,
@@ -41,6 +42,8 @@ Widget buildTestWidget(
   void Function(int actorId)? onActorTap,
 }) {
   return MaterialApp(
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(
       body: SizedBox(
         height: 700,
@@ -81,8 +84,11 @@ void main() {
 
       await tester.pumpWidget(buildTestWidget(cubit));
 
-      expect(find.text('Something went wrong, try again'), findsOneWidget);
-      expect(find.text('Try again'), findsOneWidget);
+      final context = tester.element(find.byType(ActorsGridView));
+      final l10n = AppLocalizations.of(context)!;
+
+      expect(find.text(l10n.genericError), findsOneWidget);
+      expect(find.text(l10n.tryAgain), findsOneWidget);
     });
 
     testWidgets('retries loading when Try again is tapped', (tester) async {
@@ -124,7 +130,10 @@ void main() {
 
       await tester.pumpWidget(buildTestWidget(cubit));
 
-      expect(find.text('No actors found'), findsOneWidget);
+      final context = tester.element(find.byType(ActorsGridView));
+      final l10n = AppLocalizations.of(context)!;
+
+      expect(find.text(l10n.noActorsFound), findsOneWidget);
       expect(find.byType(ActorCard), findsNothing);
     });
 

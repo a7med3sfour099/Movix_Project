@@ -12,7 +12,7 @@ class ActorProfileSkeleton extends StatelessWidget {
       enabled: true,
       effect: const ShimmerEffect(
         baseColor: AppColors.cardSurface,
-        highlightColor: AppColors.highlLight,
+        highlightColor: AppColors.highLight,
       ),
       child: ListView(
         padding: const EdgeInsets.only(bottom: 24),

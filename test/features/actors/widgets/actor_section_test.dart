@@ -10,6 +10,7 @@ import 'package:movixapp/core/network/app_exceptions.dart';
 import 'package:movixapp/features/actors/widgets/actor_card.dart';
 import 'package:movixapp/features/actors/widgets/actor_section.dart';
 import 'package:movixapp/features/actors/widgets/actor_section_skeleton.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 class FakeActorsRepository extends ActorsRepository {
   FakeActorsRepository(this.handler);
@@ -54,6 +55,8 @@ void main() {
     VoidCallback? onSeeMore,
   }) {
     return MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: SingleChildScrollView(
           child: ActorSection(
@@ -149,8 +152,11 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      expect(find.text('Something went wrong, try again'), findsOneWidget);
-      expect(find.text('Try again'), findsOneWidget);
+      final context = tester.element(find.byType(ActorSection));
+      final l10n = AppLocalizations.of(context)!;
+
+      expect(find.text(l10n.unexpectedError), findsOneWidget);
+      expect(find.text(l10n.tryAgain), findsOneWidget);
     });
 
     testWidgets('retries loading when Try again is tapped', (tester) async {

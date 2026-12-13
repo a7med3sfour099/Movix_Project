@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:movixapp/Widgets/info_chip.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 // Shows the Known Aliases card when there are aliases to display.
 class AliasesCard extends StatelessWidget {
@@ -13,6 +14,7 @@ class AliasesCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (aliases.isEmpty) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -24,12 +26,12 @@ class AliasesCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               Icon(Symbols.badge, color: AppColors.primary),
               SizedBox(width: 10),
               Text(
-                'Known Aliases',
+                l10n.knownAliases,
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 20,

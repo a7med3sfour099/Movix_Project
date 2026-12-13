@@ -78,7 +78,7 @@ void main() {
       await cubit.load();
 
       expect(cubit.state.loading, isFalse);
-      expect(cubit.state.error, 'Something went wrong, try again');
+      expect(cubit.state.error, ActorsError.failedToLoad);
       expect(cubit.state.items, isEmpty);
 
       await cubit.close();
@@ -89,7 +89,7 @@ void main() {
 
       await cubit.load();
 
-      expect(cubit.state.error, 'Something went wrong, try again');
+      expect(cubit.state.error, ActorsError.failedToLoad);
 
       await cubit.close();
     });

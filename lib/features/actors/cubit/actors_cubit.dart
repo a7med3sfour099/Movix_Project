@@ -5,11 +5,13 @@ import 'package:movixapp/features/actors/data/actors_repository.dart';
 
 typedef ActorsFetcher = Future<Result<ActorsPage>> Function(int page);
 
+enum ActorsError { failedToLoad }
+
 class ActorsState {
   final bool loading;
   final bool loadingMore;
   final bool hasMore;
-  final String? error;
+  final ActorsError? error;
   final List<Actor> items;
 
   const ActorsState({
@@ -46,11 +48,11 @@ class ActorsCubit extends Cubit<ActorsState> {
             ),
           );
         case Failure<ActorsPage>():
-          emit(const ActorsState(error: 'Something went wrong, try again'));
+          emit(const ActorsState(error: ActorsError.failedToLoad));
       }
     } catch (_) {
       if (id != _requestId || isClosed) return;
-      emit(const ActorsState(error: 'Something went wrong, try again'));
+      emit(const ActorsState(error: ActorsError.failedToLoad));
     }
   }
 
@@ -75,12 +77,7 @@ class ActorsCubit extends Cubit<ActorsState> {
         case Success<ActorsPage>(:final data):
           _nextPage = data.nextPage;
           final merged = _merge(current.items, data.items);
-          emit(
-            ActorsState(
-              items: merged,
-              hasMore: data.hasMore,
-            ),
-          );
+          emit(ActorsState(items: merged, hasMore: data.hasMore));
 
         case Failure<ActorsPage>():
           emit(ActorsState(items: current.items, hasMore: current.hasMore));

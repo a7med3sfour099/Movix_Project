@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/Widgets/section_title.dart';
 import 'package:movixapp/features/actors/screens/photos_screen.dart';
-
+import 'package:movixapp/l10n/app_localizations.dart';
 
 class PhotoGallery extends StatelessWidget {
   final String title;
@@ -19,13 +19,14 @@ class PhotoGallery extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (photos.isEmpty) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context)!;
     final preview = photos.take(previewCount).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SectionTitle(
-          title: 'Photos Gallery',
-          actionText: 'View all ${photos.length} photos',
+          title: l10n.photosGallery,
+          actionText: l10n.viewAllPhotos(photos.length),
           onAction: () => Navigator.push(
             context,
             MaterialPageRoute(

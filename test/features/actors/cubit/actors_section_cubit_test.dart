@@ -58,7 +58,7 @@ void main() {
     await Future<void>.delayed(Duration.zero);
 
     expect(cubit.state.loading, isFalse);
-    expect(cubit.state.error, 'Something went wrong, try again');
+    expect(cubit.state.error, isA<UnknownException>());
     expect(cubit.state.data, isNull);
 
     await cubit.close();
@@ -74,7 +74,7 @@ void main() {
     await Future<void>.delayed(Duration.zero);
 
     expect(cubit.state.loading, isFalse);
-    expect(cubit.state.error, 'Something went wrong, try again');
+    expect(cubit.state.error, isA<UnknownException>());
 
     await cubit.close();
   });

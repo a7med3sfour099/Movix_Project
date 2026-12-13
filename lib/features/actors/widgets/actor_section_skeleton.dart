@@ -40,7 +40,7 @@ class ActorSectionSkeleton extends StatelessWidget {
       enabled: true,
       effect: const ShimmerEffect(
         baseColor: AppColors.cardSurface,
-        highlightColor: AppColors.highlLight,
+        highlightColor: AppColors.highLight,
       ),
       child: SizedBox(
         height: 290,

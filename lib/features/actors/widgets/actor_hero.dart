@@ -3,6 +3,7 @@ import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:movixapp/Widgets/info_chip.dart';
 import 'package:movixapp/features/actors/data/person_details.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 // Shows a large faded photo with the actor's name and popularity.
 class ActorHero extends StatelessWidget {
   final PersonDetails person;
@@ -11,6 +12,7 @@ class ActorHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     const dark = ColoredBox(color: AppColors.quaternary);
     final url = person.image;
     return SizedBox(
@@ -44,7 +46,7 @@ class ActorHero extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 InfoChip(
-                  text: 'Popularity ${person.popularity.toStringAsFixed(1)}',
+                  text: l10n.popularity(person.popularity.toStringAsFixed(1)),
                   icon: Symbols.trending_up,
                   highlight: true,
                 ),

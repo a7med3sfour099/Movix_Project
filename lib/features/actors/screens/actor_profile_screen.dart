@@ -11,6 +11,7 @@ import 'package:movixapp/features/actors/widgets/actor_hero.dart';
 import 'package:movixapp/features/actors/widgets/actor_profile_skeleton.dart';
 import 'package:movixapp/features/actors/widgets/stat_boxes.dart';
 import 'package:movixapp/features/home/widgets/media_card_grid.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 class ActorProfileScreen extends StatelessWidget {
   final int id;
@@ -19,6 +20,7 @@ class ActorProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => PersonCubit(id)..load()),
@@ -28,7 +30,7 @@ class ActorProfileScreen extends StatelessWidget {
         builder: (context, state) {
           final person = state.person;
           return DetailsScaffold(
-            title: 'Actor Profile',
+            title: l10n.actorProfile,
             loading: state.loading,
             loadingBody: const ActorProfileSkeleton(),
             error: state.error,
@@ -47,6 +49,7 @@ class _ProfileBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final age = ageFrom(person.birthday, deathday: person.deathday);
 
     return BlocBuilder<ProfileTabCubit, int>(
@@ -60,18 +63,18 @@ class _ProfileBody extends StatelessWidget {
               child: StatBoxes(
                 stats: [
                   (
-                    person.deathday == null ? 'Age' : 'Age at death',
-                    age == null ? '' : '$age Years',
+                    person.deathday == null ? l10n.age : l10n.ageAtDeath,
+                    age == null ? '' : '$age ${l10n.years}',
                   ),
-                  ('Born', formatDate(person.birthday)),
-                  ('Birthplace', person.birthplace),
+                  (l10n.born, formatDate(context, person.birthday)),
+                  (l10n.birthplace, person.birthplace),
                 ],
               ),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: UnderlineTabs(
-                tabs: const ['About', 'Movies', 'TV Shows'],
+                tabs: [l10n.about, l10n.movies, l10n.tvShows],
                 counts: [null, person.movies.length, person.tvShows.length],
                 selectedIndex: tab,
                 onTap: (i) => context.read<ProfileTabCubit>().select(i),
@@ -82,11 +85,11 @@ class _ProfileBody extends StatelessWidget {
               child: switch (tab) {
                 1 => MediaCardGrid(
                   items: person.movies,
-                  emptyMessage: 'No movies found',
+                  emptyMessage: l10n.noMoviesFound,
                 ),
                 2 => MediaCardGrid(
                   items: person.tvShows,
-                  emptyMessage: 'No TV shows found',
+                  emptyMessage: l10n.noTvShowsFound,
                 ),
                 _ => ActorAboutTab(person: person),
               },

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movixapp/features/actors/data/person_details.dart';
 import 'package:movixapp/features/actors/widgets/actor_about_tab.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 void main() {
   const testPerson = PersonDetails(
@@ -21,6 +22,8 @@ void main() {
 
   Widget buildTestWidget(PersonDetails person) {
     return MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: SingleChildScrollView(child: ActorAboutTab(person: person)),
       ),

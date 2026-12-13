@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/features/actors/data/person_details.dart';
 import 'package:movixapp/features/actors/widgets/actor_hero.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 
 void main() {
   PersonDetails createPerson({
@@ -28,6 +29,8 @@ void main() {
 
   Widget createWidget(PersonDetails person) {
     return MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(body: ActorHero(person: person)),
     );
   }

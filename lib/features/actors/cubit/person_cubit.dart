@@ -1,11 +1,12 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:movixapp/core/network/app_exceptions.dart';
 import 'package:movixapp/core/network/result.dart';
 import 'package:movixapp/features/actors/data/actors_repository.dart';
 import 'package:movixapp/features/actors/data/person_details.dart';
 
 class PersonState {
   final bool loading;
-  final String? error;
+  final AppException? error;
   final PersonDetails? person;
 
   const PersonState({this.loading = false, this.error, this.person});
@@ -27,12 +28,19 @@ class PersonCubit extends Cubit<PersonState> {
       switch (result) {
         case Success<PersonDetails>(:final data):
           emit(PersonState(person: data));
-        case Failure<PersonDetails>():
-          emit(const PersonState(error: 'Something went wrong, try again'));
+        case Failure<PersonDetails>(:final exception):
+          emit(PersonState(error: exception));
       }
-    } catch (_) {
+    } catch (e) {
       if (isClosed) return;
-      emit(const PersonState(error: 'Something went wrong, try again'));
+      emit(
+        PersonState(
+          error: UnknownException(
+            debugMessage: e.toString(),
+            cause: e,
+          ),
+        ),
+      );
     }
   }
 }

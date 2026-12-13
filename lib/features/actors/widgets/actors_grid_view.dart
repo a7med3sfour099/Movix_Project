@@ -4,6 +4,7 @@ import 'package:movixapp/features/actors/cubit/actors_cubit.dart';
 import 'package:movixapp/features/actors/data/actor.dart';
 import 'package:movixapp/features/actors/widgets/actor_card.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
+import 'package:movixapp/l10n/app_localizations.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 const _skeletonActors = [
@@ -48,6 +49,7 @@ class ActorsGridView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return BlocBuilder<ActorsCubit, ActorsState>(
       builder: (context, state) {
         if (state.loading) {
@@ -55,14 +57,14 @@ class ActorsGridView extends StatelessWidget {
         }
         if (state.error != null) {
           return _ErrorView(
-            message: state.error!,
+            message: l10n.genericError,
             onRetry: () => context.read<ActorsCubit>().load(),
           );
         }
         if (state.items.isEmpty) {
-          return const Center(
+          return Center(
             child: Text(
-              'No actors found',
+              l10n.noActorsFound,
               style: TextStyle(color: AppColors.tertiary),
             ),
           );
@@ -92,7 +94,7 @@ class ActorsGridView extends StatelessWidget {
                 enabled: showFooter,
                 effect: const ShimmerEffect(
                   baseColor: AppColors.cardSurface,
-                  highlightColor: AppColors.highlLight,
+                  highlightColor: AppColors.highLight,
                 ),
                 child: GridView.builder(
                   key: const PageStorageKey('actors_grid'),
@@ -118,7 +120,7 @@ class ActorsGridView extends StatelessWidget {
                         enabled: true,
                         effect: const ShimmerEffect(
                           baseColor: AppColors.cardSurface,
-                          highlightColor: AppColors.highlLight,
+                          highlightColor: AppColors.highLight,
                         ),
                         child: IgnorePointer(
                           child: ActorCard(actor: sk, width: double.infinity),
@@ -160,7 +162,7 @@ class _SkeletonGrid extends StatelessWidget {
           enabled: true,
           effect: const ShimmerEffect(
             baseColor: AppColors.cardSurface,
-            highlightColor: AppColors.highlLight,
+            highlightColor: AppColors.highLight,
           ),
           child: GridView.builder(
             padding: const EdgeInsets.fromLTRB(
@@ -203,7 +205,10 @@ class _ErrorView extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(message, style: const TextStyle(color: Colors.white)),
-          TextButton(onPressed: onRetry, child: const Text('Try again')),
+          TextButton(
+            onPressed: onRetry,
+            child: Text(AppLocalizations.of(context)!.tryAgain),
+          ),
         ],
       ),
     );
