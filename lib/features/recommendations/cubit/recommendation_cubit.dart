@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:movixapp/core/network/app_exceptions.dart';
+import 'package:movixapp/features/home/cubit/media_grid_state.dart';
 import 'package:movixapp/features/home/data/media_item.dart';
 import 'package:movixapp/features/recommendations/data/recommendation_repository.dart';
 import 'package:movixapp/features/recommendations/cubit/recommendation_state.dart';
@@ -18,6 +19,14 @@ class RecommendationCubit extends Cubit<RecommendationState> {
 
   CancelToken? _cancelToken;
   int _requestGeneration = 0;
+
+  void updateQuery(String query) {
+    emit(state.copyWith(query: query));
+  }
+
+  void updateSort(GridSort sort) {
+    emit(state.copyWith(sort: sort));
+  }
 
   Future<void> loadRecommendations({
     required List<MediaItem> favorites,

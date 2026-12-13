@@ -6,7 +6,6 @@ import 'package:movixapp/core/bottom_bar.dart';
 import 'package:movixapp/core/network/app_exception_localizer.dart';
 import 'package:movixapp/features/auth/widgets/custom_auth_appbar.dart';
 import 'package:movixapp/features/home/cubit/media_grid_state.dart';
-import 'package:movixapp/features/home/data/media_item.dart';
 import 'package:movixapp/features/home/widgets/media_card_grid.dart';
 import 'package:movixapp/features/home/widgets/search_bar_field.dart';
 import 'package:movixapp/features/recommendations/cubit/recommendation_cubit.dart';
@@ -14,18 +13,8 @@ import 'package:movixapp/features/recommendations/cubit/recommendation_state.dar
 import 'package:movixapp/features/recommendations/widgets/recommendation_grid_skeleton.dart';
 import 'package:movixapp/l10n/app_localizations.dart';
 
-class Recommendationsview extends StatefulWidget {
+class Recommendationsview extends StatelessWidget {
   const Recommendationsview({super.key});
-
-  @override
-  State<Recommendationsview> createState() => _RecommendationsviewState();
-}
-
-class _RecommendationsviewState extends State<Recommendationsview> {
-  final TextEditingController _searchController = TextEditingController();
-
-  String _query = '';
-  GridSort _sort = GridSort.original;
 
   String _sortLabel(AppLocalizations l10n, GridSort sort) {
     return switch (sort) {
@@ -36,37 +25,10 @@ class _RecommendationsviewState extends State<Recommendationsview> {
     };
   }
 
-  List<MediaItem> _getVisibleItems(List<MediaItem> items) {
-    final query = _query.trim().toLowerCase();
-
-    final filtered = query.isEmpty
-        ? [...items]
-        : items
-              .where((item) => item.title.toLowerCase().contains(query))
-              .toList();
-
-    switch (_sort) {
-      case GridSort.original:
-        return filtered;
-
-      case GridSort.topRated:
-        double rating(MediaItem item) => double.tryParse(item.rating) ?? -1;
-
-        return filtered..sort((a, b) => rating(b).compareTo(rating(a)));
-
-      case GridSort.newest:
-        return filtered..sort((a, b) => b.date.compareTo(a.date));
-
-      case GridSort.title:
-        return filtered..sort(
-          (a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()),
-        );
-    }
-  }
-
   void _openSort(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
+    final cubit = context.read<RecommendationCubit>();
 
     showModalBottomSheet<void>(
       context: context,
@@ -75,49 +37,47 @@ class _RecommendationsviewState extends State<Recommendationsview> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (sheetContext) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.sortBy,
-                  style: TextStyle(
-                    color: colors.onSurface,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                for (final option in GridSort.values)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(
-                      _sortLabel(l10n, option),
-                      style: TextStyle(color: colors.onSurface),
+        return BlocBuilder<RecommendationCubit, RecommendationState>(
+          builder: (context, state) {
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.sortBy,
+                      style: TextStyle(
+                        color: colors.onSurface,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
-                    trailing: _sort == option
-                        ? Icon(Symbols.check, color: colors.primary)
-                        : null,
-                    onTap: () {
-                      setState(() => _sort = option);
-                      Navigator.pop(sheetContext);
-                    },
-                  ),
-              ],
-            ),
-          ),
+                    const SizedBox(height: 8),
+                    for (final option in GridSort.values)
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(
+                          _sortLabel(l10n, option),
+                          style: TextStyle(color: colors.onSurface),
+                        ),
+                        trailing: state.sort == option
+                            ? Icon(Symbols.check, color: colors.primary)
+                            : null,
+                        onTap: () {
+                          cubit.updateSort(option);
+                          Navigator.pop(sheetContext);
+                        },
+                      ),
+                  ],
+                ),
+              ),
+            );
+          },
         );
       },
     );
-  }
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
   }
 
   @override
@@ -142,13 +102,12 @@ class _RecommendationsviewState extends State<Recommendationsview> {
                 children: [
                   Expanded(
                     child: CustomSearchBar(
-                      controller: _searchController,
                       hint: l10n.searchIn(l10n.recommendations),
                       onChanged: (value) {
-                        setState(() => _query = value);
+                        context.read<RecommendationCubit>().updateQuery(value);
                       },
                       onSubmitted: (value) {
-                        setState(() => _query = value);
+                        context.read<RecommendationCubit>().updateQuery(value);
                       },
                     ),
                   ),
@@ -206,12 +165,10 @@ class _RecommendationsviewState extends State<Recommendationsview> {
                     );
                   }
 
-                  final visibleItems = _getVisibleItems(state.recommendations);
-
                   return SingleChildScrollView(
                     padding: const EdgeInsets.all(16),
                     child: MediaCardGrid(
-                      items: visibleItems,
+                      items: state.visibleRecommendations,
                       emptyMessage: l10n.nothingHereYet,
                     ),
                   );
@@ -226,26 +183,32 @@ class _RecommendationsviewState extends State<Recommendationsview> {
 
   Widget _sortButton(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final highlighted = _sort != GridSort.original;
 
-    return Tooltip(
-      message: AppLocalizations.of(context)!.sortBy,
-      child: InkWell(
-        onTap: () => _openSort(context),
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          width: 48,
-          height: 48,
-          decoration: BoxDecoration(
-            color: colors.surface,
+    return BlocBuilder<RecommendationCubit, RecommendationState>(
+      buildWhen: (previous, current) => previous.sort != current.sort,
+      builder: (context, state) {
+        final highlighted = state.sort != GridSort.original;
+
+        return Tooltip(
+          message: AppLocalizations.of(context)!.sortBy,
+          child: InkWell(
+            onTap: () => _openSort(context),
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: highlighted ? colors.primary : colors.outlineVariant,
+            child: Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: colors.surface,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: highlighted ? colors.primary : colors.outlineVariant,
+                ),
+              ),
+              child: Icon(Symbols.swap_vert, color: colors.primary),
             ),
           ),
-          child: Icon(Symbols.swap_vert, color: colors.primary),
-        ),
-      ),
+        );
+      },
     );
   }
 }
