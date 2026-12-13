@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:movixapp/Widgets/custom_text.dart';
@@ -19,16 +20,25 @@ class ActorCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final subtitle = actor.knownFor.isEmpty ? 'Actor' : actor.knownFor.first;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final subtitle = actor.knownFor.isEmpty
+        ? 'Actor'
+        : actor.knownFor.first;
+
+    final mutedColor =
+        isDark ? AppColors.mutedText : LightColors.mutedText;
+
+    final primaryColor = Theme.of(context).colorScheme.primary;
 
     return GestureDetector(
       onTap: onTap ??
-              () => Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => ActorProfileScreen(id: actor.id),
-            ),
-          ),
+          () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => ActorProfileScreen(id: actor.id),
+                ),
+              ),
       child: SizedBox(
         width: width,
         child: Column(
@@ -38,7 +48,7 @@ class ActorCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(14),
               child: AspectRatio(
                 aspectRatio: 2 / 3,
-                child: _image(actor.image),
+                child: _image(actor.image, isDark),
               ),
             ),
             const SizedBox(height: 8),
@@ -52,17 +62,17 @@ class ActorCard extends StatelessWidget {
                     textAlign: TextAlign.start,
                   ),
                 ),
-                const Icon(
+                Icon(
                   Symbols.chevron_right,
                   size: 16,
-                  color: AppColors.mutedText,
+                  color: mutedColor,
                 ),
               ],
             ),
             const SizedBox(height: 2),
             CustomText(
               text: subtitle,
-              color: AppColors.primary,
+              color: primaryColor,
               size: 11,
               weight: FontWeight.w600,
               textAlign: TextAlign.start,
@@ -73,14 +83,26 @@ class ActorCard extends StatelessWidget {
     );
   }
 
-  Widget _image(String? url) {
-    const placeholder = ColoredBox(
-      color: AppColors.quaternary,
+  Widget _image(String? url, bool isDark) {
+    final placeholderColor =
+        isDark ? AppColors.quaternary : LightColors.inputSurface;
+
+    final iconColor =
+        isDark ? AppColors.subtleBorder : LightColors.subtleBorder;
+
+    final placeholder = ColoredBox(
+      color: placeholderColor,
       child: Center(
-        child: Icon(Symbols.person, color: AppColors.subtleBorder, size: 48),
+        child: Icon(
+          Symbols.person,
+          color: iconColor,
+          size: 48,
+        ),
       ),
     );
+
     if (url == null) return placeholder;
+
     return Image.network(
       url,
       fit: BoxFit.cover,

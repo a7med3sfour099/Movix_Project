@@ -1,9 +1,11 @@
+
 import 'package:flutter/material.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:movixapp/Widgets/info_chip.dart';
 import 'package:movixapp/features/actors/data/person_details.dart';
 import 'package:movixapp/l10n/app_localizations.dart';
+
 // Shows a large faded photo with the actor's name and popularity.
 class ActorHero extends StatelessWidget {
   final PersonDetails person;
@@ -13,28 +15,47 @@ class ActorHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    const dark = ColoredBox(color: AppColors.quaternary);
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    final placeholderColor = isDark
+        ? AppColors.quaternary
+        : LightColors.inputSurface;
+
+    final gradientColor = isDark
+        ? AppColors.darkSurface
+        : LightColors.secondary;
+
+    const titleColor = Colors.white;
+
     final url = person.image;
+
     return SizedBox(
       height: 440,
       child: Stack(
         fit: StackFit.expand,
         children: [
-          url == null
-              ? dark
-              : Image.network(
-                  url,
-                  fit: BoxFit.cover,
-                  alignment: Alignment.topCenter,
-                  errorBuilder: (context, error, stack) => dark,
-                ),
-          const DecoratedBox(
+          if (url == null)
+            ColoredBox(color: placeholderColor)
+          else
+            Image.network(
+              url,
+              fit: BoxFit.cover,
+              alignment: Alignment.topCenter,
+              errorBuilder: (context, error, stack) {
+                return ColoredBox(color: placeholderColor);
+              },
+            ),
+          DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                stops: [0.4, 1],
-                colors: [Colors.transparent, AppColors.darkSurface],
+                stops: const [0.4, 1],
+                colors: [
+                  Colors.transparent,
+                  gradientColor,
+                ],
               ),
             ),
           ),
@@ -55,7 +76,7 @@ class ActorHero extends StatelessWidget {
                   person.name,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: titleColor,
                     fontSize: 34,
                     fontWeight: FontWeight.w800,
                     height: 1.1,

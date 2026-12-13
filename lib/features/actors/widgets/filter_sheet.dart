@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:movixapp/Widgets/custom_text.dart';
@@ -10,9 +11,16 @@ void showFilterSheet<T>({
   required T selected,
   required ValueChanged<T> onSelected,
 }) {
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+
+  final backgroundColor =
+      isDark ? AppColors.quaternary : LightColors.inputSurface;
+
+  final primaryColor = Theme.of(context).colorScheme.primary;
+
   showModalBottomSheet<void>(
     context: context,
-    backgroundColor: AppColors.quaternary,
+    backgroundColor: backgroundColor,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
@@ -39,7 +47,7 @@ void showFilterSheet<T>({
                     textAlign: TextAlign.start,
                   ),
                   trailing: entry.key == selected
-                      ? const Icon(Symbols.check, color: AppColors.primary)
+                      ? Icon(Symbols.check, color: primaryColor)
                       : null,
                   onTap: () {
                     Navigator.pop(sheetContext);

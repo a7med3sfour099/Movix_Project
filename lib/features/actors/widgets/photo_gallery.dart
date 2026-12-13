@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/Widgets/section_title.dart';
@@ -19,8 +20,15 @@ class PhotoGallery extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (photos.isEmpty) return const SizedBox.shrink();
+
     final l10n = AppLocalizations.of(context)!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final placeholderColor =
+        isDark ? AppColors.quaternary : LightColors.inputSurface;
+
     final preview = photos.take(previewCount).toList();
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -51,7 +59,7 @@ class PhotoGallery extends StatelessWidget {
                     preview[i],
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stack) =>
-                        const ColoredBox(color: AppColors.quaternary),
+                        ColoredBox(color: placeholderColor),
                   ),
                 ),
               ),

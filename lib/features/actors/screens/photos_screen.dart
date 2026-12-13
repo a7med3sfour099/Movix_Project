@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/Widgets/details_scaffold.dart';
@@ -40,10 +41,19 @@ class PhotosScreen extends StatelessWidget {
   final String title;
   final List<String> photos;
 
-  const PhotosScreen({super.key, required this.title, required this.photos});
+  const PhotosScreen({
+    super.key,
+    required this.title,
+    required this.photos,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final placeholderColor =
+        isDark ? AppColors.quaternary : LightColors.inputSurface;
+
     return DetailsScaffold(
       title: title,
       body: GridView.builder(
@@ -64,10 +74,10 @@ class PhotosScreen extends StatelessWidget {
               fit: BoxFit.cover,
               loadingBuilder: (context, child, progress) {
                 if (progress == null) return child;
-                return const _PhotoPlaceholder();
+                return _PhotoPlaceholder(isDark: isDark);
               },
               errorBuilder: (context, error, stack) =>
-                  const ColoredBox(color: AppColors.quaternary),
+                  ColoredBox(color: placeholderColor),
             ),
           ),
         ),
@@ -77,15 +87,23 @@ class PhotosScreen extends StatelessWidget {
 }
 
 class _PhotoPlaceholder extends StatelessWidget {
-  const _PhotoPlaceholder();
+  final bool isDark;
+
+  const _PhotoPlaceholder({required this.isDark});
 
   @override
   Widget build(BuildContext context) {
-    return const ColoredBox(
-      color: AppColors.quaternary,
+    final backgroundColor =
+        isDark ? AppColors.quaternary : LightColors.inputSurface;
+
+    final progressColor =
+        isDark ? AppColors.primary : LightColors.primary;
+
+    return ColoredBox(
+      color: backgroundColor,
       child: Center(
         child: CircularProgressIndicator(
-          color: AppColors.primary,
+          color: progressColor,
           strokeWidth: 2,
         ),
       ),

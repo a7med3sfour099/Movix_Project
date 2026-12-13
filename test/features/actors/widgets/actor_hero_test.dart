@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
@@ -27,8 +28,14 @@ void main() {
     );
   }
 
-  Widget createWidget(PersonDetails person) {
+  Widget createWidget(
+    PersonDetails person, {
+    ThemeMode themeMode = ThemeMode.dark,
+  }) {
     return MaterialApp(
+      theme: ThemeData.light(),
+      darkTheme: ThemeData.dark(),
+      themeMode: themeMode,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(body: ActorHero(person: person)),
@@ -62,10 +69,12 @@ void main() {
       expect(heroSize.height, 440);
     });
 
-    testWidgets('displays fallback background when image is null', (
+    testWidgets('displays dark fallback background when image is null', (
       tester,
     ) async {
-      await tester.pumpWidget(createWidget(createPerson(image: null)));
+      await tester.pumpWidget(
+        createWidget(createPerson(image: null), themeMode: ThemeMode.dark),
+      );
 
       expect(find.byType(Image), findsNothing);
 
@@ -73,6 +82,25 @@ void main() {
         find.byWidgetPredicate(
           (widget) =>
               widget is ColoredBox && widget.color == AppColors.quaternary,
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('displays light fallback background when image is null', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        createWidget(createPerson(image: null), themeMode: ThemeMode.light),
+      );
+
+      expect(find.byType(Image), findsNothing);
+
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is ColoredBox &&
+              widget.color == LightColors.inputSurface,
         ),
         findsOneWidget,
       );

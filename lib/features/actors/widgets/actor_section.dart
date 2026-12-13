@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:movixapp/Widgets/custom_text.dart';
@@ -5,7 +6,6 @@ import 'package:movixapp/core/network/app_exception_localizer.dart';
 import 'package:movixapp/features/actors/cubit/actors_section_cubit.dart';
 import 'package:movixapp/features/actors/data/actors_repository.dart';
 import 'package:movixapp/features/actors/widgets/actor_card.dart';
-import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/features/actors/widgets/actor_section_skeleton.dart';
 import 'package:movixapp/l10n/app_localizations.dart';
 
@@ -41,6 +41,8 @@ class _ActorSectionBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final primaryColor = Theme.of(context).colorScheme.primary;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -52,7 +54,7 @@ class _ActorSectionBody extends StatelessWidget {
               onTap: onSeeMore,
               child: CustomText(
                 text: l10n.seeMore,
-                color: AppColors.primary,
+                color: primaryColor,
                 size: 13,
                 weight: FontWeight.w600,
               ),
@@ -65,22 +67,27 @@ class _ActorSectionBody extends StatelessWidget {
             if (state.loading) {
               return const ActorSectionSkeleton();
             }
+
             if (state.error != null) {
               return _errorBox(
                 context,
                 AppExceptionLocalizer.getMessage(l10n, state.error!),
               );
             }
+
             final data = state.data;
+
             if (data == null || data.items.isEmpty) {
               return _box(CustomText(text: l10n.nothingHereYet));
             }
+
             return SizedBox(
               height: 290,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: data.items.length,
-                separatorBuilder: (context, index) => const SizedBox(width: 12),
+                separatorBuilder: (context, index) =>
+                    const SizedBox(width: 12),
                 itemBuilder: (context, index) =>
                     ActorCard(actor: data.items[index]),
               ),
@@ -93,6 +100,7 @@ class _ActorSectionBody extends StatelessWidget {
 
   Widget _errorBox(BuildContext context, String error) {
     final l10n = AppLocalizations.of(context)!;
+
     return _box(
       Column(
         mainAxisSize: MainAxisSize.min,

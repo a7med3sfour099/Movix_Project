@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
@@ -8,11 +9,38 @@ class ActorProfileSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final primaryColor = Theme.of(context).colorScheme.primary;
+
+    final baseColor = isDark
+        ? AppColors.cardSurface
+        : LightColors.inputSurface;
+
+    final highlightColor = isDark
+        ? AppColors.highLight
+        : LightColors.border;
+
+    final surfaceColor = isDark
+        ? AppColors.quaternary
+        : LightColors.inputSurface;
+
+    final borderColor = isDark
+        ? AppColors.border
+        : LightColors.border;
+
+    final skeletonTextColor = isDark
+        ? Colors.white
+        : LightColors.secondary;
+
+    final gradientColor = isDark
+        ? AppColors.darkSurface
+        : LightColors.secondary;
+
     return Skeletonizer(
       enabled: true,
-      effect: const ShimmerEffect(
-        baseColor: AppColors.cardSurface,
-        highlightColor: AppColors.highLight,
+      effect: ShimmerEffect(
+        baseColor: baseColor,
+        highlightColor: highlightColor,
       ),
       child: ListView(
         padding: const EdgeInsets.only(bottom: 24),
@@ -23,14 +51,17 @@ class ActorProfileSkeleton extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                Container(color: AppColors.quaternary),
-                const DecoratedBox(
+                Container(color: surfaceColor),
+                DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      stops: [0.4, 1],
-                      colors: [Colors.transparent, AppColors.darkSurface],
+                      stops: const [0.4, 1],
+                      colors: [
+                        Colors.transparent,
+                        gradientColor,
+                      ],
                     ),
                   ),
                 ),
@@ -46,17 +77,18 @@ class ActorProfileSkeleton extends StatelessWidget {
                         width: 120,
                         height: 28,
                         decoration: BoxDecoration(
-                          color: AppColors.primary.withValues(alpha: 0.2),
+                          color: primaryColor.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(20),
                         ),
                       ),
                       const SizedBox(height: 8),
+
                       // Name
                       Container(
                         width: 200,
                         height: 34,
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.2),
+                          color: skeletonTextColor.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(8),
                         ),
                       ),
@@ -66,6 +98,7 @@ class ActorProfileSkeleton extends StatelessWidget {
               ],
             ),
           ),
+
           // StatBoxes
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
@@ -77,6 +110,7 @@ class ActorProfileSkeleton extends StatelessWidget {
               ],
             ),
           ),
+
           // Underline Tabs
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -88,13 +122,14 @@ class ActorProfileSkeleton extends StatelessWidget {
                     width: 80,
                     height: 20,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.1),
+                      color: skeletonTextColor.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),
               ],
             ),
           ),
+
           // About Content
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
@@ -106,28 +141,30 @@ class ActorProfileSkeleton extends StatelessWidget {
                   width: double.infinity,
                   height: 100,
                   decoration: BoxDecoration(
-                    color: AppColors.quaternary,
+                    color: surfaceColor,
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: AppColors.border),
+                    border: Border.all(color: borderColor),
                   ),
                 ),
                 const SizedBox(height: 24),
+
                 // Biography Title
                 Container(
                   width: 120,
                   height: 20,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.1),
+                    color: skeletonTextColor.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
                 const SizedBox(height: 12),
+
                 // Biography Text
                 Container(
                   width: double.infinity,
                   height: 14,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.05),
+                    color: skeletonTextColor.withValues(alpha: 0.05),
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -136,7 +173,7 @@ class ActorProfileSkeleton extends StatelessWidget {
                   width: double.infinity,
                   height: 14,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.05),
+                    color: skeletonTextColor.withValues(alpha: 0.05),
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -145,7 +182,7 @@ class ActorProfileSkeleton extends StatelessWidget {
                   width: 200,
                   height: 14,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.05),
+                    color: skeletonTextColor.withValues(alpha: 0.05),
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),

@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
@@ -36,11 +37,19 @@ class ActorSectionSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final baseColor =
+        isDark ? AppColors.cardSurface : LightColors.cardSurface;
+
+    final highlightColor =
+        isDark ? AppColors.highLight : LightColors.highLight;
+
     return Skeletonizer(
       enabled: true,
-      effect: const ShimmerEffect(
-        baseColor: AppColors.cardSurface,
-        highlightColor: AppColors.highLight,
+      effect: ShimmerEffect(
+        baseColor: baseColor,
+        highlightColor: highlightColor,
       ),
       child: SizedBox(
         height: 290,

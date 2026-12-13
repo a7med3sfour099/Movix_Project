@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:movixapp/features/actors/cubit/actors_cubit.dart';
@@ -50,22 +51,38 @@ class ActorsGridView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final baseColor =
+        isDark ? AppColors.cardSurface : LightColors.cardSurface;
+
+    final highlightColor =
+        isDark ? AppColors.highLight : LightColors.highLight;
+
+    final emptyTextColor =
+        isDark ? AppColors.tertiary : LightColors.tertiary;
+
     return BlocBuilder<ActorsCubit, ActorsState>(
       builder: (context, state) {
         if (state.loading) {
-          return _SkeletonGrid();
+          return _SkeletonGrid(
+            baseColor: baseColor,
+            highlightColor: highlightColor,
+          );
         }
+
         if (state.error != null) {
           return _ErrorView(
             message: l10n.genericError,
             onRetry: () => context.read<ActorsCubit>().load(),
           );
         }
+
         if (state.items.isEmpty) {
           return Center(
             child: Text(
               l10n.noActorsFound,
-              style: TextStyle(color: AppColors.tertiary),
+              style: TextStyle(color: emptyTextColor),
             ),
           );
         }
@@ -74,6 +91,7 @@ class ActorsGridView extends StatelessWidget {
           builder: (context, constraints) {
             const horizontalPadding = 16.0;
             const spacing = 12.0;
+
             final cellWidth =
                 (constraints.maxWidth - horizontalPadding * 2 - spacing) / 2;
 
@@ -92,9 +110,9 @@ class ActorsGridView extends StatelessWidget {
               },
               child: Skeletonizer(
                 enabled: showFooter,
-                effect: const ShimmerEffect(
-                  baseColor: AppColors.cardSurface,
-                  highlightColor: AppColors.highLight,
+                effect: ShimmerEffect(
+                  baseColor: baseColor,
+                  highlightColor: highlightColor,
                 ),
                 child: GridView.builder(
                   key: const PageStorageKey('actors_grid'),
@@ -116,19 +134,25 @@ class ActorsGridView extends StatelessWidget {
                     if (index >= items.length) {
                       final sk =
                           _skeletonActors[index % _skeletonActors.length];
+
                       return Skeletonizer(
                         enabled: true,
-                        effect: const ShimmerEffect(
-                          baseColor: AppColors.cardSurface,
-                          highlightColor: AppColors.highLight,
+                        effect: ShimmerEffect(
+                          baseColor: baseColor,
+                          highlightColor: highlightColor,
                         ),
                         child: IgnorePointer(
-                          child: ActorCard(actor: sk, width: double.infinity),
+                          child: ActorCard(
+                            actor: sk,
+                            width: double.infinity,
+                          ),
                         ),
                       );
                     }
+
                     // Real items
                     final actor = items[index];
+
                     return ActorCard(
                       actor: actor,
                       width: double.infinity,
@@ -148,21 +172,31 @@ class ActorsGridView extends StatelessWidget {
 }
 
 class _SkeletonGrid extends StatelessWidget {
+  final Color baseColor;
+  final Color highlightColor;
+
+  const _SkeletonGrid({
+    required this.baseColor,
+    required this.highlightColor,
+  });
+
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
         const horizontalPadding = 16.0;
         const spacing = 12.0;
+
         final cellWidth =
             (constraints.maxWidth - horizontalPadding * 2 - spacing) / 2;
+
         final cellHeight = cellWidth * 1.5 + 56;
 
         return Skeletonizer(
           enabled: true,
-          effect: const ShimmerEffect(
-            baseColor: AppColors.cardSurface,
-            highlightColor: AppColors.highLight,
+          effect: ShimmerEffect(
+            baseColor: baseColor,
+            highlightColor: highlightColor,
           ),
           child: GridView.builder(
             padding: const EdgeInsets.fromLTRB(
@@ -196,15 +230,24 @@ class _SkeletonGrid extends StatelessWidget {
 class _ErrorView extends StatelessWidget {
   final String message;
   final VoidCallback onRetry;
-  const _ErrorView({required this.message, required this.onRetry});
+
+  const _ErrorView({
+    required this.message,
+    required this.onRetry,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final textColor = Theme.of(context).colorScheme.onSurface;
+
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(message, style: const TextStyle(color: Colors.white)),
+          Text(
+            message,
+            style: TextStyle(color: textColor),
+          ),
           TextButton(
             onPressed: onRetry,
             child: Text(AppLocalizations.of(context)!.tryAgain),
