@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/features/auth/widgets/custom_auth_appbar.dart';
@@ -14,8 +15,17 @@ class GuestModeErrorView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    final textColor = theme.colorScheme.onSurface;
+    final secondaryTextColor = isDark
+        ? AppColors.secondary
+        : LightColors.secondary;
+    final primaryColor = theme.colorScheme.primary;
+
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: CustomAppbar(title: "", back: true),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -24,44 +34,45 @@ class GuestModeErrorView extends StatelessWidget {
             child: Center(
               child: Column(
                 children: [
-                  Gap(100),
+                  const Gap(100),
                   CustomCircularIcon(
                     icon: Icons.lock,
                   ),
-                  Gap(8),
+                  const Gap(8),
                   CustomText(
                     text: l10n.loginRequired,
                     size: 28,
                     weight: FontWeight.bold,
+                    color: textColor,
                   ),
-                  Gap(12),
+                  const Gap(12),
                   CustomText(
                     text: l10n.guestModeDescription,
                     height: 1.2,
                     maxLines: 3,
                     weight: FontWeight.w300,
-                    color: AppColors.secondary,
+                    color: secondaryTextColor,
                   ),
-                  Gap(15),
+                  const Gap(15),
                   CustomElevatedbutton(
                     text: l10n.login,
                     onPressed: () {
                       Navigator.pushNamed(context, '/login');
                     },
                   ),
-                  Gap(15),
+                  const Gap(15),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       CustomText(
                         text: l10n.dontHaveAccount,
-                        color: AppColors.secondary,
+                        color: secondaryTextColor,
                         weight: FontWeight.w500,
                       ),
-                      Gap(2),
+                      const Gap(2),
                       CustomTextButton(
                         text: l10n.signUp,
-                        color: AppColors.primary,
+                        color: primaryColor,
                         size: 16,
                         weight: FontWeight.bold,
                         onPressed: () {

@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/features/auth/widgets/custom_auth_appbar.dart';
@@ -19,6 +20,16 @@ class OfflineErrorView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    final secondaryTextColor = isDark
+        ? AppColors.secondary
+        : LightColors.secondary;
+    final buttonContentColor = isDark
+        ? AppColors.darkSurface
+        : Colors.white;
+
     return BlocListener<InternetCubit, InternetState>(
       listenWhen: (previous, current) =>
           current.errorType != null && previous.errorType != current.errorType,
@@ -34,7 +45,7 @@ class OfflineErrorView extends StatelessWidget {
         }
       },
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: theme.scaffoldBackgroundColor,
         appBar: CustomAppbar(title: "", back: false),
         body: SafeArea(
           child: SingleChildScrollView(
@@ -43,24 +54,25 @@ class OfflineErrorView extends StatelessWidget {
               child: Center(
                 child: Column(
                   children: [
-                    Gap(100),
+                    const Gap(100),
                     CustomCircularIcon(icon: Icons.cloud_off),
-                    Gap(8),
+                    const Gap(8),
                     CustomText(
                       text: l10n.youreOffline,
                       size: 28,
                       weight: FontWeight.bold,
+                      color: theme.colorScheme.onSurface,
                     ),
-                    Gap(12),
+                    const Gap(12),
                     CustomText(
                       text: l10n.offlineDescription,
                       height: 1.2,
                       maxLines: 3,
                       weight: FontWeight.w300,
-                      color: AppColors.secondary,
+                      color: secondaryTextColor,
                       size: 14,
                     ),
-                    Gap(35),
+                    const Gap(35),
 
                     // Go to Library
                     CustomElevatedbutton(
@@ -71,12 +83,12 @@ class OfflineErrorView extends StatelessWidget {
                           Icon(
                             Icons.video_library_outlined,
                             size: 22,
-                            color: AppColors.background,
+                            color: buttonContentColor,
                           ),
-                          Gap(5),
+                          const Gap(5),
                           CustomText(
                             text: l10n.goToLibrary,
-                            color: AppColors.background,
+                            color: buttonContentColor,
                             weight: FontWeight.bold,
                           ),
                         ],
@@ -99,7 +111,7 @@ class OfflineErrorView extends StatelessWidget {
                       },
                     ),
 
-                    Gap(15),
+                    const Gap(15),
 
                     // Retry connection
                     BlocBuilder<InternetCubit, InternetState>(
@@ -113,12 +125,12 @@ class OfflineErrorView extends StatelessWidget {
                               Icon(
                                 Icons.refresh,
                                 size: 22,
-                                color: AppColors.background,
+                                color: buttonContentColor,
                               ),
-                              Gap(5),
+                              const Gap(5),
                               CustomText(
                                 text: l10n.retryConnection,
-                                color: AppColors.background,
+                                color: buttonContentColor,
                                 weight: FontWeight.bold,
                               ),
                             ],
