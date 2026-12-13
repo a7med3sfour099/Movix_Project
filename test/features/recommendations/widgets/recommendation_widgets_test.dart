@@ -5,7 +5,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import 'package:movixapp/core/bottom_bar_cubit.dart';
 import 'package:movixapp/core/network/app_exceptions.dart';
+import 'package:movixapp/core/network/internet_cubit.dart';
 import 'package:movixapp/features/home/data/media_item.dart';
 import 'package:movixapp/features/recommendations/cubit/recommendation_cubit.dart';
 import 'package:movixapp/features/recommendations/cubit/recommendation_state.dart';
@@ -16,8 +18,12 @@ import 'package:movixapp/l10n/app_localizations.dart';
 
 class MockRecommendationCubit extends Mock implements RecommendationCubit {}
 
+class MockInternetCubit extends Mock implements InternetCubit {}
+
 void main() {
   late MockRecommendationCubit cubit;
+  late MockInternetCubit internetCubit;
+  late BottomBarCubit bottomBarCubit;
   late StreamController<RecommendationState> stateController;
 
   final testMovie = MediaItem(
@@ -36,18 +42,41 @@ void main() {
 
   setUp(() {
     cubit = MockRecommendationCubit();
+    internetCubit = MockInternetCubit();
+    bottomBarCubit = BottomBarCubit();
     stateController = StreamController<RecommendationState>.broadcast();
 
     when(() => cubit.stream).thenAnswer((_) => stateController.stream);
     when(() => cubit.retry()).thenAnswer((_) async {});
+
+    when(() => internetCubit.state).thenReturn(const InternetState());
+    when(
+      () => internetCubit.stream,
+    ).thenAnswer((_) => const Stream<InternetState>.empty());
   });
 
   tearDown(() async {
     await stateController.close();
+    await bottomBarCubit.close();
   });
 
   Future<AppLocalizations> getL10n() {
     return AppLocalizations.delegate.load(const Locale('en'));
+  }
+
+  Widget buildTestApp({required Widget home}) {
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<InternetCubit>.value(value: internetCubit),
+        BlocProvider<BottomBarCubit>.value(value: bottomBarCubit),
+      ],
+      child: MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: home,
+      ),
+    );
   }
 
   Future<void> pumpSection(
@@ -57,10 +86,7 @@ void main() {
     when(() => cubit.state).thenReturn(state);
 
     await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('en'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
+      buildTestApp(
         home: Scaffold(
           body: BlocProvider<RecommendationCubit>.value(
             value: cubit,
@@ -78,10 +104,7 @@ void main() {
     when(() => cubit.state).thenReturn(state);
 
     await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('en'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
+      buildTestApp(
         home: BlocProvider<RecommendationCubit>.value(
           value: cubit,
           child: const Recommendationsview(),
@@ -157,6 +180,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final viewL10n = await getL10n();
+
       expect(find.text(viewL10n.recommendations), findsOneWidget);
     });
   });
