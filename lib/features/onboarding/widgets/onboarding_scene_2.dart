@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/features/details/data/media_details.dart';
 import 'package:movixapp/features/home/data/media_item.dart';
 import 'package:movixapp/core/services/genres_service.dart';
@@ -24,7 +23,8 @@ class OnboardingScene2 extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           PosterImage(url: movie?.backdrop, radius: 0),
-          // Dark fade so the texts are easy to read.
+
+          // Keep the cinematic overlay to preserve text readability.
           DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -32,12 +32,13 @@ class OnboardingScene2 extends StatelessWidget {
                 end: Alignment.bottomCenter,
                 colors: [
                   Colors.black.withValues(alpha: 0.1),
-                  AppColors.background.withValues(alpha: 0.96),
+                  const Color(0xFF10251D).withValues(alpha: 0.96),
                 ],
                 stops: const [0.0, 0.8],
               ),
             ),
           ),
+
           Padding(
             padding: const EdgeInsets.all(12),
             child: Column(
@@ -47,8 +48,6 @@ class OnboardingScene2 extends StatelessWidget {
                   Expanded(
                     child: LayoutBuilder(
                       builder: (context, c) {
-                        // Scales the content down on small screens
-                        // so it never overflows.
                         return FittedBox(
                           fit: BoxFit.scaleDown,
                           alignment: AlignmentDirectional.bottomStart,
@@ -70,6 +69,8 @@ class OnboardingScene2 extends StatelessWidget {
 
   Widget _searchBar(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final primary = Theme.of(context).colorScheme.primary;
+
     return Container(
       height: 40,
       padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -80,7 +81,7 @@ class OnboardingScene2 extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Symbols.search, size: 18, color: AppColors.primary),
+          Icon(Symbols.search, size: 18, color: primary),
           const SizedBox(width: 8),
           Text(
             l10n.searchMoviesSeriesActors,
@@ -97,9 +98,12 @@ class OnboardingScene2 extends StatelessWidget {
 
   Widget _details(BuildContext context, MediaDetails movie) {
     final l10n = AppLocalizations.of(context)!;
+    final primary = Theme.of(context).colorScheme.primary;
+
     final match = (movie.rawRating * 10).round();
     final hours = movie.runtimeMinutes ~/ 60;
     final minutes = movie.runtimeMinutes % 60;
+
     final runtime = movie.isTv
         ? (movie.numberOfSeasons > 0
               ? '${movie.numberOfSeasons} ${movie.numberOfSeasons == 1 ? l10n.season : l10n.seasons}'
@@ -122,6 +126,7 @@ class OnboardingScene2 extends StatelessWidget {
       if (genre != null && genre.isNotEmpty) genre,
       runtime,
     ].where((value) => value.isNotEmpty).join(' · ');
+
     final cast = movie.cast.isEmpty ? null : movie.cast.first;
     final trending = data?.trending ?? [];
 
@@ -131,17 +136,13 @@ class OnboardingScene2 extends StatelessWidget {
       children: [
         Row(
           children: [
-            const Icon(
-              Symbols.auto_awesome,
-              size: 12,
-              color: AppColors.primary,
-            ),
+            Icon(Symbols.auto_awesome, size: 12, color: primary),
             const SizedBox(width: 5),
             Text(
               l10n.forYouMatch(match),
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'JakartaSans',
-                color: AppColors.primary,
+                color: primary,
                 fontSize: 9,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.8,
@@ -149,7 +150,9 @@ class OnboardingScene2 extends StatelessWidget {
             ),
           ],
         ),
+
         const SizedBox(height: 6),
+
         Text(
           movie.title,
           maxLines: 1,
@@ -161,7 +164,9 @@ class OnboardingScene2 extends StatelessWidget {
             fontWeight: FontWeight.w800,
           ),
         ),
+
         const SizedBox(height: 4),
+
         Row(
           children: [
             Text(
@@ -173,7 +178,7 @@ class OnboardingScene2 extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 10),
-            const Icon(Symbols.star, size: 13, color: AppColors.primary),
+            Icon(Symbols.star, size: 13, color: primary),
             const SizedBox(width: 3),
             Text(
               movie.rating,
@@ -186,8 +191,10 @@ class OnboardingScene2 extends StatelessWidget {
             ),
           ],
         ),
+
         if (cast != null) ...[
           const SizedBox(height: 12),
+
           GlassCard(
             padding: const EdgeInsets.all(10),
             child: Row(
@@ -197,7 +204,9 @@ class OnboardingScene2 extends StatelessWidget {
                   height: 36,
                   child: PosterImage(url: cast.image, radius: 18),
                 ),
+
                 const SizedBox(width: 10),
+
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -227,32 +236,34 @@ class OnboardingScene2 extends StatelessWidget {
                     ],
                   ),
                 ),
+
                 Text(
                   l10n.castAndStory,
                   style: TextStyle(
                     fontFamily: 'JakartaSans',
-                    color: AppColors.primary,
+                    color: primary,
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
+
                 const SizedBox(width: 3),
-                const Icon(
-                  Symbols.north_east,
-                  size: 12,
-                  color: AppColors.primary,
-                ),
+
+                Icon(Symbols.north_east, size: 12, color: primary),
               ],
             ),
           ),
         ],
+
         if (trending.length >= 2) ...[
           const SizedBox(height: 12),
+
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
               color: Colors.black.withValues(alpha: 0.35),
               borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -262,7 +273,7 @@ class OnboardingScene2 extends StatelessWidget {
                     Expanded(
                       child: Text(
                         l10n.trendingNow,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontFamily: 'JakartaSans',
                           color: Colors.white,
                           fontSize: 12,
@@ -270,23 +281,24 @@ class OnboardingScene2 extends StatelessWidget {
                         ),
                       ),
                     ),
+
                     Text(
                       l10n.newReleases,
                       style: TextStyle(
                         fontFamily: 'JakartaSans',
-                        color: AppColors.primary,
+                        color: primary,
                         fontSize: 10,
                       ),
                     ),
+
                     const SizedBox(width: 3),
-                    const Icon(
-                      Symbols.north_east,
-                      size: 11,
-                      color: AppColors.primary,
-                    ),
+
+                    Icon(Symbols.north_east, size: 11, color: primary),
                   ],
                 ),
+
                 const SizedBox(height: 8),
+
                 Row(
                   children: [
                     Expanded(child: _TrendingItem(item: trending[0], rank: 2)),
@@ -312,7 +324,10 @@ class _TrendingItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final primary = Theme.of(context).colorScheme.primary;
+
     final type = item.type == 'tv' ? l10n.tvShow : l10n.movie;
+
     final genre =
         GenresService.instance.forType(item.type)[item.genreId] ??
         (item.genreId == 878
@@ -330,7 +345,9 @@ class _TrendingItem extends StatelessWidget {
           height: 42,
           child: PosterImage(url: item.image, radius: 6),
         ),
+
         const SizedBox(width: 8),
+
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -346,6 +363,7 @@ class _TrendingItem extends StatelessWidget {
                   fontWeight: FontWeight.w700,
                 ),
               ),
+
               Text(
                 subtitle,
                 maxLines: 1,
@@ -356,11 +374,12 @@ class _TrendingItem extends StatelessWidget {
                   fontSize: 9,
                 ),
               ),
+
               Text(
                 l10n.thisWeekRank(rank),
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'JakartaSans',
-                  color: AppColors.primary,
+                  color: primary,
                   fontSize: 8,
                   fontWeight: FontWeight.w700,
                 ),

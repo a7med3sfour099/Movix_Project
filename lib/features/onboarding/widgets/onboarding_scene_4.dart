@@ -1,11 +1,11 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/features/home/data/media_item.dart';
 import 'package:movixapp/features/onboarding/data/onboarding_data.dart';
 import 'package:movixapp/features/onboarding/widgets/onboarding_parts.dart';
-import 'package:intl/intl.dart';
 import 'package:movixapp/l10n/app_localizations.dart';
 
 /// Page 4: favorites, watchlist, calendar and rating cards.
@@ -17,10 +17,14 @@ class OnboardingScene4 extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     final movie = data?.featured;
     final trending = data?.trending ?? [];
     final right = trending.isNotEmpty ? trending[0] : null;
     final left = trending.length > 1 ? trending[1] : null;
+
     // A different movie for the calendar, so it does not repeat a poster.
     final calendar = trending.length > 2
         ? trending[2]
@@ -29,11 +33,16 @@ class OnboardingScene4 extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(24),
       child: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: RadialGradient(
-            center: Alignment(0.0, -0.4),
+            center: const Alignment(0.0, -0.4),
             radius: 1.0,
-            colors: [AppColors.onboardingGradientStart, AppColors.background],
+            colors: isDark
+                ? const [
+                    AppColors.onboardingGradientStart,
+                    AppColors.background,
+                  ]
+                : const [Color(0xFFE5F0E9), LightColors.background],
           ),
         ),
         child: LayoutBuilder(
@@ -113,6 +122,8 @@ class OnboardingScene4 extends StatelessWidget {
 
   Widget _calendarCard(BuildContext context, MediaItem item) {
     final l10n = AppLocalizations.of(context)!;
+    final colorScheme = Theme.of(context).colorScheme;
+
     final date = DateTime.tryParse(item.date) ?? DateTime.now();
     final locale = Localizations.localeOf(context).toString();
 
@@ -138,7 +149,7 @@ class OnboardingScene4 extends StatelessWidget {
             width: 46,
             height: 50,
             decoration: BoxDecoration(
-              color: AppColors.primary,
+              color: colorScheme.primary,
               borderRadius: BorderRadius.circular(10),
             ),
             child: Column(
@@ -148,18 +159,18 @@ class OnboardingScene4 extends StatelessWidget {
                   Localizations.localeOf(context).languageCode == 'ar'
                       ? month
                       : month.toUpperCase(),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'JakartaSans',
-                    color: AppColors.background,
+                    color: colorScheme.onPrimary,
                     fontSize: 9,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
                 Text(
                   day,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'JakartaSans',
-                    color: AppColors.background,
+                    color: colorScheme.onPrimary,
                     fontSize: 19,
                     fontWeight: FontWeight.w800,
                   ),
@@ -176,7 +187,7 @@ class OnboardingScene4 extends StatelessWidget {
                   l10n.onYourCalendar,
                   style: TextStyle(
                     fontFamily: 'JakartaSans',
-                    color: AppColors.primary,
+                    color: colorScheme.primary,
                     fontSize: 9,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.8,
@@ -213,6 +224,8 @@ class OnboardingScene4 extends StatelessWidget {
 
   Widget _rateCard(BuildContext context, String title) {
     final l10n = AppLocalizations.of(context)!;
+    final primary = Theme.of(context).colorScheme.primary;
+
     return GlassCard(
       padding: const EdgeInsets.all(12),
       child: Column(
@@ -221,7 +234,7 @@ class OnboardingScene4 extends StatelessWidget {
         children: [
           Text(
             l10n.rateThisMovie,
-            style: TextStyle(
+            style: const TextStyle(
               fontFamily: 'JakartaSans',
               color: Colors.white,
               fontSize: 11,
@@ -229,15 +242,15 @@ class OnboardingScene4 extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          const Center(
+          Center(
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.star, size: 26, color: AppColors.primary),
-                Icon(Icons.star, size: 26, color: AppColors.primary),
-                Icon(Icons.star, size: 26, color: AppColors.primary),
-                Icon(Icons.star, size: 26, color: AppColors.primary),
-                Icon(Icons.star_border, size: 26, color: AppColors.primary),
+                Icon(Icons.star, size: 26, color: primary),
+                Icon(Icons.star, size: 26, color: primary),
+                Icon(Icons.star, size: 26, color: primary),
+                Icon(Icons.star, size: 26, color: primary),
+                Icon(Icons.star_border, size: 26, color: primary),
               ],
             ),
           ),

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:movixapp/Widgets/custom_elevated_button.dart';
-import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/features/onboarding/cubit/onboarding_cubit.dart';
 import 'package:movixapp/features/onboarding/data/onboarding_prefs.dart';
 import 'package:movixapp/features/onboarding/widgets/onboarding_dots.dart';
@@ -64,7 +63,7 @@ class OnboardingScreen extends StatelessWidget {
           final l10n = AppLocalizations.of(context)!;
 
           return Scaffold(
-            backgroundColor: AppColors.background,
+            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
             body: SafeArea(
               child: BlocBuilder<OnboardingCubit, OnboardingState>(
                 builder: (context, state) {
@@ -113,6 +112,8 @@ class OnboardingScreen extends StatelessWidget {
   }
 
   Widget _topBar(BuildContext context, AppLocalizations l10n) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 12),
       child: Row(
@@ -121,11 +122,11 @@ class OnboardingScreen extends StatelessWidget {
 
           const SizedBox(width: 8),
 
-          const Text(
+          Text(
             'MOVIX',
             style: TextStyle(
               fontFamily: 'JakartaSans',
-              color: AppColors.primary,
+              color: colorScheme.primary,
               fontSize: 18,
               fontWeight: FontWeight.w800,
               letterSpacing: 1,
@@ -140,7 +141,7 @@ class OnboardingScreen extends StatelessWidget {
               l10n.skip,
               style: TextStyle(
                 fontFamily: 'JakartaSans',
-                color: Colors.white.withValues(alpha: 0.7),
+                color: colorScheme.onSurface.withValues(alpha: 0.7),
                 fontSize: 13,
               ),
             ),

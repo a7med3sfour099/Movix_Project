@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:movixapp/core/constants/app_colors.dart';
 
 /// The small dots under the page. The current page is a longer green pill.
 class OnboardingDots extends StatelessWidget {
@@ -10,6 +9,8 @@ class OnboardingDots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -21,8 +22,8 @@ class OnboardingDots extends StatelessWidget {
             height: 6,
             decoration: BoxDecoration(
               color: i == current
-                  ? AppColors.primary
-                  : Colors.white.withValues(alpha: 0.25),
+                  ? colorScheme.primary
+                  : colorScheme.onSurface.withValues(alpha: 0.25),
               borderRadius: BorderRadius.circular(3),
             ),
           ),
