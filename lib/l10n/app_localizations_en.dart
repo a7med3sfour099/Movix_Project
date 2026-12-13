@@ -497,6 +497,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get maleActors => 'Actors (Male)';
 
   @override
+  String get photosGallery => 'Photos Gallery';
+
+  @override
+  String viewAllPhotos(int count) {
+    return 'View all $count photos';
+  }
+
+  @override
+  String get noActorsFound => 'No actors found';
+
+  @override
+  String get noBiographyAvailable => 'No biography available yet.';
+
+  @override
+  String get biography => 'Biography';
+
+  @override
+  String get knownAliases => 'Known Aliases';
+
+  @override
+  String popularity(String value) {
+    return 'Popularity $value';
+  }
+
+  @override
   String get filter => 'Filter';
 
   @override
@@ -809,4 +834,465 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noRemindersScheduled => 'No reminders scheduled yet';
+
+  @override
+  String get searchComment =>
+      '--------------------Search----------------------------';
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String filterWithCount(int count) {
+    return 'Filter ($count)';
+  }
+
+  @override
+  String get ascending => 'Asc';
+
+  @override
+  String get descending => 'Desc';
+
+  @override
+  String get arabicOnly => 'Arabic';
+
+  @override
+  String get searchEmptyHint => 'Search for movies, TV shows and actors';
+
+  @override
+  String get searchHistory => 'Search History';
+
+  @override
+  String get recentlyViewed => 'Recently Viewed';
+
+  @override
+  String get noSearchResults => 'No results found';
+
+  @override
+  String get noResultsMatchFilters => 'No results match your filters';
+
+  @override
+  String get allTime => 'All Time';
+
+  @override
+  String get older => 'Older';
+
+  @override
+  String decade(int decade) {
+    return '${decade}s';
+  }
+
+  @override
+  String get rating => 'Rating';
+
+  @override
+  String get releaseDate => 'Release Date';
+
+  @override
+  String get title => 'Title';
+
+  @override
+  String get leastPopularFirst => 'Least popular first';
+
+  @override
+  String get mostPopularFirst => 'Most popular first';
+
+  @override
+  String get oldestFirst => 'Oldest first';
+
+  @override
+  String get newestFirst => 'Newest first';
+
+  @override
+  String get reset => 'Reset';
+
+  @override
+  String get releaseYear => 'Release Year';
+
+  @override
+  String get any => 'Any';
+
+  @override
+  String get noGenresAvailable => 'No genres available';
+
+  @override
+  String get actor => 'Actor';
+
+  @override
+  String get actress => 'Actress';
+
+  @override
+  String get searchMoviesTvActorsHint => 'Search movies, TV shows, actors...';
+
+  @override
+  String get sortPopularity => 'Popularity';
+
+  @override
+  String get sortRating => 'Rating';
+
+  @override
+  String get sortReleaseDate => 'Release Date';
+
+  @override
+  String get sortTitle => 'Title';
+
+  @override
+  String get filters => 'Filters';
+
+  @override
+  String get filterRating => 'Rating';
+
+  @override
+  String get detailsComment =>
+      '--------------------Details----------------------------';
+
+  @override
+  String get movieDetails => 'Movie Details';
+
+  @override
+  String get tvShowDetails => 'TV Show Details';
+
+  @override
+  String get cast => 'Cast';
+
+  @override
+  String get notReleasedYet => 'Not released yet';
+
+  @override
+  String get overview => 'Overview';
+
+  @override
+  String get noOverviewAvailable => 'No overview available yet.';
+
+  @override
+  String get averageRating => 'Average Rating';
+
+  @override
+  String get officialTrailer => 'Official Trailer';
+
+  @override
+  String get trailerNotAvailable => 'Trailer not available yet';
+
+  @override
+  String get castNotAnnouncedYet => 'Cast not announced yet';
+
+  @override
+  String get watchSeries => 'Watch Series';
+
+  @override
+  String get watchMovie => 'Watch Movie';
+
+  @override
+  String get watchingSoon => 'WATCHING SOON';
+
+  @override
+  String get comingSoon => 'COMING SOON';
+
+  @override
+  String get stayTuned => 'STAY TUNED';
+
+  @override
+  String get season => 'Season';
+
+  @override
+  String get seasons => 'Seasons';
+
+  @override
+  String get hours => 'h';
+
+  @override
+  String get minutes => 'm';
+
+  @override
+  String get rateNow => 'Rate Now';
+
+  @override
+  String get favorite => 'Favorite';
+
+  @override
+  String get watched => 'Watched';
+
+  @override
+  String get removeFromWatchlistDescription =>
+      'Are you sure you want to remove this movie from your watchlist? It will no longer appear in your saved library.';
+
+  @override
+  String get removeFromFavoritesTitle => 'Remove from favorites?';
+
+  @override
+  String get removeFromFavoritesDescription =>
+      'Are you sure you want to remove this movie from your favorites? It will no longer appear in your saved library.';
+
+  @override
+  String get removeFromHistoryTitle => 'Remove from history?';
+
+  @override
+  String get removeFromHistoryDescription =>
+      'Are you sure you want to remove this title from your history? It will no longer count as watched.';
+
+  @override
+  String get selectedRating => 'Selected rating';
+
+  @override
+  String get alreadyWatchedCannotAddWatchlist =>
+      'Already watched, so it can\'t go to the watchlist';
+
+  @override
+  String get addedToHistory => 'Added to history';
+
+  @override
+  String get rateThisMovie => 'Rate this Movie';
+
+  @override
+  String get rateThisTvShow => 'Rate this TV Show';
+
+  @override
+  String get howWouldYouRateIt => 'How would you rate it?';
+
+  @override
+  String get selectYourRating => 'Select your rating';
+
+  @override
+  String get submitRating => 'Submit Rating';
+
+  @override
+  String get onboardingComment =>
+      '--------------------OnBoarding----------------------------';
+
+  @override
+  String get onboardingTagline1 => 'Your taste. Your universe.';
+
+  @override
+  String get onboardingTitle1 => 'Discover what you love';
+
+  @override
+  String get onboardingDescription1 =>
+      'Movies or series? Pick your genres and languages. We\'ll find the stories that feel like you.';
+
+  @override
+  String get onboardingTagline2 => 'Search less. Watch more.';
+
+  @override
+  String get onboardingTitle2 => 'Find your next movie';
+
+  @override
+  String get onboardingDescription2 =>
+      'Search movies, series, and actors in one place. Filter by type, jump into any title, and meet the people behind it.';
+
+  @override
+  String get onboardingTagline3 => 'Every story, in detail.';
+
+  @override
+  String get onboardingTitle3 => 'Explore every story';
+
+  @override
+  String get onboardingDescription3 =>
+      'Open any title to see its story, cast, ratings, and release details. Everything you need to pick your next watch, all in one place.';
+
+  @override
+  String get onboardingTagline4 => 'Your stories. Always with you.';
+
+  @override
+  String get onboardingTitle4 => 'Keep your movie world with you';
+
+  @override
+  String get onboardingDescription4 =>
+      'Save the ones you love, rate what you\'ve watched, and never miss what\'s next. Your lists come along even offline.';
+
+  @override
+  String get getStarted => 'Get Started';
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get skip => 'Skip';
+
+  @override
+  String get setYourScene => 'Set your scene.';
+
+  @override
+  String get pickTypeAndGenres => 'Pick your type and genres.';
+
+  @override
+  String get scienceFictionGenre => 'Sci-fi';
+
+  @override
+  String get mysteryGenre => 'Mystery';
+
+  @override
+  String get romanceGenre => 'Romance';
+
+  @override
+  String get trendingTopRatedUpcoming =>
+      'Trending, top-rated, and upcoming, made for you';
+
+  @override
+  String get searchMoviesSeriesActors => 'Search movies, series, actors';
+
+  @override
+  String forYouMatch(int match) {
+    return 'FOR YOU · $match% MATCH';
+  }
+
+  @override
+  String playsCharacter(String character) {
+    return 'Plays $character';
+  }
+
+  @override
+  String get castAndStory => 'Cast & story';
+
+  @override
+  String get trendingNow => 'Trending now';
+
+  @override
+  String get newReleases => 'New releases';
+
+  @override
+  String thisWeekRank(int rank) {
+    return '#$rank THIS WEEK';
+  }
+
+  @override
+  String get adventureGenre => 'Adventure';
+
+  @override
+  String get aboutTheFilm => 'ABOUT THE FILM';
+
+  @override
+  String asCharacter(String character) {
+    return 'as $character';
+  }
+
+  @override
+  String get fullCast => 'Full cast';
+
+  @override
+  String get ratings => 'Ratings';
+
+  @override
+  String get details => 'Details';
+
+  @override
+  String get favorites => 'Favorites';
+
+  @override
+  String get released => 'Released';
+
+  @override
+  String get premieres => 'Premieres';
+
+  @override
+  String get onYourCalendar => 'ON YOUR CALENDAR';
+
+  @override
+  String calendarMediaDate(String type, String verb, String month, String day) {
+    return '$type · $verb $month $day';
+  }
+
+  @override
+  String get onboardingFeaturedOverview =>
+      'Beloved heroes from three distinct universes are set on a deadly collision course and face an existential threat unlike anything they\'ve ever encountered.';
+
+  @override
+  String get offlineComment =>
+      '--------------------Offline----------------------------';
+
+  @override
+  String get loginRequired => 'Login Required';
+
+  @override
+  String get guestModeDescription =>
+      'Sign in to your account to explore this content and enjoy the full MOVIX experience.';
+
+  @override
+  String get youreOffline => 'You\'re Offline';
+
+  @override
+  String get offlineDescription =>
+      'Displaying cached favorites and watchlist. Please check your network to sync new data.';
+
+  @override
+  String get goToLibrary => 'Go to Library';
+
+  @override
+  String get retryConnection => 'Retry connection';
+
+  @override
+  String get internetNoConnection =>
+      'No internet connection. Please try again.';
+
+  @override
+  String get internetUnknownError => 'Something went wrong. Please try again.';
+
+  @override
+  String get libraryComment =>
+      '--------------------Library----------------------------';
+
+  @override
+  String get library => 'Library';
+
+  @override
+  String get history => 'History';
+
+  @override
+  String get noFavoritesYet => 'No favorites yet';
+
+  @override
+  String get savedMoviesAndShowsAppearHere =>
+      'Saved movies and shows will show up here';
+
+  @override
+  String get yourWatchlistIsEmpty => 'Your watchlist is empty';
+
+  @override
+  String get noHistoryYet => 'No history yet';
+
+  @override
+  String get watchedMoviesAndShowsAppearHere =>
+      'Movies and shows you mark as watched will show up here';
+
+  @override
+  String nothingForFilter(String filter) {
+    return 'Nothing here for \"$filter\"';
+  }
+
+  @override
+  String get addedToFavorites => 'Added to favorites';
+
+  @override
+  String get removedFromFavorites => 'Removed from favorites';
+
+  @override
+  String get removedFromHistory => 'Removed from history';
+
+  @override
+  String get addedToWatchlist => 'Added to watchlist';
+
+  @override
+  String get removedFromWatchlist => 'Removed from watchlist';
+
+  @override
+  String get removeMovieFromFavoritesConfirmation =>
+      'Are you sure you want to remove this movie from your favorites? It will no longer appear in your saved library.';
+
+  @override
+  String get inHistory => 'In history';
+
+  @override
+  String get addToHistory => 'Add to history';
+
+  @override
+  String get deleteFromHistoryTitle => 'Delete from history';
+
+  @override
+  String get removeHistoryItemConfirmation =>
+      'Are you sure you want to remove this item?';
+
+  @override
+  String get inFavorites => 'In favorites';
+
+  @override
+  String get addToFavorites => 'Add to favorites';
 }

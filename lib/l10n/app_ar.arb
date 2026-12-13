@@ -152,6 +152,27 @@
   "allActors": "كل الممثلين",
   "actresses": "الممثلات",
   "maleActors": "الممثلون",
+  "photosGallery": "معرض الصور",
+  "viewAllPhotos": "عرض جميع الصور ({count})",
+  "@viewAllPhotos": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noActorsFound": "لم يتم العثور على ممثلين",
+  "noBiographyAvailable": "لا توجد سيرة ذاتية متاحة حاليًا.",
+  "biography": "السيرة الذاتية",
+  "knownAliases": "الأسماء البديلة",
+  "popularity": "الشعبية {value}",
+  "@popularity": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "filter": "تصفية",
   "show": "عرض",
   "sortBy": "ترتيب حسب",
@@ -288,5 +309,211 @@
   "addReminder": "إضافة تذكير",
   "today": "اليوم",
   "tomorrow": "غدًا",
-  "noRemindersScheduled": "لا توجد تذكيرات مجدولة حتى الآن"
+  "noRemindersScheduled": "لا توجد تذكيرات مجدولة حتى الآن",
+  "searchComment": "-------------------Search----------------------------",
+  "search": "بحث",
+  "filterWithCount": "تصفية ({count})",
+  "ascending": "تصاعدي",
+  "descending": "تنازلي",
+  "arabicOnly": "المحتوى العربي",
+  "searchEmptyHint": "ابحث عن الأفلام والمسلسلات والممثلين",
+  "searchHistory": "سجل البحث",
+  "recentlyViewed": "شوهد مؤخرًا",
+  "noSearchResults": "لم يتم العثور على نتائج",
+  "noResultsMatchFilters": "لا توجد نتائج تطابق عوامل التصفية",
+  "allTime": "كل الفترات",
+  "older": "أقدم",
+  "decade": "عقد {decade}",
+  "rating": "التقييم",
+  "releaseDate": "تاريخ الإصدار",
+  "title": "الاسم",
+  "leastPopularFirst": "الأقل شعبية أولًا",
+  "mostPopularFirst": "الأكثر شعبية أولًا",
+  "oldestFirst": "الأقدم أولًا",
+  "newestFirst": "الأحدث أولًا",
+  "reset": "إعادة تعيين",
+  "releaseYear": "سنة الإصدار",
+  "any": "أي تقييم",
+  "noGenresAvailable": "لا توجد تصنيفات متاحة",
+  "actor": "ممثل",
+  "actress": "ممثلة",
+  "@filterWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@decade": {
+    "placeholders": {
+      "decade": {
+        "type": "int"
+      }
+    }
+  },
+  "searchMoviesTvActorsHint": "ابحث عن الأفلام والمسلسلات والممثلين...",
+  "sortPopularity": "الشعبية",
+  "sortRating": "التقييم",
+  "sortReleaseDate": "تاريخ الإصدار",
+  "sortTitle": "العنوان",
+  "filters": "الفلاتر",
+  "filterRating": "التقييم",
+  "detailsComment": "-------------------Details----------------------------",
+  "movieDetails": "تفاصيل الفيلم",
+  "tvShowDetails": "تفاصيل المسلسل",
+  "cast": "طاقم العمل",
+  "notReleasedYet": "لم يُعرض بعد",
+  "overview": "نظرة عامة",
+  "noOverviewAvailable": "لا توجد نبذة متاحة حاليًا.",
+  "averageRating": "متوسط التقييم",
+  "officialTrailer": "الإعلان الرسمي",
+  "trailerNotAvailable": "الإعلان غير متاح حاليًا",
+  "castNotAnnouncedYet": "لم يتم الإعلان عن طاقم العمل بعد",
+  "watchSeries": "مشاهدة المسلسل",
+  "watchMovie": "مشاهدة الفيلم",
+  "watchingSoon": "قريبًا",
+  "comingSoon": "سيُعرض قريبًا",
+  "stayTuned": "ترقبوا",
+  "season": "موسم",
+  "seasons": "مواسم",
+  "hours": "س",
+  "minutes": "د",
+  "rateNow": "قيّم الآن",
+  "favorite": "المفضلة",
+  "watched": "تمت مشاهدته",
+  "removeFromWatchlistDescription": "هل أنت متأكد أنك تريد إزالة هذا الفيلم من قائمة المشاهدة؟ لن يظهر بعد ذلك في مكتبتك المحفوظة.",
+  "removeFromFavoritesTitle": "إزالة من المفضلة؟",
+  "removeFromFavoritesDescription": "هل أنت متأكد أنك تريد إزالة هذا الفيلم من المفضلة؟ لن يظهر بعد ذلك في مكتبتك المحفوظة.",
+  "removeFromHistoryTitle": "إزالة من السجل؟",
+  "removeFromHistoryDescription": "هل أنت متأكد أنك تريد إزالة هذا العمل من سجلك؟ لن يُحتسب بعد ذلك كمحتوى شاهدته.",
+  "selectedRating": "التقييم المحدد",
+  "alreadyWatchedCannotAddWatchlist": "لقد شاهدت هذا العمل بالفعل، لذلك لا يمكن إضافته إلى قائمة المشاهدة",
+  "addedToHistory": "تمت الإضافة إلى السجل",
+  "rateThisMovie": "قيّم هذا الفيلم",
+  "rateThisTvShow": "قيّم هذا المسلسل",
+  "howWouldYouRateIt": "ما تقييمك لهذا العمل؟",
+  "selectYourRating": "اختر تقييمك",
+  "submitRating": "إرسال التقييم",
+  "onboardingComment": "-------------------OnBoarding----------------------------",
+  "onboardingTagline1": "ذوقك الخاص، وعالمك المميز.",
+  "onboardingTitle1": "اكتشف ما تحب",
+  "onboardingDescription1": "أفلام أم مسلسلات؟ اختر الأنواع واللغات التي تفضلها، وسنجد لك القصص المناسبة لذوقك.",
+  "onboardingTagline2": "ابحث أقل، واستمتع أكثر.",
+  "onboardingTitle2": "اكتشف فيلمك القادم",
+  "onboardingDescription2": "ابحث عن الأفلام والمسلسلات والممثلين في مكان واحد. حدد النوع، وانتقل إلى أي عمل، واكتشف الأشخاص وراءه.",
+  "onboardingTagline3": "كل قصة، بكل تفاصيلها.",
+  "onboardingTitle3": "استكشف كل قصة",
+  "onboardingDescription3": "افتح أي عمل للاطلاع على قصته وطاقم التمثيل والتقييمات وتفاصيل الإصدار. كل ما تحتاجه لاختيار ما ستشاهده بعد ذلك في مكان واحد.",
+  "onboardingTagline4": "قصصك معك دائمًا.",
+  "onboardingTitle4": "احتفظ بعالمك السينمائي معك",
+  "onboardingDescription4": "احفظ أعمالك المفضلة، وقيّم ما شاهدته، ولا تفوّت الإصدارات القادمة. قوائمك متاحة لك حتى دون اتصال بالإنترنت.",
+  "getStarted": "ابدأ الآن",
+  "next": "التالي",
+  "skip": "تخطي",
+  "setYourScene": "خصص عالمك السينمائي.",
+  "pickTypeAndGenres": "اختر نوع المحتوى والأنواع التي تفضلها.",
+  "scienceFictionGenre": "خيال علمي",
+  "mysteryGenre": "غموض",
+  "romanceGenre": "رومانسي",
+  "trendingTopRatedUpcoming": "الأكثر رواجًا وتقييمًا والإصدارات القادمة، خصيصًا لك",
+  "searchMoviesSeriesActors": "ابحث عن الأفلام والمسلسلات والممثلين",
+  "forYouMatch": "مقترح لك · تطابق بنسبة {match}٪",
+  "@forYouMatch": {
+    "placeholders": {
+      "match": {
+        "type": "int"
+      }
+    }
+  },
+  "playsCharacter": "بدور {character}",
+  "@playsCharacter": {
+    "placeholders": {
+      "character": {
+        "type": "String"
+      }
+    }
+  },
+  "castAndStory": "طاقم العمل والقصة",
+  "trendingNow": "الرائج الآن",
+  "newReleases": "الإصدارات الجديدة",
+  "thisWeekRank": "الترتيب #{rank} هذا الأسبوع",
+  "@thisWeekRank": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "adventureGenre": "مغامرة",
+  "aboutTheFilm": "عن الفيلم",
+  "asCharacter": "بدور {character}",
+  "@asCharacter": {
+    "placeholders": {
+      "character": {
+        "type": "String"
+      }
+    }
+  },
+  "fullCast": "طاقم التمثيل بالكامل",
+  "ratings": "التقييمات",
+  "details": "التفاصيل",
+  "favorites": "المفضلة",
+  "released": "صدر",
+  "premieres": "يُعرض لأول مرة",
+  "onYourCalendar": "على تقويمك",
+  "calendarMediaDate": "{type} · {verb} {day} {month}",
+  "@calendarMediaDate": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "verb": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingFeaturedOverview": "يواجه أبطال محبوبون من ثلاثة عوالم مختلفة مصيرًا مشتركًا وخطرًا وجوديًا غير مسبوق.",
+  "offlineComment": "--------------------Offline----------------------------",
+  "loginRequired": "تسجيل الدخول مطلوب",
+  "guestModeDescription": "سجّل الدخول إلى حسابك لاستكشاف هذا المحتوى والاستمتاع بتجربة MOVIX الكاملة.",
+  "youreOffline": "أنت غير متصل بالإنترنت",
+  "offlineDescription": "يتم عرض المفضلة وقائمة المشاهدة المحفوظة. يُرجى التحقق من اتصالك بالإنترنت لمزامنة البيانات الجديدة.",
+  "goToLibrary": "الانتقال إلى المكتبة",
+  "retryConnection": "إعادة المحاولة",
+  "internetNoConnection": "لا يوجد اتصال بالإنترنت. يُرجى المحاولة مرة أخرى.",
+  "internetUnknownError": "حدث خطأ غير متوقع. يُرجى المحاولة مرة أخرى.",
+  "libraryComment": "--------------------Library----------------------------",
+  "library": "مكتبتي",
+  "history": "سجل المشاهدة",
+  "noFavoritesYet": "لا توجد مفضلات حتى الآن",
+  "savedMoviesAndShowsAppearHere": "ستظهر الأفلام والمسلسلات التي تحفظها هنا",
+  "yourWatchlistIsEmpty": "قائمة المشاهدة فارغة",
+  "noHistoryYet": "لا يوجد سجل مشاهدة حتى الآن",
+  "watchedMoviesAndShowsAppearHere": "ستظهر هنا الأفلام والمسلسلات التي تحددها كمُشاهدة",
+  "nothingForFilter": "لا توجد عناصر ضمن تصنيف \"{filter}\"",
+  "@nothingForFilter": {
+    "placeholders": {
+      "filter": {
+        "type": "String"
+      }
+    }
+  },
+  "addedToFavorites": "تمت الإضافة إلى المفضلة",
+  "removedFromFavorites": "تمت الإزالة من المفضلة",
+  "removedFromHistory": "تمت الإزالة من سجل المشاهدة",
+  "addedToWatchlist": "تمت الإضافة إلى قائمة المشاهدة",
+  "removedFromWatchlist": "تمت الإزالة من قائمة المشاهدة",
+  "removeMovieFromFavoritesConfirmation": "هل أنت متأكد أنك تريد إزالة هذا الفيلم من المفضلة؟ لن يظهر بعد ذلك ضمن العناصر المحفوظة في مكتبتك.",
+  "inHistory": "في سجل المشاهدة",
+  "addToHistory": "إضافة إلى سجل المشاهدة",
+  "deleteFromHistoryTitle": "حذف من سجل المشاهدة",
+  "removeHistoryItemConfirmation": "هل أنت متأكد أنك تريد إزالة هذا العنصر من سجل المشاهدة؟",
+  "inFavorites": "في المفضلة",
+  "addToFavorites": "إضافة إلى المفضلة"
 }

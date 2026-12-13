@@ -1010,6 +1010,48 @@ abstract class AppLocalizations {
   /// **'Actors (Male)'**
   String get maleActors;
 
+  /// No description provided for @photosGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos Gallery'**
+  String get photosGallery;
+
+  /// No description provided for @viewAllPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'View all {count} photos'**
+  String viewAllPhotos(int count);
+
+  /// No description provided for @noActorsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No actors found'**
+  String get noActorsFound;
+
+  /// No description provided for @noBiographyAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No biography available yet.'**
+  String get noBiographyAvailable;
+
+  /// No description provided for @biography.
+  ///
+  /// In en, this message translates to:
+  /// **'Biography'**
+  String get biography;
+
+  /// No description provided for @knownAliases.
+  ///
+  /// In en, this message translates to:
+  /// **'Known Aliases'**
+  String get knownAliases;
+
+  /// No description provided for @popularity.
+  ///
+  /// In en, this message translates to:
+  /// **'Popularity {value}'**
+  String popularity(String value);
+
   /// No description provided for @filter.
   ///
   /// In en, this message translates to:
@@ -1579,6 +1621,852 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No reminders scheduled yet'**
   String get noRemindersScheduled;
+
+  /// No description provided for @searchComment.
+  ///
+  /// In en, this message translates to:
+  /// **'--------------------Search----------------------------'**
+  String get searchComment;
+
+  /// No description provided for @search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get search;
+
+  /// No description provided for @filterWithCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter ({count})'**
+  String filterWithCount(int count);
+
+  /// No description provided for @ascending.
+  ///
+  /// In en, this message translates to:
+  /// **'Asc'**
+  String get ascending;
+
+  /// No description provided for @descending.
+  ///
+  /// In en, this message translates to:
+  /// **'Desc'**
+  String get descending;
+
+  /// No description provided for @arabicOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic'**
+  String get arabicOnly;
+
+  /// No description provided for @searchEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for movies, TV shows and actors'**
+  String get searchEmptyHint;
+
+  /// No description provided for @searchHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Search History'**
+  String get searchHistory;
+
+  /// No description provided for @recentlyViewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently Viewed'**
+  String get recentlyViewed;
+
+  /// No description provided for @noSearchResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No results found'**
+  String get noSearchResults;
+
+  /// No description provided for @noResultsMatchFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'No results match your filters'**
+  String get noResultsMatchFilters;
+
+  /// No description provided for @allTime.
+  ///
+  /// In en, this message translates to:
+  /// **'All Time'**
+  String get allTime;
+
+  /// No description provided for @older.
+  ///
+  /// In en, this message translates to:
+  /// **'Older'**
+  String get older;
+
+  /// No description provided for @decade.
+  ///
+  /// In en, this message translates to:
+  /// **'{decade}s'**
+  String decade(int decade);
+
+  /// No description provided for @rating.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get rating;
+
+  /// No description provided for @releaseDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Release Date'**
+  String get releaseDate;
+
+  /// No description provided for @title.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get title;
+
+  /// No description provided for @leastPopularFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Least popular first'**
+  String get leastPopularFirst;
+
+  /// No description provided for @mostPopularFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Most popular first'**
+  String get mostPopularFirst;
+
+  /// No description provided for @oldestFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest first'**
+  String get oldestFirst;
+
+  /// No description provided for @newestFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest first'**
+  String get newestFirst;
+
+  /// No description provided for @reset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get reset;
+
+  /// No description provided for @releaseYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Release Year'**
+  String get releaseYear;
+
+  /// No description provided for @any.
+  ///
+  /// In en, this message translates to:
+  /// **'Any'**
+  String get any;
+
+  /// No description provided for @noGenresAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No genres available'**
+  String get noGenresAvailable;
+
+  /// No description provided for @actor.
+  ///
+  /// In en, this message translates to:
+  /// **'Actor'**
+  String get actor;
+
+  /// No description provided for @actress.
+  ///
+  /// In en, this message translates to:
+  /// **'Actress'**
+  String get actress;
+
+  /// No description provided for @searchMoviesTvActorsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search movies, TV shows, actors...'**
+  String get searchMoviesTvActorsHint;
+
+  /// No description provided for @sortPopularity.
+  ///
+  /// In en, this message translates to:
+  /// **'Popularity'**
+  String get sortPopularity;
+
+  /// No description provided for @sortRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get sortRating;
+
+  /// No description provided for @sortReleaseDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Release Date'**
+  String get sortReleaseDate;
+
+  /// No description provided for @sortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get sortTitle;
+
+  /// No description provided for @filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get filters;
+
+  /// No description provided for @filterRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get filterRating;
+
+  /// No description provided for @detailsComment.
+  ///
+  /// In en, this message translates to:
+  /// **'--------------------Details----------------------------'**
+  String get detailsComment;
+
+  /// No description provided for @movieDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Movie Details'**
+  String get movieDetails;
+
+  /// No description provided for @tvShowDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'TV Show Details'**
+  String get tvShowDetails;
+
+  /// No description provided for @cast.
+  ///
+  /// In en, this message translates to:
+  /// **'Cast'**
+  String get cast;
+
+  /// No description provided for @notReleasedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not released yet'**
+  String get notReleasedYet;
+
+  /// No description provided for @overview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get overview;
+
+  /// No description provided for @noOverviewAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No overview available yet.'**
+  String get noOverviewAvailable;
+
+  /// No description provided for @averageRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Average Rating'**
+  String get averageRating;
+
+  /// No description provided for @officialTrailer.
+  ///
+  /// In en, this message translates to:
+  /// **'Official Trailer'**
+  String get officialTrailer;
+
+  /// No description provided for @trailerNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Trailer not available yet'**
+  String get trailerNotAvailable;
+
+  /// No description provided for @castNotAnnouncedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Cast not announced yet'**
+  String get castNotAnnouncedYet;
+
+  /// No description provided for @watchSeries.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch Series'**
+  String get watchSeries;
+
+  /// No description provided for @watchMovie.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch Movie'**
+  String get watchMovie;
+
+  /// No description provided for @watchingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'WATCHING SOON'**
+  String get watchingSoon;
+
+  /// No description provided for @comingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'COMING SOON'**
+  String get comingSoon;
+
+  /// No description provided for @stayTuned.
+  ///
+  /// In en, this message translates to:
+  /// **'STAY TUNED'**
+  String get stayTuned;
+
+  /// No description provided for @season.
+  ///
+  /// In en, this message translates to:
+  /// **'Season'**
+  String get season;
+
+  /// No description provided for @seasons.
+  ///
+  /// In en, this message translates to:
+  /// **'Seasons'**
+  String get seasons;
+
+  /// No description provided for @hours.
+  ///
+  /// In en, this message translates to:
+  /// **'h'**
+  String get hours;
+
+  /// No description provided for @minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'m'**
+  String get minutes;
+
+  /// No description provided for @rateNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate Now'**
+  String get rateNow;
+
+  /// No description provided for @favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite'**
+  String get favorite;
+
+  /// No description provided for @watched.
+  ///
+  /// In en, this message translates to:
+  /// **'Watched'**
+  String get watched;
+
+  /// No description provided for @removeFromWatchlistDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to remove this movie from your watchlist? It will no longer appear in your saved library.'**
+  String get removeFromWatchlistDescription;
+
+  /// No description provided for @removeFromFavoritesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favorites?'**
+  String get removeFromFavoritesTitle;
+
+  /// No description provided for @removeFromFavoritesDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to remove this movie from your favorites? It will no longer appear in your saved library.'**
+  String get removeFromFavoritesDescription;
+
+  /// No description provided for @removeFromHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from history?'**
+  String get removeFromHistoryTitle;
+
+  /// No description provided for @removeFromHistoryDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to remove this title from your history? It will no longer count as watched.'**
+  String get removeFromHistoryDescription;
+
+  /// No description provided for @selectedRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected rating'**
+  String get selectedRating;
+
+  /// No description provided for @alreadyWatchedCannotAddWatchlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Already watched, so it can\'t go to the watchlist'**
+  String get alreadyWatchedCannotAddWatchlist;
+
+  /// No description provided for @addedToHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to history'**
+  String get addedToHistory;
+
+  /// No description provided for @rateThisMovie.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate this Movie'**
+  String get rateThisMovie;
+
+  /// No description provided for @rateThisTvShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate this TV Show'**
+  String get rateThisTvShow;
+
+  /// No description provided for @howWouldYouRateIt.
+  ///
+  /// In en, this message translates to:
+  /// **'How would you rate it?'**
+  String get howWouldYouRateIt;
+
+  /// No description provided for @selectYourRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Select your rating'**
+  String get selectYourRating;
+
+  /// No description provided for @submitRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit Rating'**
+  String get submitRating;
+
+  /// No description provided for @onboardingComment.
+  ///
+  /// In en, this message translates to:
+  /// **'--------------------OnBoarding----------------------------'**
+  String get onboardingComment;
+
+  /// No description provided for @onboardingTagline1.
+  ///
+  /// In en, this message translates to:
+  /// **'Your taste. Your universe.'**
+  String get onboardingTagline1;
+
+  /// No description provided for @onboardingTitle1.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover what you love'**
+  String get onboardingTitle1;
+
+  /// No description provided for @onboardingDescription1.
+  ///
+  /// In en, this message translates to:
+  /// **'Movies or series? Pick your genres and languages. We\'ll find the stories that feel like you.'**
+  String get onboardingDescription1;
+
+  /// No description provided for @onboardingTagline2.
+  ///
+  /// In en, this message translates to:
+  /// **'Search less. Watch more.'**
+  String get onboardingTagline2;
+
+  /// No description provided for @onboardingTitle2.
+  ///
+  /// In en, this message translates to:
+  /// **'Find your next movie'**
+  String get onboardingTitle2;
+
+  /// No description provided for @onboardingDescription2.
+  ///
+  /// In en, this message translates to:
+  /// **'Search movies, series, and actors in one place. Filter by type, jump into any title, and meet the people behind it.'**
+  String get onboardingDescription2;
+
+  /// No description provided for @onboardingTagline3.
+  ///
+  /// In en, this message translates to:
+  /// **'Every story, in detail.'**
+  String get onboardingTagline3;
+
+  /// No description provided for @onboardingTitle3.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore every story'**
+  String get onboardingTitle3;
+
+  /// No description provided for @onboardingDescription3.
+  ///
+  /// In en, this message translates to:
+  /// **'Open any title to see its story, cast, ratings, and release details. Everything you need to pick your next watch, all in one place.'**
+  String get onboardingDescription3;
+
+  /// No description provided for @onboardingTagline4.
+  ///
+  /// In en, this message translates to:
+  /// **'Your stories. Always with you.'**
+  String get onboardingTagline4;
+
+  /// No description provided for @onboardingTitle4.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your movie world with you'**
+  String get onboardingTitle4;
+
+  /// No description provided for @onboardingDescription4.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the ones you love, rate what you\'ve watched, and never miss what\'s next. Your lists come along even offline.'**
+  String get onboardingDescription4;
+
+  /// No description provided for @getStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Started'**
+  String get getStarted;
+
+  /// No description provided for @next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get next;
+
+  /// No description provided for @skip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get skip;
+
+  /// No description provided for @setYourScene.
+  ///
+  /// In en, this message translates to:
+  /// **'Set your scene.'**
+  String get setYourScene;
+
+  /// No description provided for @pickTypeAndGenres.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick your type and genres.'**
+  String get pickTypeAndGenres;
+
+  /// No description provided for @scienceFictionGenre.
+  ///
+  /// In en, this message translates to:
+  /// **'Sci-fi'**
+  String get scienceFictionGenre;
+
+  /// No description provided for @mysteryGenre.
+  ///
+  /// In en, this message translates to:
+  /// **'Mystery'**
+  String get mysteryGenre;
+
+  /// No description provided for @romanceGenre.
+  ///
+  /// In en, this message translates to:
+  /// **'Romance'**
+  String get romanceGenre;
+
+  /// No description provided for @trendingTopRatedUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Trending, top-rated, and upcoming, made for you'**
+  String get trendingTopRatedUpcoming;
+
+  /// No description provided for @searchMoviesSeriesActors.
+  ///
+  /// In en, this message translates to:
+  /// **'Search movies, series, actors'**
+  String get searchMoviesSeriesActors;
+
+  /// No description provided for @forYouMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'FOR YOU · {match}% MATCH'**
+  String forYouMatch(int match);
+
+  /// No description provided for @playsCharacter.
+  ///
+  /// In en, this message translates to:
+  /// **'Plays {character}'**
+  String playsCharacter(String character);
+
+  /// No description provided for @castAndStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Cast & story'**
+  String get castAndStory;
+
+  /// No description provided for @trendingNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Trending now'**
+  String get trendingNow;
+
+  /// No description provided for @newReleases.
+  ///
+  /// In en, this message translates to:
+  /// **'New releases'**
+  String get newReleases;
+
+  /// No description provided for @thisWeekRank.
+  ///
+  /// In en, this message translates to:
+  /// **'#{rank} THIS WEEK'**
+  String thisWeekRank(int rank);
+
+  /// No description provided for @adventureGenre.
+  ///
+  /// In en, this message translates to:
+  /// **'Adventure'**
+  String get adventureGenre;
+
+  /// No description provided for @aboutTheFilm.
+  ///
+  /// In en, this message translates to:
+  /// **'ABOUT THE FILM'**
+  String get aboutTheFilm;
+
+  /// No description provided for @asCharacter.
+  ///
+  /// In en, this message translates to:
+  /// **'as {character}'**
+  String asCharacter(String character);
+
+  /// No description provided for @fullCast.
+  ///
+  /// In en, this message translates to:
+  /// **'Full cast'**
+  String get fullCast;
+
+  /// No description provided for @ratings.
+  ///
+  /// In en, this message translates to:
+  /// **'Ratings'**
+  String get ratings;
+
+  /// No description provided for @details.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get details;
+
+  /// No description provided for @favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get favorites;
+
+  /// No description provided for @released.
+  ///
+  /// In en, this message translates to:
+  /// **'Released'**
+  String get released;
+
+  /// No description provided for @premieres.
+  ///
+  /// In en, this message translates to:
+  /// **'Premieres'**
+  String get premieres;
+
+  /// No description provided for @onYourCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'ON YOUR CALENDAR'**
+  String get onYourCalendar;
+
+  /// No description provided for @calendarMediaDate.
+  ///
+  /// In en, this message translates to:
+  /// **'{type} · {verb} {month} {day}'**
+  String calendarMediaDate(String type, String verb, String month, String day);
+
+  /// No description provided for @onboardingFeaturedOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Beloved heroes from three distinct universes are set on a deadly collision course and face an existential threat unlike anything they\'ve ever encountered.'**
+  String get onboardingFeaturedOverview;
+
+  /// No description provided for @offlineComment.
+  ///
+  /// In en, this message translates to:
+  /// **'--------------------Offline----------------------------'**
+  String get offlineComment;
+
+  /// No description provided for @loginRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Login Required'**
+  String get loginRequired;
+
+  /// No description provided for @guestModeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to your account to explore this content and enjoy the full MOVIX experience.'**
+  String get guestModeDescription;
+
+  /// No description provided for @youreOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re Offline'**
+  String get youreOffline;
+
+  /// No description provided for @offlineDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Displaying cached favorites and watchlist. Please check your network to sync new data.'**
+  String get offlineDescription;
+
+  /// No description provided for @goToLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Library'**
+  String get goToLibrary;
+
+  /// No description provided for @retryConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry connection'**
+  String get retryConnection;
+
+  /// No description provided for @internetNoConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. Please try again.'**
+  String get internetNoConnection;
+
+  /// No description provided for @internetUnknownError.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get internetUnknownError;
+
+  /// No description provided for @libraryComment.
+  ///
+  /// In en, this message translates to:
+  /// **'--------------------Library----------------------------'**
+  String get libraryComment;
+
+  /// No description provided for @library.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get library;
+
+  /// No description provided for @history.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get history;
+
+  /// No description provided for @noFavoritesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No favorites yet'**
+  String get noFavoritesYet;
+
+  /// No description provided for @savedMoviesAndShowsAppearHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved movies and shows will show up here'**
+  String get savedMoviesAndShowsAppearHere;
+
+  /// No description provided for @yourWatchlistIsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Your watchlist is empty'**
+  String get yourWatchlistIsEmpty;
+
+  /// No description provided for @noHistoryYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No history yet'**
+  String get noHistoryYet;
+
+  /// No description provided for @watchedMoviesAndShowsAppearHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Movies and shows you mark as watched will show up here'**
+  String get watchedMoviesAndShowsAppearHere;
+
+  /// No description provided for @nothingForFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here for \"{filter}\"'**
+  String nothingForFilter(String filter);
+
+  /// No description provided for @addedToFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to favorites'**
+  String get addedToFavorites;
+
+  /// No description provided for @removedFromFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from favorites'**
+  String get removedFromFavorites;
+
+  /// No description provided for @removedFromHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from history'**
+  String get removedFromHistory;
+
+  /// No description provided for @addedToWatchlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to watchlist'**
+  String get addedToWatchlist;
+
+  /// No description provided for @removedFromWatchlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from watchlist'**
+  String get removedFromWatchlist;
+
+  /// No description provided for @removeMovieFromFavoritesConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to remove this movie from your favorites? It will no longer appear in your saved library.'**
+  String get removeMovieFromFavoritesConfirmation;
+
+  /// No description provided for @inHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'In history'**
+  String get inHistory;
+
+  /// No description provided for @addToHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to history'**
+  String get addToHistory;
+
+  /// No description provided for @deleteFromHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete from history'**
+  String get deleteFromHistoryTitle;
+
+  /// No description provided for @removeHistoryItemConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to remove this item?'**
+  String get removeHistoryItemConfirmation;
+
+  /// No description provided for @inFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'In favorites'**
+  String get inFavorites;
+
+  /// No description provided for @addToFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to favorites'**
+  String get addToFavorites;
 }
 
 class _AppLocalizationsDelegate

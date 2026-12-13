@@ -491,6 +491,31 @@ class AppLocalizationsAr extends AppLocalizations {
   String get maleActors => 'الممثلون';
 
   @override
+  String get photosGallery => 'معرض الصور';
+
+  @override
+  String viewAllPhotos(int count) {
+    return 'عرض جميع الصور ($count)';
+  }
+
+  @override
+  String get noActorsFound => 'لم يتم العثور على ممثلين';
+
+  @override
+  String get noBiographyAvailable => 'لا توجد سيرة ذاتية متاحة حاليًا.';
+
+  @override
+  String get biography => 'السيرة الذاتية';
+
+  @override
+  String get knownAliases => 'الأسماء البديلة';
+
+  @override
+  String popularity(String value) {
+    return 'الشعبية $value';
+  }
+
+  @override
   String get filter => 'تصفية';
 
   @override
@@ -797,4 +822,467 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noRemindersScheduled => 'لا توجد تذكيرات مجدولة حتى الآن';
+
+  @override
+  String get searchComment =>
+      '-------------------Search----------------------------';
+
+  @override
+  String get search => 'بحث';
+
+  @override
+  String filterWithCount(int count) {
+    return 'تصفية ($count)';
+  }
+
+  @override
+  String get ascending => 'تصاعدي';
+
+  @override
+  String get descending => 'تنازلي';
+
+  @override
+  String get arabicOnly => 'المحتوى العربي';
+
+  @override
+  String get searchEmptyHint => 'ابحث عن الأفلام والمسلسلات والممثلين';
+
+  @override
+  String get searchHistory => 'سجل البحث';
+
+  @override
+  String get recentlyViewed => 'شوهد مؤخرًا';
+
+  @override
+  String get noSearchResults => 'لم يتم العثور على نتائج';
+
+  @override
+  String get noResultsMatchFilters => 'لا توجد نتائج تطابق عوامل التصفية';
+
+  @override
+  String get allTime => 'كل الفترات';
+
+  @override
+  String get older => 'أقدم';
+
+  @override
+  String decade(int decade) {
+    return 'عقد $decade';
+  }
+
+  @override
+  String get rating => 'التقييم';
+
+  @override
+  String get releaseDate => 'تاريخ الإصدار';
+
+  @override
+  String get title => 'الاسم';
+
+  @override
+  String get leastPopularFirst => 'الأقل شعبية أولًا';
+
+  @override
+  String get mostPopularFirst => 'الأكثر شعبية أولًا';
+
+  @override
+  String get oldestFirst => 'الأقدم أولًا';
+
+  @override
+  String get newestFirst => 'الأحدث أولًا';
+
+  @override
+  String get reset => 'إعادة تعيين';
+
+  @override
+  String get releaseYear => 'سنة الإصدار';
+
+  @override
+  String get any => 'أي تقييم';
+
+  @override
+  String get noGenresAvailable => 'لا توجد تصنيفات متاحة';
+
+  @override
+  String get actor => 'ممثل';
+
+  @override
+  String get actress => 'ممثلة';
+
+  @override
+  String get searchMoviesTvActorsHint =>
+      'ابحث عن الأفلام والمسلسلات والممثلين...';
+
+  @override
+  String get sortPopularity => 'الشعبية';
+
+  @override
+  String get sortRating => 'التقييم';
+
+  @override
+  String get sortReleaseDate => 'تاريخ الإصدار';
+
+  @override
+  String get sortTitle => 'العنوان';
+
+  @override
+  String get filters => 'الفلاتر';
+
+  @override
+  String get filterRating => 'التقييم';
+
+  @override
+  String get detailsComment =>
+      '-------------------Details----------------------------';
+
+  @override
+  String get movieDetails => 'تفاصيل الفيلم';
+
+  @override
+  String get tvShowDetails => 'تفاصيل المسلسل';
+
+  @override
+  String get cast => 'طاقم العمل';
+
+  @override
+  String get notReleasedYet => 'لم يُعرض بعد';
+
+  @override
+  String get overview => 'نظرة عامة';
+
+  @override
+  String get noOverviewAvailable => 'لا توجد نبذة متاحة حاليًا.';
+
+  @override
+  String get averageRating => 'متوسط التقييم';
+
+  @override
+  String get officialTrailer => 'الإعلان الرسمي';
+
+  @override
+  String get trailerNotAvailable => 'الإعلان غير متاح حاليًا';
+
+  @override
+  String get castNotAnnouncedYet => 'لم يتم الإعلان عن طاقم العمل بعد';
+
+  @override
+  String get watchSeries => 'مشاهدة المسلسل';
+
+  @override
+  String get watchMovie => 'مشاهدة الفيلم';
+
+  @override
+  String get watchingSoon => 'قريبًا';
+
+  @override
+  String get comingSoon => 'سيُعرض قريبًا';
+
+  @override
+  String get stayTuned => 'ترقبوا';
+
+  @override
+  String get season => 'موسم';
+
+  @override
+  String get seasons => 'مواسم';
+
+  @override
+  String get hours => 'س';
+
+  @override
+  String get minutes => 'د';
+
+  @override
+  String get rateNow => 'قيّم الآن';
+
+  @override
+  String get favorite => 'المفضلة';
+
+  @override
+  String get watched => 'تمت مشاهدته';
+
+  @override
+  String get removeFromWatchlistDescription =>
+      'هل أنت متأكد أنك تريد إزالة هذا الفيلم من قائمة المشاهدة؟ لن يظهر بعد ذلك في مكتبتك المحفوظة.';
+
+  @override
+  String get removeFromFavoritesTitle => 'إزالة من المفضلة؟';
+
+  @override
+  String get removeFromFavoritesDescription =>
+      'هل أنت متأكد أنك تريد إزالة هذا الفيلم من المفضلة؟ لن يظهر بعد ذلك في مكتبتك المحفوظة.';
+
+  @override
+  String get removeFromHistoryTitle => 'إزالة من السجل؟';
+
+  @override
+  String get removeFromHistoryDescription =>
+      'هل أنت متأكد أنك تريد إزالة هذا العمل من سجلك؟ لن يُحتسب بعد ذلك كمحتوى شاهدته.';
+
+  @override
+  String get selectedRating => 'التقييم المحدد';
+
+  @override
+  String get alreadyWatchedCannotAddWatchlist =>
+      'لقد شاهدت هذا العمل بالفعل، لذلك لا يمكن إضافته إلى قائمة المشاهدة';
+
+  @override
+  String get addedToHistory => 'تمت الإضافة إلى السجل';
+
+  @override
+  String get rateThisMovie => 'قيّم هذا الفيلم';
+
+  @override
+  String get rateThisTvShow => 'قيّم هذا المسلسل';
+
+  @override
+  String get howWouldYouRateIt => 'ما تقييمك لهذا العمل؟';
+
+  @override
+  String get selectYourRating => 'اختر تقييمك';
+
+  @override
+  String get submitRating => 'إرسال التقييم';
+
+  @override
+  String get onboardingComment =>
+      '-------------------OnBoarding----------------------------';
+
+  @override
+  String get onboardingTagline1 => 'ذوقك الخاص، وعالمك المميز.';
+
+  @override
+  String get onboardingTitle1 => 'اكتشف ما تحب';
+
+  @override
+  String get onboardingDescription1 =>
+      'أفلام أم مسلسلات؟ اختر الأنواع واللغات التي تفضلها، وسنجد لك القصص المناسبة لذوقك.';
+
+  @override
+  String get onboardingTagline2 => 'ابحث أقل، واستمتع أكثر.';
+
+  @override
+  String get onboardingTitle2 => 'اكتشف فيلمك القادم';
+
+  @override
+  String get onboardingDescription2 =>
+      'ابحث عن الأفلام والمسلسلات والممثلين في مكان واحد. حدد النوع، وانتقل إلى أي عمل، واكتشف الأشخاص وراءه.';
+
+  @override
+  String get onboardingTagline3 => 'كل قصة، بكل تفاصيلها.';
+
+  @override
+  String get onboardingTitle3 => 'استكشف كل قصة';
+
+  @override
+  String get onboardingDescription3 =>
+      'افتح أي عمل للاطلاع على قصته وطاقم التمثيل والتقييمات وتفاصيل الإصدار. كل ما تحتاجه لاختيار ما ستشاهده بعد ذلك في مكان واحد.';
+
+  @override
+  String get onboardingTagline4 => 'قصصك معك دائمًا.';
+
+  @override
+  String get onboardingTitle4 => 'احتفظ بعالمك السينمائي معك';
+
+  @override
+  String get onboardingDescription4 =>
+      'احفظ أعمالك المفضلة، وقيّم ما شاهدته، ولا تفوّت الإصدارات القادمة. قوائمك متاحة لك حتى دون اتصال بالإنترنت.';
+
+  @override
+  String get getStarted => 'ابدأ الآن';
+
+  @override
+  String get next => 'التالي';
+
+  @override
+  String get skip => 'تخطي';
+
+  @override
+  String get setYourScene => 'خصص عالمك السينمائي.';
+
+  @override
+  String get pickTypeAndGenres => 'اختر نوع المحتوى والأنواع التي تفضلها.';
+
+  @override
+  String get scienceFictionGenre => 'خيال علمي';
+
+  @override
+  String get mysteryGenre => 'غموض';
+
+  @override
+  String get romanceGenre => 'رومانسي';
+
+  @override
+  String get trendingTopRatedUpcoming =>
+      'الأكثر رواجًا وتقييمًا والإصدارات القادمة، خصيصًا لك';
+
+  @override
+  String get searchMoviesSeriesActors => 'ابحث عن الأفلام والمسلسلات والممثلين';
+
+  @override
+  String forYouMatch(int match) {
+    return 'مقترح لك · تطابق بنسبة $match٪';
+  }
+
+  @override
+  String playsCharacter(String character) {
+    return 'بدور $character';
+  }
+
+  @override
+  String get castAndStory => 'طاقم العمل والقصة';
+
+  @override
+  String get trendingNow => 'الرائج الآن';
+
+  @override
+  String get newReleases => 'الإصدارات الجديدة';
+
+  @override
+  String thisWeekRank(int rank) {
+    return 'الترتيب #$rank هذا الأسبوع';
+  }
+
+  @override
+  String get adventureGenre => 'مغامرة';
+
+  @override
+  String get aboutTheFilm => 'عن الفيلم';
+
+  @override
+  String asCharacter(String character) {
+    return 'بدور $character';
+  }
+
+  @override
+  String get fullCast => 'طاقم التمثيل بالكامل';
+
+  @override
+  String get ratings => 'التقييمات';
+
+  @override
+  String get details => 'التفاصيل';
+
+  @override
+  String get favorites => 'المفضلة';
+
+  @override
+  String get released => 'صدر';
+
+  @override
+  String get premieres => 'يُعرض لأول مرة';
+
+  @override
+  String get onYourCalendar => 'على تقويمك';
+
+  @override
+  String calendarMediaDate(String type, String verb, String month, String day) {
+    return '$type · $verb $day $month';
+  }
+
+  @override
+  String get onboardingFeaturedOverview =>
+      'يواجه أبطال محبوبون من ثلاثة عوالم مختلفة مصيرًا مشتركًا وخطرًا وجوديًا غير مسبوق.';
+
+  @override
+  String get offlineComment =>
+      '--------------------Offline----------------------------';
+
+  @override
+  String get loginRequired => 'تسجيل الدخول مطلوب';
+
+  @override
+  String get guestModeDescription =>
+      'سجّل الدخول إلى حسابك لاستكشاف هذا المحتوى والاستمتاع بتجربة MOVIX الكاملة.';
+
+  @override
+  String get youreOffline => 'أنت غير متصل بالإنترنت';
+
+  @override
+  String get offlineDescription =>
+      'يتم عرض المفضلة وقائمة المشاهدة المحفوظة. يُرجى التحقق من اتصالك بالإنترنت لمزامنة البيانات الجديدة.';
+
+  @override
+  String get goToLibrary => 'الانتقال إلى المكتبة';
+
+  @override
+  String get retryConnection => 'إعادة المحاولة';
+
+  @override
+  String get internetNoConnection =>
+      'لا يوجد اتصال بالإنترنت. يُرجى المحاولة مرة أخرى.';
+
+  @override
+  String get internetUnknownError =>
+      'حدث خطأ غير متوقع. يُرجى المحاولة مرة أخرى.';
+
+  @override
+  String get libraryComment =>
+      '--------------------Library----------------------------';
+
+  @override
+  String get library => 'مكتبتي';
+
+  @override
+  String get history => 'سجل المشاهدة';
+
+  @override
+  String get noFavoritesYet => 'لا توجد مفضلات حتى الآن';
+
+  @override
+  String get savedMoviesAndShowsAppearHere =>
+      'ستظهر الأفلام والمسلسلات التي تحفظها هنا';
+
+  @override
+  String get yourWatchlistIsEmpty => 'قائمة المشاهدة فارغة';
+
+  @override
+  String get noHistoryYet => 'لا يوجد سجل مشاهدة حتى الآن';
+
+  @override
+  String get watchedMoviesAndShowsAppearHere =>
+      'ستظهر هنا الأفلام والمسلسلات التي تحددها كمُشاهدة';
+
+  @override
+  String nothingForFilter(String filter) {
+    return 'لا توجد عناصر ضمن تصنيف \"$filter\"';
+  }
+
+  @override
+  String get addedToFavorites => 'تمت الإضافة إلى المفضلة';
+
+  @override
+  String get removedFromFavorites => 'تمت الإزالة من المفضلة';
+
+  @override
+  String get removedFromHistory => 'تمت الإزالة من سجل المشاهدة';
+
+  @override
+  String get addedToWatchlist => 'تمت الإضافة إلى قائمة المشاهدة';
+
+  @override
+  String get removedFromWatchlist => 'تمت الإزالة من قائمة المشاهدة';
+
+  @override
+  String get removeMovieFromFavoritesConfirmation =>
+      'هل أنت متأكد أنك تريد إزالة هذا الفيلم من المفضلة؟ لن يظهر بعد ذلك ضمن العناصر المحفوظة في مكتبتك.';
+
+  @override
+  String get inHistory => 'في سجل المشاهدة';
+
+  @override
+  String get addToHistory => 'إضافة إلى سجل المشاهدة';
+
+  @override
+  String get deleteFromHistoryTitle => 'حذف من سجل المشاهدة';
+
+  @override
+  String get removeHistoryItemConfirmation =>
+      'هل أنت متأكد أنك تريد إزالة هذا العنصر من سجل المشاهدة؟';
+
+  @override
+  String get inFavorites => 'في المفضلة';
+
+  @override
+  String get addToFavorites => 'إضافة إلى المفضلة';
 }

@@ -152,6 +152,27 @@
   "allActors": "All Actors",
   "actresses": "Actresses",
   "maleActors": "Actors (Male)",
+  "photosGallery": "Photos Gallery",
+  "viewAllPhotos": "View all {count} photos",
+  "@viewAllPhotos": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noActorsFound": "No actors found",
+  "noBiographyAvailable": "No biography available yet.",
+  "biography": "Biography",
+  "knownAliases": "Known Aliases",
+  "popularity": "Popularity {value}",
+  "@popularity": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "filter": "Filter",
   "show": "Show",
   "allGenres": "All Genres",
@@ -288,5 +309,211 @@
   "addReminder": "Add Reminder",
   "today": "Today",
   "tomorrow": "Tomorrow",
-  "noRemindersScheduled": "No reminders scheduled yet"
+  "noRemindersScheduled": "No reminders scheduled yet",
+  "searchComment": "--------------------Search----------------------------",
+  "search": "Search",
+  "filterWithCount": "Filter ({count})",
+  "ascending": "Asc",
+  "descending": "Desc",
+  "arabicOnly": "Arabic",
+  "searchEmptyHint": "Search for movies, TV shows and actors",
+  "searchHistory": "Search History",
+  "recentlyViewed": "Recently Viewed",
+  "noSearchResults": "No results found",
+  "noResultsMatchFilters": "No results match your filters",
+  "allTime": "All Time",
+  "older": "Older",
+  "decade": "{decade}s",
+  "rating": "Rating",
+  "releaseDate": "Release Date",
+  "title": "Title",
+  "leastPopularFirst": "Least popular first",
+  "mostPopularFirst": "Most popular first",
+  "oldestFirst": "Oldest first",
+  "newestFirst": "Newest first",
+  "reset": "Reset",
+  "releaseYear": "Release Year",
+  "any": "Any",
+  "noGenresAvailable": "No genres available",
+  "actor": "Actor",
+  "actress": "Actress",
+  "@filterWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@decade": {
+    "placeholders": {
+      "decade": {
+        "type": "int"
+      }
+    }
+  },
+  "searchMoviesTvActorsHint": "Search movies, TV shows, actors...",
+  "sortPopularity": "Popularity",
+  "sortRating": "Rating",
+  "sortReleaseDate": "Release Date",
+  "sortTitle": "Title",
+  "filters": "Filters",
+  "filterRating": "Rating",
+  "detailsComment": "--------------------Details----------------------------",
+  "movieDetails": "Movie Details",
+  "tvShowDetails": "TV Show Details",
+  "cast": "Cast",
+  "notReleasedYet": "Not released yet",
+  "overview": "Overview",
+  "noOverviewAvailable": "No overview available yet.",
+  "averageRating": "Average Rating",
+  "officialTrailer": "Official Trailer",
+  "trailerNotAvailable": "Trailer not available yet",
+  "castNotAnnouncedYet": "Cast not announced yet",
+  "watchSeries": "Watch Series",
+  "watchMovie": "Watch Movie",
+  "watchingSoon": "WATCHING SOON",
+  "comingSoon": "COMING SOON",
+  "stayTuned": "STAY TUNED",
+  "season": "Season",
+  "seasons": "Seasons",
+  "hours": "h",
+  "minutes": "m",
+  "rateNow": "Rate Now",
+  "favorite": "Favorite",
+  "watched": "Watched",
+  "removeFromWatchlistDescription": "Are you sure you want to remove this movie from your watchlist? It will no longer appear in your saved library.",
+  "removeFromFavoritesTitle": "Remove from favorites?",
+  "removeFromFavoritesDescription": "Are you sure you want to remove this movie from your favorites? It will no longer appear in your saved library.",
+  "removeFromHistoryTitle": "Remove from history?",
+  "removeFromHistoryDescription": "Are you sure you want to remove this title from your history? It will no longer count as watched.",
+  "selectedRating": "Selected rating",
+  "alreadyWatchedCannotAddWatchlist": "Already watched, so it can't go to the watchlist",
+  "addedToHistory": "Added to history",
+  "rateThisMovie": "Rate this Movie",
+  "rateThisTvShow": "Rate this TV Show",
+  "howWouldYouRateIt": "How would you rate it?",
+  "selectYourRating": "Select your rating",
+  "submitRating": "Submit Rating",
+  "onboardingComment": "--------------------OnBoarding----------------------------",
+  "onboardingTagline1": "Your taste. Your universe.",
+  "onboardingTitle1": "Discover what you love",
+  "onboardingDescription1": "Movies or series? Pick your genres and languages. We'll find the stories that feel like you.",
+  "onboardingTagline2": "Search less. Watch more.",
+  "onboardingTitle2": "Find your next movie",
+  "onboardingDescription2": "Search movies, series, and actors in one place. Filter by type, jump into any title, and meet the people behind it.",
+  "onboardingTagline3": "Every story, in detail.",
+  "onboardingTitle3": "Explore every story",
+  "onboardingDescription3": "Open any title to see its story, cast, ratings, and release details. Everything you need to pick your next watch, all in one place.",
+  "onboardingTagline4": "Your stories. Always with you.",
+  "onboardingTitle4": "Keep your movie world with you",
+  "onboardingDescription4": "Save the ones you love, rate what you've watched, and never miss what's next. Your lists come along even offline.",
+  "getStarted": "Get Started",
+  "next": "Next",
+  "skip": "Skip",
+  "setYourScene": "Set your scene.",
+  "pickTypeAndGenres": "Pick your type and genres.",
+  "scienceFictionGenre": "Sci-fi",
+  "mysteryGenre": "Mystery",
+  "romanceGenre": "Romance",
+  "trendingTopRatedUpcoming": "Trending, top-rated, and upcoming, made for you",
+  "searchMoviesSeriesActors": "Search movies, series, actors",
+  "forYouMatch": "FOR YOU · {match}% MATCH",
+  "@forYouMatch": {
+    "placeholders": {
+      "match": {
+        "type": "int"
+      }
+    }
+  },
+  "playsCharacter": "Plays {character}",
+  "@playsCharacter": {
+    "placeholders": {
+      "character": {
+        "type": "String"
+      }
+    }
+  },
+  "castAndStory": "Cast & story",
+  "trendingNow": "Trending now",
+  "newReleases": "New releases",
+  "thisWeekRank": "#{rank} THIS WEEK",
+  "@thisWeekRank": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "adventureGenre": "Adventure",
+  "aboutTheFilm": "ABOUT THE FILM",
+  "asCharacter": "as {character}",
+  "@asCharacter": {
+    "placeholders": {
+      "character": {
+        "type": "String"
+      }
+    }
+  },
+  "fullCast": "Full cast",
+  "ratings": "Ratings",
+  "details": "Details",
+  "favorites": "Favorites",
+  "released": "Released",
+  "premieres": "Premieres",
+  "onYourCalendar": "ON YOUR CALENDAR",
+  "calendarMediaDate": "{type} · {verb} {month} {day}",
+  "@calendarMediaDate": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "verb": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingFeaturedOverview": "Beloved heroes from three distinct universes are set on a deadly collision course and face an existential threat unlike anything they've ever encountered.",
+  "offlineComment": "--------------------Offline----------------------------",
+  "loginRequired": "Login Required",
+  "guestModeDescription": "Sign in to your account to explore this content and enjoy the full MOVIX experience.",
+  "youreOffline": "You're Offline",
+  "offlineDescription": "Displaying cached favorites and watchlist. Please check your network to sync new data.",
+  "goToLibrary": "Go to Library",
+  "retryConnection": "Retry connection",
+  "internetNoConnection": "No internet connection. Please try again.",
+  "internetUnknownError": "Something went wrong. Please try again.",
+  "libraryComment": "--------------------Library----------------------------",
+  "library": "Library",
+  "history": "History",
+  "noFavoritesYet": "No favorites yet",
+  "savedMoviesAndShowsAppearHere": "Saved movies and shows will show up here",
+  "yourWatchlistIsEmpty": "Your watchlist is empty",
+  "noHistoryYet": "No history yet",
+  "watchedMoviesAndShowsAppearHere": "Movies and shows you mark as watched will show up here",
+  "nothingForFilter": "Nothing here for \"{filter}\"",
+  "@nothingForFilter": {
+    "placeholders": {
+      "filter": {
+        "type": "String"
+      }
+    }
+  },
+  "addedToFavorites": "Added to favorites",
+  "removedFromFavorites": "Removed from favorites",
+  "removedFromHistory": "Removed from history",
+  "addedToWatchlist": "Added to watchlist",
+  "removedFromWatchlist": "Removed from watchlist",
+  "removeMovieFromFavoritesConfirmation": "Are you sure you want to remove this movie from your favorites? It will no longer appear in your saved library.",
+  "inHistory": "In history",
+  "addToHistory": "Add to history",
+  "deleteFromHistoryTitle": "Delete from history",
+  "removeHistoryItemConfirmation": "Are you sure you want to remove this item?",
+  "inFavorites": "In favorites",
+  "addToFavorites": "Add to favorites"
 }
