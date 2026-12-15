@@ -860,6 +860,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noRemindersScheduled => 'No reminders scheduled yet';
 
   @override
+  String get notificationPermissionTitle => 'Notification Permission Required';
+
+  @override
+  String get notificationPermissionDescription =>
+      'Notifications are currently disabled. Enable them from app settings to receive your movie reminders.';
+
+  @override
+  String get openSettings => 'Open Settings';
+
+  @override
+  String get notificationSettingsUpdateFailed =>
+      'Could not update notification settings. Please try again.';
+
+  @override
   String get searchComment =>
       '--------------------Search----------------------------';
 

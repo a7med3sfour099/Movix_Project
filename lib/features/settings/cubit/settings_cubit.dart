@@ -1,10 +1,15 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:movixapp/core/services/notification_service.dart';
 import 'package:movixapp/features/profile/data/profile_database.dart';
 
+enum NotificationToggleResult { enabled, disabled, permissionDenied, failed }
+
 class SettingsCubit extends Cubit<bool> {
+  late final AppLifecycleListener _lifecycleListener;
   SettingsCubit({
     NotificationService? notificationService,
     ProfileDatabase? database,
@@ -14,6 +19,12 @@ class SettingsCubit extends Cubit<bool> {
        _database = database ?? ProfileDatabase(),
        _firebaseAuth = firebaseAuth ?? FirebaseAuth.instance,
        super(false) {
+    _lifecycleListener = AppLifecycleListener(
+      onResume: () {
+        unawaited(refreshNotificationSetting());
+      },
+    );
+
     _loadNotificationSetting();
   }
 
@@ -24,90 +35,101 @@ class SettingsCubit extends Cubit<bool> {
   int _toggleGeneration = 0;
 
   Future<void> _loadNotificationSetting() async {
+    await refreshNotificationSetting();
+  }
+
+  /// Refreshes the switch using both app preference and OS permission.
+  Future<void> refreshNotificationSetting() async {
     final generation = _toggleGeneration;
 
     try {
-      final isEnabled = await _notificationService.areNotificationsEnabled();
+      final results = await Future.wait([
+        _notificationService.areNotificationsEnabled(),
+        _notificationService.isNotificationPermissionGranted(),
+      ]);
 
-      if (!isClosed && generation == _toggleGeneration) {
-        emit(isEnabled);
-      }
+      if (isClosed || generation != _toggleGeneration) return;
+
+      final appEnabled = results[0];
+      final permissionGranted = results[1];
+
+      emit(appEnabled && permissionGranted);
     } catch (error, stackTrace) {
-      debugPrint('Failed to load notification setting: $error');
+      debugPrint('Failed to refresh notification setting: $error');
       debugPrintStack(stackTrace: stackTrace);
     }
   }
 
-  Future<void> toggleNotifications(bool value) async {
+  Future<NotificationToggleResult> toggleNotifications(bool value) async {
     final generation = ++_toggleGeneration;
 
     try {
-      await _notificationService.setNotificationsEnabled(value);
+      if (!value) {
+        await _notificationService.setNotificationsEnabled(false);
 
-      if (isClosed || generation != _toggleGeneration) return;
+        if (isClosed || generation != _toggleGeneration) {
+          return NotificationToggleResult.failed;
+        }
 
-      emit(value);
+        emit(false);
+        return NotificationToggleResult.disabled;
+      }
+
+      // Check/request OS permission before enabling the app preference.
+      final permissionGranted = await _notificationService
+          .requestNotificationPermission();
+
+      if (isClosed || generation != _toggleGeneration) {
+        return NotificationToggleResult.failed;
+      }
+
+      if (!permissionGranted) {
+        await _notificationService.setNotificationsEnabled(false);
+
+        if (!isClosed && generation == _toggleGeneration) {
+          emit(false);
+        }
+
+        return NotificationToggleResult.permissionDenied;
+      }
+
+      await _notificationService.setNotificationsEnabled(true);
+
+      if (isClosed || generation != _toggleGeneration) {
+        return NotificationToggleResult.failed;
+      }
+
+      emit(true);
+
+      await _restoreActiveReminders();
+
+      return NotificationToggleResult.enabled;
     } catch (error, stackTrace) {
       debugPrint('Failed to update notification setting: $error');
       debugPrintStack(stackTrace: stackTrace);
 
-      try {
-        final savedValue = await _notificationService.areNotificationsEnabled();
+      if (!isClosed && generation == _toggleGeneration) {
+        try {
+          final appEnabled = await _notificationService
+              .areNotificationsEnabled();
+          final permissionGranted = await _notificationService
+              .isNotificationPermissionGranted();
 
-        if (!isClosed && generation == _toggleGeneration) {
-          emit(savedValue);
+          if (!isClosed && generation == _toggleGeneration) {
+            emit(appEnabled && permissionGranted);
+          }
+        } catch (readError) {
+          debugPrint('Failed to reload notification setting: $readError');
         }
-      } catch (readError) {
-        debugPrint('Failed to reload notification setting: $readError');
       }
 
-      return;
-    }
-
-    if (!value) return;
-
-    bool permissionGranted;
-
-    try {
-      permissionGranted = await _notificationService
-          .requestNotificationPermission();
-    } catch (error, stackTrace) {
-      debugPrint('Failed to request notification permission: $error');
-      debugPrintStack(stackTrace: stackTrace);
-
-      await _disableAfterPermissionFailure(generation);
-      return;
-    }
-
-    if (isClosed || generation != _toggleGeneration) return;
-
-    if (!permissionGranted) {
-      debugPrint('Notification permission was not granted.');
-      await _disableAfterPermissionFailure(generation);
-      return;
-    }
-
-    try {
-      await _restoreActiveReminders();
-    } catch (error, stackTrace) {
-      debugPrint('Failed to restore active reminders: $error');
-      debugPrintStack(stackTrace: stackTrace);
+      return NotificationToggleResult.failed;
     }
   }
 
-  Future<void> _disableAfterPermissionFailure(int generation) async {
-    if (isClosed || generation != _toggleGeneration) return;
-
-    try {
-      await _notificationService.setNotificationsEnabled(false);
-    } catch (error, stackTrace) {
-      debugPrint('Failed to reset notification preference: $error');
-      debugPrintStack(stackTrace: stackTrace);
-    }
-
-    if (!isClosed && generation == _toggleGeneration) {
-      emit(false);
-    }
+  /// Opens Android's notification settings for this application.
+  Future<bool> openNotificationSettings() {
+    return _notificationService.openAppNotificationSettings();
   }
 
   Future<void> _restoreActiveReminders() async {
@@ -120,9 +142,9 @@ class SettingsCubit extends Cubit<bool> {
     if (_firebaseAuth.currentUser?.uid != userId) return;
 
     for (final reminder in reminders) {
-      if (!reminder.isEnabled) continue;
+      if (isClosed || _firebaseAuth.currentUser?.uid != userId) return;
 
-      if (_firebaseAuth.currentUser?.uid != userId) return;
+      if (!reminder.isEnabled) continue;
 
       try {
         await _notificationService.scheduleReminder(
@@ -139,5 +161,11 @@ class SettingsCubit extends Cubit<bool> {
         debugPrint('Failed to restore reminder ${reminder.id}: $error');
       }
     }
+  }
+
+  @override
+  Future<void> close() {
+    _lifecycleListener.dispose();
+    return super.close();
   }
 }

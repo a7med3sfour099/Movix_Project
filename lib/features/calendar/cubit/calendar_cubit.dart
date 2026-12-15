@@ -1,9 +1,11 @@
 import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:movixapp/core/services/notification_service.dart';
 import 'package:movixapp/features/calendar/data/reminder_item.dart';
 import 'package:movixapp/features/profile/data/profile_database.dart';
+
 import 'calendar_state.dart';
 
 class CalendarCubit extends Cubit<CalendarState> {
@@ -50,6 +52,7 @@ class CalendarCubit extends Cubit<CalendarState> {
       try {
         await _notifications.cancelAllNotifications();
       } catch (_) {}
+
       return;
     }
 
@@ -75,15 +78,17 @@ class CalendarCubit extends Cubit<CalendarState> {
 
       for (final reminder in reminders) {
         if (!_isCurrentUser(user.uid, generation)) return;
-
         if (!reminder.isEnabled) continue;
 
         try {
+          // NotificationService checks both the saved app preference
+          // and the operating system permission before scheduling.
           await _scheduleReminder(reminder);
         } catch (_) {
           notificationSyncFailed = true;
         }
       }
+
       if (notificationSyncFailed && _isCurrentUser(user.uid, generation)) {
         _setError(CalendarErrorMessage.remindersLoadedWithNotificationErrors);
       }
@@ -105,10 +110,10 @@ class CalendarCubit extends Cubit<CalendarState> {
     List<ReminderItem> reminders, {
     ReminderItem? changedReminder,
     String? removedReminderId,
-    bool requestPermission = false,
   }) async {
     reminders.sort((a, b) => a.date.compareTo(b.date));
 
+    // Always save reminders, regardless of notification settings.
     await _database.saveReminders(userId, reminders);
 
     if (isClosed ||
@@ -122,23 +127,28 @@ class CalendarCubit extends Cubit<CalendarState> {
     try {
       if (removedReminderId != null) {
         await _notifications.cancelNotification(removedReminderId);
-      } else if (changedReminder != null) {
-        if (!changedReminder.isEnabled) {
-          await _notifications.cancelNotification(changedReminder.id);
-        } else {
-          var permissionGranted = true;
-          if (requestPermission) {
-            permissionGranted = await _notifications
-                .requestNotificationPermission();
-          }
-
-          await _scheduleReminder(changedReminder);
-
-          if (!permissionGranted) {
-            _setError(CalendarErrorMessage.notificationPermissionNotGranted);
-          }
-        }
+        return;
       }
+
+      if (changedReminder == null) return;
+
+      if (!changedReminder.isEnabled) {
+        await _notifications.cancelNotification(changedReminder.id);
+        return;
+      }
+
+      // Never request permission or enable notifications from Calendar.
+      // The user must enable notifications explicitly from Settings.
+      final canNotify = await _notifications.canSendNotifications();
+
+      if (!canNotify) {
+        _setError(CalendarErrorMessage.notificationPermissionNotGranted);
+        return;
+      }
+
+      if (isClosed || _auth.currentUser?.uid != userId) return;
+
+      await _scheduleReminder(changedReminder);
     } catch (_) {
       _setError(CalendarErrorMessage.notificationUpdateFailed);
     }
@@ -205,6 +215,7 @@ class CalendarCubit extends Cubit<CalendarState> {
       state.currentMonth.month + 1,
       1,
     );
+
     emit(state.copyWith(currentMonth: next));
   }
 
@@ -214,6 +225,7 @@ class CalendarCubit extends Cubit<CalendarState> {
       state.currentMonth.month - 1,
       1,
     );
+
     emit(state.copyWith(currentMonth: previous));
   }
 
@@ -222,6 +234,7 @@ class CalendarCubit extends Cubit<CalendarState> {
       final alreadyExists = state.reminders.any(
         (reminder) => reminder.id == item.id,
       );
+
       if (alreadyExists) {
         throw StateError('Reminder already exists.');
       }
@@ -232,7 +245,6 @@ class CalendarCubit extends Cubit<CalendarState> {
         userId,
         updated,
         changedReminder: item,
-        requestPermission: item.isEnabled,
       );
     });
   }
@@ -249,15 +261,11 @@ class CalendarCubit extends Cubit<CalendarState> {
 
       final updated = [...state.reminders];
       updated[index] = item;
-      // final updated = state.reminders.map((reminder) {
-      //   return reminder.id == item.id ? item : reminder;
-      // }).toList();
 
       await _persistAndSync(
         userId,
         updated,
         changedReminder: item,
-        requestPermission: item.isEnabled,
       );
     });
   }
@@ -265,7 +273,10 @@ class CalendarCubit extends Cubit<CalendarState> {
   Future<bool> setReminderEnabled(String id, bool enabled) {
     return _enqueue((userId) async {
       final index = state.reminders.indexWhere((item) => item.id == id);
-      if (index == -1) throw StateError('Reminder not found.');
+
+      if (index == -1) {
+        throw StateError('Reminder not found.');
+      }
 
       final changedReminder = state.reminders[index].copyWith(
         isEnabled: enabled,
@@ -278,7 +289,6 @@ class CalendarCubit extends Cubit<CalendarState> {
         userId,
         updated,
         changedReminder: changedReminder,
-        requestPermission: enabled,
       );
     });
   }

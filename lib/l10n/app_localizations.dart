@@ -1670,6 +1670,30 @@ abstract class AppLocalizations {
   /// **'No reminders scheduled yet'**
   String get noRemindersScheduled;
 
+  /// No description provided for @notificationPermissionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification Permission Required'**
+  String get notificationPermissionTitle;
+
+  /// No description provided for @notificationPermissionDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are currently disabled. Enable them from app settings to receive your movie reminders.'**
+  String get notificationPermissionDescription;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings'**
+  String get openSettings;
+
+  /// No description provided for @notificationSettingsUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update notification settings. Please try again.'**
+  String get notificationSettingsUpdateFailed;
+
   /// No description provided for @searchComment.
   ///
   /// In en, this message translates to:

@@ -1,16 +1,17 @@
+import 'dart:convert';
 import 'dart:io';
+
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
+import 'package:movixapp/core/services/app_navigation_service.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
-import 'dart:convert';
-import 'package:movixapp/core/services/app_navigation_service.dart';
-import 'package:flutter/foundation.dart';
 
 class NotificationService {
   NotificationService._({FlutterLocalNotificationsPlugin? notifications})
@@ -33,20 +34,19 @@ class NotificationService {
 
   bool _isInitialized = false;
 
-  final _imageDio = Dio(
+  final Dio _imageDio = Dio(
     BaseOptions(
       connectTimeout: const Duration(seconds: 10),
       receiveTimeout: const Duration(seconds: 15),
     ),
   );
 
+  // Initialization
   Future<void> initialize() async {
     if (_isInitialized) return;
 
-    // Initialize timezone database.
     tz_data.initializeTimeZones();
 
-    // Get device timezone.
     final timezoneInfo = await FlutterTimezone.getLocalTimezone();
     tz.setLocalLocation(tz.getLocation(timezoneInfo.identifier));
 
@@ -54,9 +54,18 @@ class NotificationService {
       '@mipmap/ic_launcher',
     );
 
+    // Do not request permission during app startup.
+    // Permission should only be requested after an explicit user action.
+    const darwinSettings = DarwinInitializationSettings(
+      requestAlertPermission: false,
+      requestBadgePermission: false,
+      requestSoundPermission: false,
+    );
+
     const initializationSettings = InitializationSettings(
       android: androidSettings,
-      iOS: DarwinInitializationSettings(),
+      iOS: darwinSettings,
+      macOS: darwinSettings,
     );
 
     await _notifications.initialize(
@@ -80,13 +89,21 @@ class NotificationService {
     _isInitialized = true;
   }
 
+  // App preference
+
+  /// Returns the user's saved preference inside the app.
+  ///
+  /// This does NOT represent the operating system permission.
   Future<bool> areNotificationsEnabled() async {
     final preferences = await SharedPreferences.getInstance();
 
-    final value = preferences.getBool(_notificationsEnabledKey) ?? false;
-    return value;
+    return preferences.getBool(_notificationsEnabledKey) ?? false;
   }
 
+  /// Saves the user's preference inside the app.
+  ///
+  /// Disabling notifications also cancels scheduled notifications.
+  /// Reminder records in SQLite are not affected.
   Future<void> setNotificationsEnabled(bool enabled) async {
     final preferences = await SharedPreferences.getInstance();
 
@@ -101,19 +118,119 @@ class NotificationService {
     }
   }
 
+  // Operating system permission
+
+  /// Checks the actual notification permission granted by the OS.
+  Future<bool> isNotificationPermissionGranted() async {
+    await initialize();
+
+    if (Platform.isAndroid) {
+      final androidPlugin = _notifications
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
+
+      return await androidPlugin?.areNotificationsEnabled() ?? false;
+    }
+
+    if (Platform.isIOS) {
+      final iosPlugin = _notifications
+          .resolvePlatformSpecificImplementation<
+            IOSFlutterLocalNotificationsPlugin
+          >();
+
+      final permissions = await iosPlugin?.checkPermissions();
+
+      return permissions?.isEnabled ?? false;
+    }
+
+    if (Platform.isMacOS) {
+      final macOSPlugin = _notifications
+          .resolvePlatformSpecificImplementation<
+            MacOSFlutterLocalNotificationsPlugin
+          >();
+
+      final permissions = await macOSPlugin?.checkPermissions();
+
+      return permissions?.isEnabled ?? false;
+    }
+
+    return true;
+  }
+
+  /// Requests notification permission after an explicit user action.
   Future<bool> requestNotificationPermission() async {
     await initialize();
 
-    final androidPlugin = _notifications
-        .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >();
+    if (Platform.isAndroid) {
+      final androidPlugin = _notifications
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
 
-    if (androidPlugin == null) return false;
+      if (androidPlugin == null) return false;
 
-    return await androidPlugin.requestNotificationsPermission() ?? false;
+      final isGranted = await androidPlugin.areNotificationsEnabled() ?? false;
+
+      if (isGranted) return true;
+
+      await androidPlugin.requestNotificationsPermission();
+
+      return isNotificationPermissionGranted();
+    }
+
+    if (Platform.isIOS) {
+      final iosPlugin = _notifications
+          .resolvePlatformSpecificImplementation<
+            IOSFlutterLocalNotificationsPlugin
+          >();
+
+      if (iosPlugin == null) return false;
+
+      await iosPlugin.requestPermissions(alert: true, badge: true, sound: true);
+
+      return isNotificationPermissionGranted();
+    }
+
+    if (Platform.isMacOS) {
+      final macOSPlugin = _notifications
+          .resolvePlatformSpecificImplementation<
+            MacOSFlutterLocalNotificationsPlugin
+          >();
+
+      if (macOSPlugin == null) return false;
+
+      await macOSPlugin.requestPermissions(
+        alert: true,
+        badge: true,
+        sound: true,
+      );
+
+      return isNotificationPermissionGranted();
+    }
+
+    return true;
   }
 
+  /// Opens the operating system notification settings for this app.
+  ///
+  /// On Android, the plugin opens the app notification settings screen.
+  Future<bool> openAppNotificationSettings() async {
+    await initialize();
+
+    return await _notifications.openAppNotificationSettings() ?? false;
+  }
+
+  /// Checks both the app preference and OS permission.
+  Future<bool> canSendNotifications() async {
+    final preferenceEnabled = await areNotificationsEnabled();
+
+    if (!preferenceEnabled) return false;
+
+    return isNotificationPermissionGranted();
+  }
+
+  // Poster download
   Future<String?> _downloadPoster({
     required String id,
     required String posterUrl,
@@ -162,6 +279,7 @@ class NotificationService {
     return null;
   }
 
+  // Scheduling
   Future<void> scheduleReminder({
     required String id,
     required String title,
@@ -172,7 +290,8 @@ class NotificationService {
     int? mediaId,
     String? mediaType,
   }) async {
-    if (!await areNotificationsEnabled()) return;
+    if (!await canSendNotifications()) return;
+
     await initialize();
 
     final notificationId = _generateNotificationId(id);
@@ -224,10 +343,11 @@ class NotificationService {
 
     final notificationDetails = NotificationDetails(
       android: androidDetails,
-      iOS: DarwinNotificationDetails(),
+      iOS: const DarwinNotificationDetails(),
     );
 
-    if (!await areNotificationsEnabled()) return;
+    // Permission may have been revoked while the poster was downloading.
+    if (!await canSendNotifications()) return;
 
     final payload =
         mediaId != null && (mediaType == 'movie' || mediaType == 'tv')
@@ -246,6 +366,7 @@ class NotificationService {
     );
   }
 
+  // Date calculation
   tz.TZDateTime? _getScheduledDate(DateTime date, String repeat) {
     final now = tz.TZDateTime.now(tz.local);
 
@@ -323,6 +444,7 @@ class NotificationService {
     }
   }
 
+  // Cancellation
   Future<void> cancelNotification(String id) async {
     await initialize();
 
@@ -331,9 +453,11 @@ class NotificationService {
 
   Future<void> cancelAllNotifications() async {
     await initialize();
+
     await _notifications.cancelAll();
   }
 
+  // Notification ID
   int _generateNotificationId(String value) {
     var hash = 0x811c9dc5;
 

@@ -1,19 +1,18 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:movixapp/core/localization/locale_cubit.dart';
+import 'package:movixapp/core/services/auth_service.dart';
+import 'package:movixapp/core/theme/app_theme_cubit.dart';
+
 import 'package:movixapp/features/auth/widgets/custom_auth_appbar.dart';
+import 'package:movixapp/features/settings/cubit/settings_cubit.dart';
 import 'package:movixapp/features/settings/styles/settings_text_styles.dart';
 import 'package:movixapp/features/settings/widgets/language_dialog.dart';
-import 'package:movixapp/features/settings/widgets/settings_tile.dart';
-import 'package:movixapp/features/settings/widgets/settings_switch_tile.dart';
 import 'package:movixapp/features/settings/widgets/logout_button.dart';
 import 'package:movixapp/features/settings/widgets/logout_dialog.dart';
-import 'package:movixapp/features/settings/cubit/settings_cubit.dart';
-
-import 'package:movixapp/core/services/auth_service.dart';
-import 'package:movixapp/core/localization/locale_cubit.dart';
-import 'package:movixapp/core/theme/app_theme_cubit.dart';
+import 'package:movixapp/features/settings/widgets/settings_switch_tile.dart';
+import 'package:movixapp/features/settings/widgets/settings_tile.dart';
 
 import 'package:movixapp/l10n/app_localizations.dart';
 
@@ -22,12 +21,71 @@ class SettingsView extends StatelessWidget {
 
   static const _tileGap = SizedBox(height: 12);
 
+  Future<void> _handleNotificationToggle(
+    BuildContext context,
+    bool value,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+
+    final result = await context.read<SettingsCubit>().toggleNotifications(
+      value,
+    );
+
+    if (!context.mounted) return;
+
+    if (result == NotificationToggleResult.permissionDenied) {
+      await _showPermissionDialog(context);
+    } else if (result == NotificationToggleResult.failed) {
+      _showMessage(context, l10n.notificationSettingsUpdateFailed);
+    }
+  }
+
+  Future<void> _showPermissionDialog(BuildContext context) async {
+    AppLocalizations.of(context)!;
+
+    final shouldOpenSettings = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        final dialogL10n = AppLocalizations.of(dialogContext)!;
+
+        return AlertDialog(
+          title: Text(dialogL10n.notificationPermissionTitle),
+          content: Text(dialogL10n.notificationPermissionDescription),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, false);
+              },
+              child: Text(dialogL10n.cancel),
+            ),
+            FilledButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, true);
+              },
+              child: Text(dialogL10n.openSettings),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (shouldOpenSettings != true || !context.mounted) return;
+
+    await context.read<SettingsCubit>().openNotificationSettings();
+  }
+
+  void _showMessage(BuildContext context, String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
     return BlocProvider(
-      create: (context) => SettingsCubit(),
+      create: (_) => SettingsCubit(),
       child: Scaffold(
         appBar: CustomAppbar(
           title: l10n.settings,
@@ -68,10 +126,7 @@ class SettingsView extends StatelessWidget {
                         SettingsTile(
                           title: l10n.changePassword,
                           onTap: () {
-                            Navigator.pushNamed(
-                              context,
-                              '/change-password',
-                            );
+                            Navigator.pushNamed(context, '/change-password');
                           },
                         ),
                       ],
@@ -96,9 +151,7 @@ class SettingsView extends StatelessWidget {
                       title: l10n.notifications,
                       value: state,
                       onChanged: (value) {
-                        context
-                            .read<SettingsCubit>()
-                            .toggleNotifications(value);
+                        _handleNotificationToggle(context, value);
                       },
                     );
                   },
@@ -130,8 +183,8 @@ class SettingsView extends StatelessWidget {
                       title: l10n.language,
                       trailing: Text(
                         locale.languageCode == 'ar'
-                            ? 'العربية'
-                            : 'English',
+                            ? l10n.arabic
+                            : l10n.english,
                         style: SettingsTextStyles.tileTitle(context),
                       ),
                       onTap: () {
@@ -179,10 +232,7 @@ class SettingsView extends StatelessWidget {
                 SettingsTile(
                   title: l10n.termsAndConditions,
                   onTap: () {
-                    Navigator.pushNamed(
-                      context,
-                      '/terms-and-conditions',
-                    );
+                    Navigator.pushNamed(context, '/terms-and-conditions');
                   },
                 ),
 

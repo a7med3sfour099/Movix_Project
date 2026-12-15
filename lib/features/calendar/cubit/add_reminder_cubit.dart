@@ -22,6 +22,20 @@ class AddReminderCubit extends Cubit<AddReminderState> {
        super(const AddReminderState()) {
     if (initialItem != null) {
       titleController.text = initialItem!.title;
+      final selectedMedia =
+          initialItem!.mediaId != null && initialItem!.mediaType != null
+          ? SearchResult(
+              id: initialItem!.mediaId!,
+              type: initialItem!.mediaType!,
+              title: initialItem!.title,
+              image: initialItem!.posterUrl.isNotEmpty
+                  ? initialItem!.posterUrl
+                  : null,
+              date: '',
+              rating: 0,
+              genreIds: const [],
+            )
+          : null;
       TimeOfDay? parsedTime;
       try {
         final parts = initialItem!.time.split(' ');
@@ -43,6 +57,7 @@ class AddReminderCubit extends Cubit<AddReminderState> {
         state.copyWith(
           isEditing: true,
           reminderTitle: initialItem!.title,
+          selectedMedia: selectedMedia,
           selectedDate: initialItem!.date,
           selectedTime: parsedTime,
           repeat: initialItem!.repeat,

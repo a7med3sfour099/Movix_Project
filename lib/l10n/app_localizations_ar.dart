@@ -848,6 +848,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noRemindersScheduled => 'لا توجد تذكيرات مجدولة حتى الآن';
 
   @override
+  String get notificationPermissionTitle => 'إذن الإشعارات مطلوب';
+
+  @override
+  String get notificationPermissionDescription =>
+      'الإشعارات غير مسموح بها حاليًا. يمكنك تفعيلها من إعدادات التطبيق حتى تصلك تذكيرات الأفلام.';
+
+  @override
+  String get openSettings => 'فتح الإعدادات';
+
+  @override
+  String get notificationSettingsUpdateFailed =>
+      'تعذر تحديث إعدادات الإشعارات. حاول مرة أخرى.';
+
+  @override
   String get searchComment =>
       '-------------------Search----------------------------';
 
