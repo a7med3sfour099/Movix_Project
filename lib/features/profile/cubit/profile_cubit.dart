@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../data/profile_database.dart';
 
 class ProfileCubit extends Cubit<String> {
-  ProfileCubit({ProfileDatabase? database, Stream<User?>? authStateChanges})
+  ProfileCubit({ProfileDatabase? database, Stream<User?>? authStateChanges, firebaseAuth})
     : database = database ?? ProfileDatabase(),
       super('') {
     _authSubscription =

@@ -24,6 +24,78 @@ void main() {
   });
 
   group('ProfileCubit', () {
+    test('changeImage prevents concurrent image picking', () async {
+      final completer = Completer<String>();
+
+      when(() => database.getImagePath()).thenAnswer((_) async => '');
+
+      when(() => database.pickImage()).thenAnswer((_) => completer.future);
+
+      final cubit = ProfileCubit(
+        database: database,
+        authStateChanges: authChanges.stream,
+      );
+
+      final firstCall = cubit.changeImage();
+
+      await pumpEventQueue();
+
+      await cubit.changeImage();
+
+      verify(() => database.pickImage()).called(1);
+
+      completer.complete('/tmp/profile.jpg');
+      await firstCall;
+
+      expect(cubit.state, '/tmp/profile.jpg');
+
+      await cubit.close();
+    });
+    test('changeImage prevents concurrent image picking', () async {
+      final completer = Completer<String>();
+
+      when(() => database.pickImage()).thenAnswer((_) => completer.future);
+
+      final cubit = ProfileCubit(
+        database: database,
+        authStateChanges: authChanges.stream,
+      );
+
+      final firstCall = cubit.changeImage();
+      await pumpEventQueue();
+
+      await cubit.changeImage();
+
+      verify(() => database.pickImage()).called(1);
+
+      completer.complete('/tmp/picked.jpg');
+      await firstCall;
+
+      expect(cubit.state, '/tmp/picked.jpg');
+
+      await cubit.close();
+    });
+
+    test('changeImage does not emit after cubit is closed', () async {
+      final completer = Completer<String>();
+
+      when(() => database.pickImage()).thenAnswer((_) => completer.future);
+
+      final cubit = ProfileCubit(
+        database: database,
+        authStateChanges: authChanges.stream,
+      );
+
+      final changeImageFuture = cubit.changeImage();
+      await pumpEventQueue();
+
+      await cubit.close();
+
+      completer.complete('/tmp/late.jpg');
+      await changeImageFuture;
+
+      expect(cubit.state, '');
+    });
     test('starts empty and clears image when signed out', () async {
       final cubit = ProfileCubit(
         database: database,

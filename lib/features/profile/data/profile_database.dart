@@ -10,7 +10,13 @@ import 'package:movixapp/features/library/data/watched_database.dart';
 import 'package:movixapp/features/details/data/rating_database.dart';
 
 class ProfileDatabase {
-  String? get _userId => FirebaseAuth.instance.currentUser?.uid;
+  ProfileDatabase({this._firebaseAuth});
+
+  final FirebaseAuth? _firebaseAuth;
+
+  FirebaseAuth get _auth => _firebaseAuth ?? FirebaseAuth.instance;
+
+  String? get _userId => _auth.currentUser?.uid;
 
   Future<Database> openMyDatabase() async {
     String folder = await getDatabasesPath();
