@@ -17,15 +17,19 @@ import 'package:movixapp/l10n/app_localizations.dart';
 class ActorsCatalogScreen extends StatelessWidget {
   final String? title;
   final ActorSort initialSort;
+  final ActorsRepository? repository;
 
   const ActorsCatalogScreen({
     super.key,
     this.title,
     this.initialSort = ActorSort.popular,
+    this.repository,
   });
 
   @override
   Widget build(BuildContext context) {
+    final actorsRepository = repository ?? ActorsRepository();
+
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => ActorsFiltersCubit(initialSort)),
@@ -33,7 +37,7 @@ class ActorsCatalogScreen extends StatelessWidget {
           create: (context) {
             final filters = context.read<ActorsFiltersCubit>();
             return ActorsCubit(
-              (page) => ActorsRepository().getPage(
+              (page) => actorsRepository.getPage(
                 filters.state.sort.path,
                 page: page,
                 gender: filters.state.gender,
@@ -128,7 +132,8 @@ class _CatalogBody extends StatelessWidget {
         ActorGender.male: l10n.maleActors,
       },
       selected: filters.gender,
-      onSelected: (g) => context.read<ActorsFiltersCubit>().setGender(g),
+      onSelected: (gender) =>
+          context.read<ActorsFiltersCubit>().setGender(gender),
     );
   }
 
@@ -140,9 +145,11 @@ class _CatalogBody extends StatelessWidget {
     showFilterSheet(
       context: context,
       title: l10n.sortBy,
-      options: {for (final s in ActorSort.values) s: _sortLabel(l10n, s)},
+      options: {
+        for (final sort in ActorSort.values) sort: _sortLabel(l10n, sort),
+      },
       selected: filters.sort,
-      onSelected: (s) => context.read<ActorsFiltersCubit>().setSort(s),
+      onSelected: (sort) => context.read<ActorsFiltersCubit>().setSort(sort),
     );
   }
 }
