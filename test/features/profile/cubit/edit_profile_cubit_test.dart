@@ -20,6 +20,84 @@ void main() {
   });
 
   group('EditProfileCubit', () {
+    test('saveProfile reports Firebase update failure', () async {
+      when(() => database.getImagePath()).thenAnswer((_) async => '');
+      final user = MockUser();
+
+      when(() => firebaseAuth.currentUser).thenReturn(user);
+      when(
+        () => user.updateDisplayName(any()),
+      ).thenThrow(Exception('Firebase update failed'));
+
+      final cubit = EditProfileCubit(
+        database: database,
+        firebaseAuth: firebaseAuth,
+      );
+
+      String? receivedError;
+      var successCalled = false;
+
+      await cubit.saveProfile(
+        'New Name',
+        onSuccess: () => successCalled = true,
+        onError: (error) => receivedError = error,
+      );
+
+      expect(successCalled, isFalse);
+      expect(receivedError, contains('Firebase update failed'));
+      expect(cubit.state.isLoading, isFalse);
+      expect(cubit.state.error, isNotNull);
+
+      await cubit.close();
+    });
+
+    test('saveProfile does not update Firebase when name is empty', () async {
+      when(() => database.getImagePath()).thenAnswer((_) async => '');
+      final user = MockUser();
+
+      when(() => firebaseAuth.currentUser).thenReturn(user);
+
+      final cubit = EditProfileCubit(
+        database: database,
+        firebaseAuth: firebaseAuth,
+      );
+
+      var successCalled = false;
+
+      await cubit.saveProfile(
+        '   ',
+        onSuccess: () => successCalled = true,
+        onError: (_) {},
+      );
+
+      verifyNever(() => user.updateDisplayName(any()));
+      verifyNever(user.reload);
+      expect(successCalled, isTrue);
+      expect(cubit.state.isLoading, isFalse);
+
+      await cubit.close();
+    });
+
+    test('changeImage keeps current image when picker is cancelled', () async {
+      when(
+        () => database.getImagePath(),
+      ).thenAnswer((_) async => '/tmp/current.jpg');
+
+      when(() => database.pickImage()).thenAnswer((_) async => '');
+
+      final cubit = EditProfileCubit(
+        database: database,
+        firebaseAuth: firebaseAuth,
+      );
+
+      await pumpEventQueue();
+      await cubit.changeImage();
+
+      expect(cubit.state.imagePath, '/tmp/current.jpg');
+
+      await cubit.close();
+    });
+
     test('loads the initial profile image', () async {
       when(
         () => database.getImagePath(),

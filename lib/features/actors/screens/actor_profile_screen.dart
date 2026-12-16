@@ -5,6 +5,7 @@ import 'package:movixapp/Widgets/underline_tabs.dart';
 import 'package:movixapp/core/utils/date_utils.dart';
 import 'package:movixapp/features/actors/cubit/person_cubit.dart';
 import 'package:movixapp/features/actors/cubit/profile_tab_cubit.dart';
+import 'package:movixapp/features/actors/data/actors_repository.dart';
 import 'package:movixapp/features/actors/data/person_details.dart';
 import 'package:movixapp/features/actors/widgets/actor_about_tab.dart';
 import 'package:movixapp/features/actors/widgets/actor_hero.dart';
@@ -15,15 +16,18 @@ import 'package:movixapp/l10n/app_localizations.dart';
 
 class ActorProfileScreen extends StatelessWidget {
   final int id;
+  final ActorsRepository? repository;
 
-  const ActorProfileScreen({super.key, required this.id});
+  const ActorProfileScreen({super.key, required this.id, this.repository});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return MultiBlocProvider(
       providers: [
-        BlocProvider(create: (_) => PersonCubit(id)..load()),
+        BlocProvider(
+          create: (_) => PersonCubit(id, repository: repository)..load(),
+        ),
         BlocProvider(create: (_) => ProfileTabCubit()),
       ],
       child: BlocBuilder<PersonCubit, PersonState>(

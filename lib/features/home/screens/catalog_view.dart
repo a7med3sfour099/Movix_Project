@@ -16,29 +16,52 @@ class CatalogView extends StatelessWidget {
   final String title;
   final String type;
 
-  const CatalogView({super.key, required this.title, required this.type});
+  final MediaRepository? repository;
+  final GenresService? genresService;
+  final PageFetcher? pageFetcher;
+  final Widget? bottomNavigationBar;
+
+  const CatalogView({
+    super.key,
+    required this.title,
+    required this.type,
+    this.repository,
+    this.genresService,
+    this.pageFetcher,
+    this.bottomNavigationBar,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final repo = MediaRepository.instance;
-    GenresService.instance.ensureLoaded();
+    final repo = repository ?? MediaRepository.instance;
+    final genres = genresService ?? GenresService.instance;
+
+    genres.ensureLoaded();
 
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => CatalogFilterCubit()),
         BlocProvider(
-          create: (context) => MediaGridCubit((page) {
-            final filter = context.read<CatalogFilterCubit>().state;
-            return repo.getPage(
-              '/discover/$type',
-              type,
-              page: page,
-              params: filter.toParams(isMovie: type == 'movie'),
-            );
-          })..load(),
+          create: (context) => MediaGridCubit(
+            pageFetcher ??
+                (page) {
+                  final filter = context.read<CatalogFilterCubit>().state;
+                  return repo.getPage(
+                    '/discover/$type',
+                    type,
+                    page: page,
+                    params: filter.toParams(isMovie: type == 'movie'),
+                  );
+                },
+          )..load(),
         ),
       ],
-      child: _CatalogView(title: title, type: type),
+      child: _CatalogView(
+        title: title,
+        type: type,
+        genresService: genres,
+        bottomNavigationBar: bottomNavigationBar,
+      ),
     );
   }
 }
@@ -47,7 +70,15 @@ class _CatalogView extends StatelessWidget {
   final String title;
   final String type;
 
-  const _CatalogView({required this.title, required this.type});
+  final GenresService genresService;
+  final Widget? bottomNavigationBar;
+
+  const _CatalogView({
+    required this.title,
+    required this.type,
+    required this.genresService,
+    this.bottomNavigationBar,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +86,7 @@ class _CatalogView extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: colors.surface,
-      bottomNavigationBar: const BottomBar(),
+      bottomNavigationBar: bottomNavigationBar ?? const BottomBar(),
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -74,10 +105,10 @@ class _CatalogView extends StatelessWidget {
     return BlocBuilder<CatalogFilterCubit, CatalogFilterState>(
       builder: (context, filter) {
         return BlocBuilder<GenresService, GenresState>(
-          bloc: GenresService.instance,
+          bloc: genresService,
           builder: (context, allGenres) {
             final l10n = AppLocalizations.of(context)!;
-            final typedGenres = GenresService.instance.forType(type);
+            final typedGenres = genresService.forType(type);
             final picked = filter.genreIds;
 
             final genreLabel = picked.isEmpty

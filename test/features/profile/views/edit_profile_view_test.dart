@@ -16,20 +16,23 @@ class MockUser extends Mock implements User {}
 class MockProfileDatabase extends Mock implements ProfileDatabase {}
 
 void main() {
-  testWidgets('EditProfileView displays name and email', (tester) async {
-    final firebaseAuth = MockFirebaseAuth();
-    final user = MockUser();
-    final database = MockProfileDatabase();
+  late MockFirebaseAuth firebaseAuth;
+  late MockProfileDatabase database;
+  late MockUser user;
+
+  setUp(() {
+    firebaseAuth = MockFirebaseAuth();
+    database = MockProfileDatabase();
+    user = MockUser();
+
     when(() => database.getImagePath()).thenAnswer((_) async => '');
     when(() => firebaseAuth.currentUser).thenReturn(user);
-    when(() => user.displayName).thenReturn('Ada Lovelace');
-    when(() => user.email).thenReturn('ada@example.com');
-    when(() => user.emailVerified).thenReturn(true);
+  });
 
-    final editCubit = EditProfileCubit(
-      database: database,
-      firebaseAuth: firebaseAuth,
-    );
+  Future<void> pumpEditProfileView(
+    WidgetTester tester,
+    EditProfileCubit editCubit,
+  ) async {
     final profileCubit = ProfileCubit(
       database: database,
       authStateChanges: const Stream.empty(),
@@ -46,14 +49,73 @@ void main() {
         ),
       ),
     );
+
     await tester.pump();
 
-    expect(find.text('Ada Lovelace'), findsOneWidget);
-    expect(find.text('ada@example.com'), findsOneWidget);
-    expect(find.text('Verified'), findsOneWidget);
-    expect(find.text('Save Changes'), findsWidgets);
+    addTearDown(() async {
+      await editCubit.close();
+      await profileCubit.close();
+    });
+  }
 
-    await editCubit.close();
-    await profileCubit.close();
+  group('EditProfileView', () {
+    testWidgets('displays name, email and verified status', (tester) async {
+      when(() => user.displayName).thenReturn('Ada Lovelace');
+      when(() => user.email).thenReturn('ada@example.com');
+      when(() => user.emailVerified).thenReturn(true);
+
+      final editCubit = EditProfileCubit(
+        database: database,
+        firebaseAuth: firebaseAuth,
+      );
+
+      await pumpEditProfileView(tester, editCubit);
+
+      expect(find.text('Ada Lovelace'), findsOneWidget);
+      expect(find.text('ada@example.com'), findsOneWidget);
+      expect(find.text('Verified'), findsOneWidget);
+      expect(find.text('Save Changes'), findsWidgets);
+    });
+
+    testWidgets('hides verified status for an unverified email', (
+      tester,
+    ) async {
+      when(() => user.displayName).thenReturn('Ada Lovelace');
+      when(() => user.email).thenReturn('ada@example.com');
+      when(() => user.emailVerified).thenReturn(false);
+
+      final editCubit = EditProfileCubit(
+        database: database,
+        firebaseAuth: firebaseAuth,
+      );
+
+      await pumpEditProfileView(tester, editCubit);
+
+      expect(find.text('Ada Lovelace'), findsOneWidget);
+      expect(find.text('ada@example.com'), findsOneWidget);
+      expect(find.text('Verified'), findsNothing);
+    });
+
+    testWidgets('displays fallback text when user has no email', (
+      tester,
+    ) async {
+      when(() => user.displayName).thenReturn('Ada Lovelace');
+      when(() => user.email).thenReturn(null);
+      when(() => user.emailVerified).thenReturn(false);
+
+      final editCubit = EditProfileCubit(
+        database: database,
+        firebaseAuth: firebaseAuth,
+      );
+
+      await pumpEditProfileView(tester, editCubit);
+
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(EditProfileView)),
+      )!;
+
+      expect(find.text(l10n.noEmail), findsOneWidget);
+      expect(find.text('Verified'), findsNothing);
+    });
   });
 }

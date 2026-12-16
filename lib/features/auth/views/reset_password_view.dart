@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:movixapp/core/services/app_navigation_service.dart';
+import 'package:movixapp/core/services/auth_service.dart';
 import 'package:movixapp/core/utils/auth_validators.dart';
 import 'package:movixapp/features/auth/cubit/forget_password_state.dart';
 import 'package:movixapp/features/auth/cubit/reset_password_cubit.dart';
@@ -15,13 +16,15 @@ import 'package:movixapp/features/auth/widgets/custom_snackbar.dart';
 import 'package:movixapp/l10n/app_localizations.dart';
 
 class ResetPassword extends StatelessWidget {
-  const ResetPassword({super.key, required this.oobCode});
+  const ResetPassword({super.key, required this.oobCode, this.service});
+
   final String oobCode;
+  final AuthService? service;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => ResetPasswordCubit(oobCode: oobCode),
+      create: (_) => ResetPasswordCubit(oobCode: oobCode, service: service),
       child: const _ResetPasswordBody(),
     );
   }

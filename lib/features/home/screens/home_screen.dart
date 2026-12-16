@@ -26,8 +26,20 @@ import 'package:movixapp/features/library/cubit/library_state.dart';
 import 'package:movixapp/features/recommendations/cubit/recommendation_cubit.dart';
 import 'package:movixapp/features/recommendations/widgets/recommendation_section.dart';
 
+typedef HomeScreenContentBuilder =
+    Widget Function(BuildContext context, int tab, AppLocalizations l10n);
+
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+  final CountFetcher? countFetcher;
+  final HomeScreenContentBuilder? contentBuilder;
+  final Widget? bottomNavigationBar;
+
+  const HomeScreen({
+    super.key,
+    this.countFetcher,
+    this.contentBuilder,
+    this.bottomNavigationBar,
+  });
 
   String _sectionTitle(AppLocalizations l10n, _HomeSectionTitle title) {
     return switch (title) {
@@ -303,9 +315,9 @@ class HomeScreen extends StatelessWidget {
         );
       },
       child: BlocProvider(
-        create: (_) => CountsCubit()..loadCounts(),
+        create: (_) => CountsCubit(fetchCount: countFetcher)..loadCounts(),
         child: Scaffold(
-          bottomNavigationBar: const BottomBar(),
+          bottomNavigationBar: bottomNavigationBar ?? const BottomBar(),
           body: SafeArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(16),
@@ -389,8 +401,10 @@ class HomeScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 20),
                   BlocBuilder<HomeTabCubit, int>(
-                    builder: (context, selectedTab) =>
-                        _content(context, selectedTab, l10n),
+                    builder: (context, selectedTab) {
+                      return contentBuilder?.call(context, selectedTab, l10n) ??
+                          _content(context, selectedTab, l10n);
+                    },
                   ),
                 ],
               ),

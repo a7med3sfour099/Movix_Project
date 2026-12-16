@@ -8,7 +8,9 @@ import 'package:movixapp/features/auth/widgets/custom_auth_appbar.dart';
 import 'package:movixapp/features/home/widgets/search_bar_field.dart';
 import 'package:movixapp/features/search/cubit/history_cubit.dart';
 import 'package:movixapp/features/search/cubit/search_cubit.dart';
+import 'package:movixapp/features/search/data/search_api.dart';
 import 'package:movixapp/features/search/data/search_filters.dart';
+import 'package:movixapp/features/search/data/search_history_database.dart';
 import 'package:movixapp/features/search/data/search_result.dart';
 import 'package:movixapp/features/search/widgets/search_result_tile.dart';
 import 'package:movixapp/features/search/widgets/search_sheets.dart';
@@ -17,8 +19,17 @@ import 'package:movixapp/l10n/app_localizations.dart';
 
 class SearchScreen extends StatelessWidget {
   final String initialQuery;
+  final SearchApiDataSource? searchApi;
+  final SearchHistoryDataSource? historyDatabase;
+  final Widget? bottomNavigationBar;
 
-  const SearchScreen({super.key, this.initialQuery = ''});
+  const SearchScreen({
+    super.key,
+    this.initialQuery = '',
+    this.searchApi,
+    this.historyDatabase,
+    this.bottomNavigationBar,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -26,11 +37,12 @@ class SearchScreen extends StatelessWidget {
       providers: [
         BlocProvider(
           create: (context) => SearchCubit(
+            api: searchApi,
             initialQuery: initialQuery,
             languageCode: () => context.read<LocaleCubit>().state.languageCode,
           )..initialize(initialQuery),
         ),
-        BlocProvider(create: (_) => HistoryCubit()),
+        BlocProvider(create: (_) => HistoryCubit(db: historyDatabase)),
       ],
       child: Builder(builder: (context) => _buildSearchScreen(context)),
     );
@@ -43,7 +55,7 @@ class SearchScreen extends StatelessWidget {
     return Scaffold(
       appBar: CustomAppbar(title: l10n.search),
       backgroundColor: colorScheme.surface,
-      bottomNavigationBar: const BottomBar(),
+      bottomNavigationBar: bottomNavigationBar ?? const BottomBar(),
       body: SafeArea(
         child: Column(
           children: [

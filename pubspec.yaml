@@ -1,6 +1,6 @@
 name: movixapp
 description: "MOVIX is a movie and TV show discovery app powered by TMDB."
-publish_to: 'none'
+publish_to: "none"
 
 version: 1.0.0+1
 
@@ -8,7 +8,6 @@ environment:
   sdk: ^3.12.2
 
 dependencies:
-
   flutter:
     sdk: flutter
 
@@ -33,7 +32,6 @@ dependencies:
   equatable: ^2.0.5
   skeletonizer: ^3.0.0
   shimmer: ^3.0.0
-
 
   # State Management
   bloc: ^9.2.1
@@ -73,6 +71,7 @@ dev_dependencies:
   sqflite_common_ffi: ^2.3.6
   webview_flutter_platform_interface: 2.15.1
   firebase_core_platform_interface: 8.1.1
+  app_links_platform_interface: ^2.0.4
 
 flutter:
   generate: true
