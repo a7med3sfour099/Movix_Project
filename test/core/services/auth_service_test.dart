@@ -504,4 +504,25 @@ void main() {
       verify(() => mockFirebaseAuth.signInWithProvider(any())).called(1);
     });
   });
+  group('AuthService - Email Verification', () {
+    test('should throw when no user is currently signed in', () async {
+      when(() => mockFirebaseAuth.currentUser).thenReturn(null);
+
+      await expectLater(
+        authService.sendEmailVerification(),
+        throwsA(isA<Exception>()),
+      );
+    });
+
+    test('should send email verification to current user', () async {
+      final user = MockUser();
+
+      when(() => mockFirebaseAuth.currentUser).thenReturn(user);
+      when(() => user.sendEmailVerification(any())).thenAnswer((_) async {});
+
+      await authService.sendEmailVerification();
+
+      verify(() => user.sendEmailVerification(any())).called(1);
+    });
+  });
 }
