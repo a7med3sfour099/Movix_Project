@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 class SectionTitle extends StatelessWidget {
@@ -31,13 +30,24 @@ class SectionTitle extends StatelessWidget {
         if (actionText != null)
           InkWell(
             onTap: onAction,
-            child: Text(
-              '$actionText  \u2192',
-              style: TextStyle(
-                color: theme.colorScheme.primary,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-              ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  actionText!,
+                  style: TextStyle(
+                    color: theme.colorScheme.primary,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Icon(
+                  Icons.arrow_forward,
+                  size: 16,
+                  color: theme.colorScheme.primary,
+                ),
+              ],
             ),
           ),
       ],

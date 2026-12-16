@@ -66,7 +66,7 @@ class CustomTextfield extends StatelessWidget {
           ),
           const Gap(12),
           Padding(
-            padding: const EdgeInsets.only(left: 8.0),
+            padding: const EdgeInsetsDirectional.only(start: 8.0),
             child: BlocBuilder<PasswordVisibilityCubit, bool>(
               builder: (context, obscureText) {
                 return TextFormField(

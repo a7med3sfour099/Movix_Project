@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:movixapp/core/constants/app_colors.dart';
 import 'package:movixapp/Widgets/details_scaffold.dart';
@@ -24,7 +23,7 @@ void showPhotoViewer(BuildContext context, String url) {
           ),
           SafeArea(
             child: Align(
-              alignment: Alignment.topRight,
+              alignment: AlignmentDirectional.topEnd,
               child: IconButton(
                 icon: const Icon(Icons.close, color: Colors.white),
                 onPressed: () => Navigator.pop(context),
@@ -41,18 +40,15 @@ class PhotosScreen extends StatelessWidget {
   final String title;
   final List<String> photos;
 
-  const PhotosScreen({
-    super.key,
-    required this.title,
-    required this.photos,
-  });
+  const PhotosScreen({super.key, required this.title, required this.photos});
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final placeholderColor =
-        isDark ? AppColors.quaternary : LightColors.inputSurface;
+    final placeholderColor = isDark
+        ? AppColors.quaternary
+        : LightColors.inputSurface;
 
     return DetailsScaffold(
       title: title,
@@ -93,19 +89,16 @@ class _PhotoPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final backgroundColor =
-        isDark ? AppColors.quaternary : LightColors.inputSurface;
+    final backgroundColor = isDark
+        ? AppColors.quaternary
+        : LightColors.inputSurface;
 
-    final progressColor =
-        isDark ? AppColors.primary : LightColors.primary;
+    final progressColor = isDark ? AppColors.primary : LightColors.primary;
 
     return ColoredBox(
       color: backgroundColor,
       child: Center(
-        child: CircularProgressIndicator(
-          color: progressColor,
-          strokeWidth: 2,
-        ),
+        child: CircularProgressIndicator(color: progressColor, strokeWidth: 2),
       ),
     );
   }

@@ -19,7 +19,7 @@ class StarRating extends StatelessWidget {
       children: List.generate(
         5,
         (i) => Padding(
-          padding: const EdgeInsets.only(right: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 3),
           child: Icon(
             Symbols.star,
             size: size,

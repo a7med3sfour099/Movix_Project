@@ -163,7 +163,7 @@ class ProfileScreen extends StatelessWidget {
             ),
             const Gap(15),
             Align(
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               child: Column(
                 children: [
                   ProfileSection(
