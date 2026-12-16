@@ -902,6 +902,18 @@ abstract class AppLocalizations {
   /// **'Please enter your current password'**
   String get validationCurrentPasswordRequired;
 
+  /// No description provided for @emailVerificationErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification Link Expired'**
+  String get emailVerificationErrorTitle;
+
+  /// No description provided for @emailVerificationErrorDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'This verification link is expired, invalid, or has already been used. Please return to login and request a new verification email.'**
+  String get emailVerificationErrorDescription;
+
   /// No description provided for @homeComment.
   ///
   /// In en, this message translates to:

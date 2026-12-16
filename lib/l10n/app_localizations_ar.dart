@@ -436,6 +436,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'يرجى إدخال كلمة المرور الحالية';
 
   @override
+  String get emailVerificationErrorTitle => 'انتهت صلاحية رابط التحقق';
+
+  @override
+  String get emailVerificationErrorDescription =>
+      'رابط التحقق منتهي الصلاحية أو غير صالح أو تم استخدامه من قبل. يُرجى الرجوع إلى تسجيل الدخول وطلب رسالة تحقق جديدة.';
+
+  @override
   String get homeComment =>
       '-------------------Home----------------------------';
 

@@ -442,6 +442,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Please enter your current password';
 
   @override
+  String get emailVerificationErrorTitle => 'Verification Link Expired';
+
+  @override
+  String get emailVerificationErrorDescription =>
+      'This verification link is expired, invalid, or has already been used. Please return to login and request a new verification email.';
+
+  @override
   String get homeComment =>
       '--------------------Home----------------------------';
 

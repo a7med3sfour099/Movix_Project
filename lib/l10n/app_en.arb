@@ -134,6 +134,8 @@
   "validationConfirmPassword": "Confirm your password",
   "validationPasswordsMismatch": "Passwords do not match",
   "validationCurrentPasswordRequired": "Please enter your current password",
+  "emailVerificationErrorTitle": "Verification Link Expired",
+  "emailVerificationErrorDescription": "This verification link is expired, invalid, or has already been used. Please return to login and request a new verification email.",
   "homeComment": "--------------------Home----------------------------",
   "all": "All",
   "actors": "Actors",

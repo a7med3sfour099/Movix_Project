@@ -36,6 +36,35 @@ class AuthService {
 
   Stream<User?> get authStateChanges => firebaseAuth.authStateChanges();
 
+  /// Checks whether the current authentication session can access the app.
+  ///
+  /// - Anonymous users are allowed.
+  /// - Verified email/password users are allowed.
+  /// - Google, Facebook, and Twitter sessions are allowed.
+  /// - Unverified email/password sessions are rejected.
+  Future<bool> canAccessApp(User user) async {
+    if (user.isAnonymous || user.emailVerified) {
+      return true;
+    }
+
+    final tokenResult = await user.getIdTokenResult();
+    final firebaseClaims = tokenResult.claims?['firebase'];
+
+    if (firebaseClaims is! Map) {
+      return false;
+    }
+
+    final signInProvider = firebaseClaims['sign_in_provider'];
+
+    const allowedSocialProviders = {
+      'google.com',
+      'facebook.com',
+      'twitter.com',
+    };
+
+    return allowedSocialProviders.contains(signInProvider);
+  }
+
   /// Sign in with email and password
   Future<void> signIn({required String email, required String password}) async {
     await firebaseAuth.signInWithEmailAndPassword(

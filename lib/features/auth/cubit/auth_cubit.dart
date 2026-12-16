@@ -1,22 +1,62 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:movixapp/core/network/firebase_error_handler.dart';
 import 'package:movixapp/core/services/auth_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'auth_state.dart';
 
 class AuthCubit extends Cubit<AuthState> {
   AuthCubit({AuthService? service})
     : _authService = service ?? authService.value,
-      super(AuthInitial());
+      super(AuthInitial()) {
+    unawaited(_restoreLoginEmail());
+  }
 
   final AuthService _authService;
+
+  static const String _savedLoginEmailKey = 'saved_login_email';
 
   final nameController = TextEditingController();
   final signupEmailController = TextEditingController();
   final loginEmailController = TextEditingController();
   final passwordController = TextEditingController();
   final confirmPasswordController = TextEditingController();
+
+  Future<void> _restoreLoginEmail() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final savedEmail = prefs.getString(_savedLoginEmailKey);
+
+      if (!isClosed &&
+          loginEmailController.text.isEmpty &&
+          savedEmail != null) {
+        loginEmailController.text = savedEmail;
+      }
+    } catch (error) {
+      debugPrint('Failed to restore login email: $error');
+    }
+  }
+
+  Future<void> _saveLoginEmail(String email) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_savedLoginEmailKey, email.trim());
+    } catch (error) {
+      debugPrint('Failed to save login email: $error');
+    }
+  }
+
+  Future<void> _clearSavedLoginEmail() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_savedLoginEmailKey);
+    } catch (error) {
+      debugPrint('Failed to clear saved login email: $error');
+    }
+  }
 
   @override
   Future<void> close() {
@@ -33,9 +73,11 @@ class AuthCubit extends Cubit<AuthState> {
   void clearControllers({bool clearLoginEmail = true}) {
     nameController.clear();
     signupEmailController.clear();
+
     if (clearLoginEmail) {
       loginEmailController.clear();
     }
+
     passwordController.clear();
     confirmPasswordController.clear();
   }
@@ -58,22 +100,44 @@ class AuthCubit extends Cubit<AuthState> {
   }) async {
     emit(AuthLoading(AuthMethod.email));
 
+    var accountCreated = false;
+    Object? signupError;
+
+    final normalizedEmail = email.trim();
+
     try {
-      await _authService.signUp(email: email.trim(), password: password);
+      await _authService.signUp(email: normalizedEmail, password: password);
+
+      accountCreated = true;
+
+      // Keep the email available for the next login,
+      // even if the app is closed after verification.
+      await _saveLoginEmail(normalizedEmail);
 
       await _authService.sendEmailVerification();
 
       if (userName != null && userName.trim().isNotEmpty) {
         await _authService.updateUserName(userName: userName.trim());
       }
-
-      await _authService.signOut();
-
-      if (isClosed) return;
-      emit(AuthSignupSuccess());
     } catch (error) {
-      if (isClosed) return;
-      emit(AuthFailure(FirebaseErrorHandler.getMessage(error)));
+      signupError = error;
+    } finally {
+      if (accountCreated) {
+        try {
+          await _authService.signOut();
+        } catch (error) {
+          signupError ??= error;
+          debugPrint('Sign out after signup failed: $error');
+        }
+      }
+    }
+
+    if (isClosed) return;
+
+    if (signupError != null) {
+      emit(AuthFailure(FirebaseErrorHandler.getMessage(signupError)));
+    } else {
+      emit(AuthSignupSuccess());
     }
   }
 
@@ -92,6 +156,7 @@ class AuthCubit extends Cubit<AuthState> {
         emit(AuthFailure(AuthError.emailNotVerified));
         return;
       }
+      await _clearSavedLoginEmail();
 
       if (isClosed) return;
       emit(AuthLoginSuccess());

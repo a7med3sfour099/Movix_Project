@@ -164,6 +164,128 @@ void main() {
     });
   });
 
+  group('AuthService - App Access Policy', () {
+    Future<void> mockUserSession({
+      required bool isAnonymous,
+      required bool emailVerified,
+      Map<String, dynamic>? claims,
+    }) async {
+      final user = MockUser();
+
+      when(() => mockFirebaseAuth.currentUser).thenReturn(user);
+      when(() => user.isAnonymous).thenReturn(isAnonymous);
+      when(() => user.emailVerified).thenReturn(emailVerified);
+
+      if (claims != null) {
+        final tokenResult = MockIdTokenResult();
+
+        when(
+          () => user.getIdTokenResult(),
+        ).thenAnswer((_) async => tokenResult);
+
+        when(() => tokenResult.claims).thenReturn(claims);
+      }
+    }
+
+    test('should allow anonymous users', () async {
+      await mockUserSession(isAnonymous: true, emailVerified: false);
+
+      final user = authService.currentUser!;
+
+      expect(await authService.canAccessApp(user), isTrue);
+    });
+
+    test('should allow verified email/password users', () async {
+      await mockUserSession(isAnonymous: false, emailVerified: true);
+
+      final user = authService.currentUser!;
+
+      expect(await authService.canAccessApp(user), isTrue);
+    });
+
+    test('should reject unverified email/password users', () async {
+      await mockUserSession(
+        isAnonymous: false,
+        emailVerified: false,
+        claims: {
+          'firebase': {'sign_in_provider': 'password'},
+        },
+      );
+
+      final user = authService.currentUser!;
+
+      expect(await authService.canAccessApp(user), isFalse);
+    });
+
+    test('should allow Google sessions', () async {
+      await mockUserSession(
+        isAnonymous: false,
+        emailVerified: false,
+        claims: {
+          'firebase': {'sign_in_provider': 'google.com'},
+        },
+      );
+
+      final user = authService.currentUser!;
+
+      expect(await authService.canAccessApp(user), isTrue);
+    });
+
+    test('should allow Facebook sessions', () async {
+      await mockUserSession(
+        isAnonymous: false,
+        emailVerified: false,
+        claims: {
+          'firebase': {'sign_in_provider': 'facebook.com'},
+        },
+      );
+
+      final user = authService.currentUser!;
+
+      expect(await authService.canAccessApp(user), isTrue);
+    });
+
+    test('should allow Twitter sessions', () async {
+      await mockUserSession(
+        isAnonymous: false,
+        emailVerified: false,
+        claims: {
+          'firebase': {'sign_in_provider': 'twitter.com'},
+        },
+      );
+
+      final user = authService.currentUser!;
+
+      expect(await authService.canAccessApp(user), isTrue);
+    });
+
+    test('should reject unknown providers', () async {
+      await mockUserSession(
+        isAnonymous: false,
+        emailVerified: false,
+        claims: {
+          'firebase': {'sign_in_provider': 'unknown.provider'},
+        },
+      );
+
+      final user = authService.currentUser!;
+
+      expect(await authService.canAccessApp(user), isFalse);
+    });
+
+    test('should reject when Firebase claims are missing', () async {
+      await mockUserSession(
+        isAnonymous: false,
+        emailVerified: false,
+        claims: {},
+      );
+
+      final user = authService.currentUser!;
+
+      expect(await authService.canAccessApp(user), isFalse);
+    });
+  });
+
   group('AuthService - Auth State', () {
     test('authStateChanges should return Firebase auth state stream', () {
       final stream = Stream<User?>.empty();

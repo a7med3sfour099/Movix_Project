@@ -1,10 +1,10 @@
-
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:movixapp/core/services/auth_service.dart';
 
 import 'package:responsive_sizer/responsive_sizer.dart';
 
@@ -55,17 +55,14 @@ void main() async {
     DeviceOrientation.portraitDown,
   ]);
 
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   final authStateChangesStream = FirebaseAuth.instance.userChanges();
 
   await NotificationService.instance.initialize();
 
   await appLinkService.init(
-    onPasswordResetLink:
-        AppNavigationService.instance.handlePasswordResetLink,
+    onPasswordResetLink: AppNavigationService.instance.handlePasswordResetLink,
     onEmailVerificationLink:
         AppNavigationService.instance.handleEmailVerificationLink,
   );
@@ -135,12 +132,11 @@ class MyApp extends StatelessWidget {
           create: (context) {
             final library = context.read<LibraryCubit>().state;
 
-            return RecommendationCubit()
-              ..loadRecommendations(
-                favorites: library.favorites,
-                watchlist: library.watchlist,
-                history: library.history,
-              );
+            return RecommendationCubit()..loadRecommendations(
+              favorites: library.favorites,
+              watchlist: library.watchlist,
+              history: library.history,
+            );
           },
         ),
       ],
@@ -188,11 +184,8 @@ class MyApp extends StatelessWidget {
                           children: [
                             child ?? const SizedBox.shrink(),
 
-                            if (!state.isConnected &&
-                                state.showOfflineScreen)
-                              const Positioned.fill(
-                                child: OfflineErrorView(),
-                              ),
+                            if (!state.isConnected && state.showOfflineScreen)
+                              const Positioned.fill(child: OfflineErrorView()),
                           ],
                         );
                       },
@@ -202,19 +195,14 @@ class MyApp extends StatelessWidget {
                   // App Navigation
                   home: SplashScreen(
                     onFinished: () async {
-                      final navigation =
-                          AppNavigationService.instance;
+                      final navigation = AppNavigationService.instance;
 
                       if (navigation.hasPendingEmailVerificationLink) {
-                        await navigation
-                            .handlePendingEmailVerificationLink();
-                      } else if (navigation
-                          .hasPendingPasswordResetLink) {
-                        await navigation
-                            .handlePendingPasswordResetLink();
+                        await navigation.handlePendingEmailVerificationLink();
+                      } else if (navigation.hasPendingPasswordResetLink) {
+                        await navigation.handlePendingPasswordResetLink();
                       } else {
-                        navigation
-                            .handlePendingNotificationNavigation();
+                        navigation.handlePendingNotificationNavigation();
                       }
                     },
 
@@ -224,23 +212,40 @@ class MyApp extends StatelessWidget {
                         if (snapshot.connectionState ==
                             ConnectionState.waiting) {
                           return const Scaffold(
-                            body: Center(
-                              child: CircularProgressIndicator(),
-                            ),
+                            body: Center(child: CircularProgressIndicator()),
                           );
                         }
 
                         final user = snapshot.data;
 
-                        if (user != null &&
-                            (user.isAnonymous || user.emailVerified)) {
-                          return const HomeScreen();
+                        if (user == null) {
+                          return onboardingSeen
+                              ? const LoginView()
+                              : const OnboardingScreen();
                         }
 
-                        // Onboarding only the first time after installing.
-                        return onboardingSeen
-                            ? const LoginView()
-                            : const OnboardingScreen();
+                        return FutureBuilder<bool>(
+                          key: ValueKey(user.uid),
+                          future: authService.value.canAccessApp(user),
+                          builder: (context, accessSnapshot) {
+                            if (accessSnapshot.connectionState ==
+                                ConnectionState.waiting) {
+                              return const Scaffold(
+                                body: Center(
+                                  child: CircularProgressIndicator(),
+                                ),
+                              );
+                            }
+
+                            if (accessSnapshot.data == true) {
+                              return const HomeScreen();
+                            }
+
+                            return onboardingSeen
+                                ? const LoginView()
+                                : const OnboardingScreen();
+                          },
+                        );
                       },
                     ),
                   ),
