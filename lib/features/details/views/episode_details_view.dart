@@ -13,41 +13,52 @@ class EpisodeDetailsView extends StatelessWidget {
   final SeasonEpisode episode;
   final int seasonNumber;
   final int tvId;
+  final EpisodeDetailsCubit? cubit;
 
   const EpisodeDetailsView({
     super.key,
     required this.episode,
     required this.seasonNumber,
     required this.tvId,
+    this.cubit,
   });
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
+    final child = BlocBuilder<EpisodeDetailsCubit, EpisodeDetailsState>(
+      builder: (context, state) {
+        return DetailsScaffold(
+          title: state.details?.name ?? episode.name,
+          loading: state.loading,
+          loadingBody: const EpisodeDetailsSkeleton(),
+          error: state.error,
+          onRetry: context.read<EpisodeDetailsCubit>().retry,
+          body: state.details == null
+              ? null
+              : _EpisodeDetailsBody(
+                  details: state.details!,
+                  seasonNumber: seasonNumber,
+                  episodeNumber: episode.episodeNumber,
+                ),
+        );
+      },
+    );
+
+    if (cubit != null) {
+      return BlocProvider<EpisodeDetailsCubit>.value(
+        value: cubit!,
+        child: child,
+      );
+    }
+
+    return BlocProvider<EpisodeDetailsCubit>(
       create: (context) => EpisodeDetailsCubit(
         tvId: tvId,
         seasonNumber: seasonNumber,
         episodeNumber: episode.episodeNumber,
         languageCode: () => context.read<LocaleCubit>().state.languageCode,
       )..load(),
-      child: BlocBuilder<EpisodeDetailsCubit, EpisodeDetailsState>(
-        builder: (context, state) {
-          return DetailsScaffold(
-            title: state.details?.name ?? episode.name,
-            loading: state.loading,
-            loadingBody: const EpisodeDetailsSkeleton(),
-            error: state.error,
-            onRetry: context.read<EpisodeDetailsCubit>().retry,
-            body: state.details == null
-                ? null
-                : _EpisodeDetailsBody(
-                    details: state.details!,
-                    seasonNumber: seasonNumber,
-                    episodeNumber: episode.episodeNumber,
-                  ),
-          );
-        },
-      ),
+      child: child,
     );
   }
 }
@@ -78,7 +89,6 @@ class _EpisodeDetailsBody extends StatelessWidget {
             children: [
               _EpisodeHero(details: details),
               const SizedBox(height: 24),
-
               Text(
                 details.name,
                 style: theme.textTheme.headlineSmall?.copyWith(
@@ -86,7 +96,6 @@ class _EpisodeDetailsBody extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 14),
-
               Wrap(
                 spacing: 10,
                 runSpacing: 10,
@@ -116,9 +125,7 @@ class _EpisodeDetailsBody extends StatelessWidget {
                     ),
                 ],
               ),
-
               const SizedBox(height: 28),
-
               _SectionTitle(title: l10n.overview),
               const SizedBox(height: 10),
               Text(
@@ -130,7 +137,6 @@ class _EpisodeDetailsBody extends StatelessWidget {
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
-
               if (details.guestStars.isNotEmpty) ...[
                 const SizedBox(height: 30),
                 _PeopleSection(
@@ -139,7 +145,6 @@ class _EpisodeDetailsBody extends StatelessWidget {
                   showCharacter: true,
                 ),
               ],
-
               if (details.cast.isNotEmpty) ...[
                 const SizedBox(height: 30),
                 _PeopleSection(
@@ -148,7 +153,6 @@ class _EpisodeDetailsBody extends StatelessWidget {
                   showCharacter: true,
                 ),
               ],
-
               if (details.crew.isNotEmpty) ...[
                 const SizedBox(height: 30),
                 _PeopleSection(
@@ -189,7 +193,6 @@ class _EpisodeHero extends StatelessWidget {
               )
             else
               _placeholder(theme),
-
             DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
@@ -202,14 +205,13 @@ class _EpisodeHero extends StatelessWidget {
                 ),
               ),
             ),
-
             Positioned(
               left: 16,
               right: 16,
               bottom: 16,
               child: Row(
                 children: [
-                  Icon(
+                  const Icon(
                     Icons.play_circle_fill_rounded,
                     color: Colors.white,
                     size: 30,

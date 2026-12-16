@@ -14,35 +14,46 @@ import 'package:movixapp/l10n/app_localizations.dart';
 class SeasonDetailsView extends StatelessWidget {
   final int tvId;
   final MediaSeason season;
+  final SeasonDetailsCubit? cubit;
 
   const SeasonDetailsView({
     super.key,
     required this.tvId,
     required this.season,
+    this.cubit,
   });
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
+    final child = BlocBuilder<SeasonDetailsCubit, SeasonDetailsState>(
+      builder: (context, state) {
+        return DetailsScaffold(
+          title: season.name,
+          loading: state.loading,
+          loadingBody: const SeasonDetailsSkeleton(),
+          error: state.error,
+          onRetry: context.read<SeasonDetailsCubit>().retry,
+          body: state.details == null
+              ? null
+              : _SeasonDetailsBody(details: state.details!, tvId: tvId),
+        );
+      },
+    );
+
+    if (cubit != null) {
+      return BlocProvider<SeasonDetailsCubit>.value(
+        value: cubit!,
+        child: child,
+      );
+    }
+
+    return BlocProvider<SeasonDetailsCubit>(
       create: (context) => SeasonDetailsCubit(
         tvId: tvId,
         seasonNumber: season.seasonNumber,
         languageCode: () => context.read<LocaleCubit>().state.languageCode,
       )..load(),
-      child: BlocBuilder<SeasonDetailsCubit, SeasonDetailsState>(
-        builder: (context, state) {
-          return DetailsScaffold(
-            title: season.name,
-            loading: state.loading,
-            loadingBody: const SeasonDetailsSkeleton(),
-            error: state.error,
-            onRetry: context.read<SeasonDetailsCubit>().retry,
-            body: state.details == null
-                ? null
-                : _SeasonDetailsBody(details: state.details!, tvId: tvId),
-          );
-        },
-      ),
+      child: child,
     );
   }
 }
