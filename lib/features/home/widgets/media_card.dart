@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -38,13 +37,9 @@ class MediaCard extends StatelessWidget {
 
     final primaryColor = Theme.of(context).colorScheme.primary;
 
-    final titleColor = isDark
-        ? AppColors.secondary
-        : LightColors.secondary;
+    final titleColor = isDark ? AppColors.secondary : LightColors.secondary;
 
-    final mutedColor = isDark
-        ? AppColors.mutedText
-        : LightColors.mutedText;
+    final mutedColor = isDark ? AppColors.mutedText : LightColors.mutedText;
 
     final typeName = item.type == 'tv' ? l10n.tvType : l10n.movieType;
 
@@ -106,24 +101,26 @@ class MediaCard extends StatelessWidget {
             ),
             const SizedBox(height: 2),
             Row(
+              textDirection: Directionality.of(context),
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
                   child: Text(
                     item.title,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
+                    softWrap: true,
+                    textDirection: Directionality.of(context),
                     style: TextStyle(
                       color: titleColor,
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
+                      height: 1.3,
                     ),
                   ),
                 ),
-                Icon(
-                  Symbols.chevron_right,
-                  size: 16,
-                  color: mutedColor,
-                ),
+                const SizedBox(width: 4),
+                Icon(Symbols.chevron_right, size: 16, color: mutedColor),
               ],
             ),
           ],
@@ -139,9 +136,7 @@ class MediaCard extends StatelessWidget {
         ? const Color(0x990F1F1A)
         : LightColors.secondary.withValues(alpha: 0.85);
 
-    final textColor = isDark
-        ? Colors.white
-        : LightColors.background;
+    final textColor = isDark ? Colors.white : LightColors.background;
 
     return Container(
       constraints: const BoxConstraints(maxWidth: 80),
@@ -181,12 +176,7 @@ class MediaCard extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Symbols.star,
-            size: 12,
-            fill: 1,
-            color: primaryColor,
-          ),
+          Icon(Symbols.star, size: 12, fill: 1, color: primaryColor),
           const SizedBox(width: 3),
           Text(
             rating,

@@ -1101,6 +1101,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get submitRating => 'Submit Rating';
 
   @override
+  String get related => 'Related';
+
+  @override
+  String get noRelatedMovies => 'No movies in this collection yet.';
+
+  @override
+  String get noRelatedTvShows => 'No seasons available for this TV show.';
+
+  @override
+  String get episodes => 'Episodes';
+
+  @override
+  String get noEpisodes => 'No episodes available for this season.';
+
+  @override
+  String get episode => 'Episode';
+
+  @override
+  String get guestStars => 'Guest Stars';
+
+  @override
+  String get crew => 'Crew';
+
+  @override
   String get onboardingComment =>
       '--------------------OnBoarding----------------------------';
 

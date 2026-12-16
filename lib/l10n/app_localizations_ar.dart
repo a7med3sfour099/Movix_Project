@@ -1090,6 +1090,30 @@ class AppLocalizationsAr extends AppLocalizations {
   String get submitRating => 'إرسال التقييم';
 
   @override
+  String get related => 'أعمال ذات صلة';
+
+  @override
+  String get noRelatedMovies => 'لا توجد أفلام أخرى في هذه السلسلة حاليًا.';
+
+  @override
+  String get noRelatedTvShows => 'لا توجد مواسم متاحة لهذا المسلسل.';
+
+  @override
+  String get episodes => 'الحلقات';
+
+  @override
+  String get noEpisodes => 'لا توجد حلقات متاحة لهذا الموسم.';
+
+  @override
+  String get episode => 'الحلقة';
+
+  @override
+  String get guestStars => 'ضيوف الشرف';
+
+  @override
+  String get crew => 'فريق العمل';
+
+  @override
   String get onboardingComment =>
       '-------------------OnBoarding----------------------------';
 
