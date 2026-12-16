@@ -28,6 +28,9 @@ class ApiEndpoints {
   static const String airingTodayTvShows = 'tv/airing_today';
   static const String onTheAirTvShows = 'tv/on_the_air';
 
+  static String tvSeasonDetails(int tvId, int seasonNumber) =>
+      'tv/$tvId/season/$seasonNumber';
+
   // Actors
   static const String popularActors = 'person/popular';
 
@@ -47,6 +50,10 @@ class ApiEndpoints {
   static String movieDetails(int movieId) => 'movie/$movieId';
   static String tvDetails(int tvId) => 'tv/$tvId';
   static String actorDetails(int actorId) => 'person/$actorId';
+
+  // Collections
+  static String collectionDetails(int collectionId) =>
+      'collection/$collectionId';
 
   // Recommendations
   static String movieRecommendations(int movieId) =>

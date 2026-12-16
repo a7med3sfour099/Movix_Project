@@ -2126,6 +2126,54 @@ abstract class AppLocalizations {
   /// **'Submit Rating'**
   String get submitRating;
 
+  /// No description provided for @related.
+  ///
+  /// In en, this message translates to:
+  /// **'Related'**
+  String get related;
+
+  /// No description provided for @noRelatedMovies.
+  ///
+  /// In en, this message translates to:
+  /// **'No movies in this collection yet.'**
+  String get noRelatedMovies;
+
+  /// No description provided for @noRelatedTvShows.
+  ///
+  /// In en, this message translates to:
+  /// **'No seasons available for this TV show.'**
+  String get noRelatedTvShows;
+
+  /// No description provided for @episodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Episodes'**
+  String get episodes;
+
+  /// No description provided for @noEpisodes.
+  ///
+  /// In en, this message translates to:
+  /// **'No episodes available for this season.'**
+  String get noEpisodes;
+
+  /// No description provided for @episode.
+  ///
+  /// In en, this message translates to:
+  /// **'Episode'**
+  String get episode;
+
+  /// No description provided for @guestStars.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest Stars'**
+  String get guestStars;
+
+  /// No description provided for @crew.
+  ///
+  /// In en, this message translates to:
+  /// **'Crew'**
+  String get crew;
+
   /// No description provided for @onboardingComment.
   ///
   /// In en, this message translates to:

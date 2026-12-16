@@ -1,6 +1,7 @@
 import 'package:movixapp/core/network/tmdb_config.dart';
 import 'package:movixapp/core/rating_calc.dart';
 import 'package:movixapp/features/details/data/cast_member.dart';
+import 'package:movixapp/features/details/data/media_season.dart';
 
 class MediaDetails {
   final int id;
@@ -22,6 +23,9 @@ class MediaDetails {
   final String? trailerKey;
   final List<CastMember> cast;
   final String status;
+  final int? collectionId;
+  final String? collectionName;
+  final List<MediaSeason> seasons;
 
   const MediaDetails({
     required this.id,
@@ -43,6 +47,9 @@ class MediaDetails {
     required this.trailerKey,
     required this.cast,
     required this.status,
+    this.collectionId,
+    this.collectionName,
+    this.seasons = const [],
   });
 
   bool get isTv => type == 'tv';
@@ -76,6 +83,15 @@ class MediaDetails {
     final poster = json['poster_path'];
     final backdrop = json['backdrop_path'];
 
+    final collection = json['belongs_to_collection'] as Map<String, dynamic>?;
+    final seasons = tv
+        ? (json['seasons'] as List? ?? [])
+              .whereType<Map<String, dynamic>>()
+              .map(MediaSeason.fromJson)
+              .where((season) => season.seasonNumber > 0)
+              .toList()
+        : <MediaSeason>[];
+
     return MediaDetails(
       id: json['id'] as int,
       type: type,
@@ -102,6 +118,9 @@ class MediaDetails {
       trailerKey: _trailerKey(json['videos']?['results'] as List? ?? []),
       cast: cast,
       status: json['status'] ?? '',
+      collectionId: collection?['id'] as int?,
+      collectionName: collection?['name'] as String?,
+      seasons: seasons,
     );
   }
 

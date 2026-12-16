@@ -13,6 +13,7 @@ import 'package:movixapp/features/details/data/cast_member.dart';
 import 'package:movixapp/features/details/data/details_api.dart';
 import 'package:movixapp/features/details/data/media_details.dart';
 import 'package:movixapp/features/details/views/media_details_view.dart';
+import 'package:movixapp/features/details/widgets/media_details_skeleton.dart';
 import 'package:movixapp/features/library/cubit/library_cubit.dart';
 import 'package:movixapp/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -111,7 +112,7 @@ void main() {
   }
 
   group('MediaDetailsView', () {
-    testWidgets('renders loading state when details are loading', (
+    testWidgets('renders loading skeleton when details are loading', (
       tester,
     ) async {
       final api = FakeDetailsApi(Success(_testDetails));
@@ -122,7 +123,7 @@ void main() {
       final l10n = getL10n(tester);
 
       expect(find.text(l10n.movieDetails), findsOneWidget);
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(MediaDetailsSkeleton), findsOneWidget);
 
       await cubit.close();
     });

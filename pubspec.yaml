@@ -31,6 +31,8 @@ dependencies:
   flutter_svg: ^2.3.0
   lottie: ^3.8.2
   equatable: ^2.0.5
+  skeletonizer: ^3.0.0
+  shimmer: ^3.0.0
 
 
   # State Management
@@ -61,7 +63,6 @@ dependencies:
   flutter_local_notifications: ^23.0.4
   timezone: ^0.11.2
   flutter_timezone: ^5.1.1
-  skeletonizer: ^3.0.0
 
 dev_dependencies:
   flutter_test:
